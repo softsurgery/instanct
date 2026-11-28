@@ -52,6 +52,7 @@ COPY packages/softsurgery-abstractions/contexts ./packages/softsurgery-abstracti
 COPY packages/softsurgery-abstractions/form-builder ./packages/softsurgery-abstractions/form-builder
 COPY packages/softsurgery-abstractions/hooks ./packages/softsurgery-abstractions/hooks
 COPY packages/softsurgery-abstractions/lib ./packages/softsurgery-abstractions/lib
+COPY packages/softsurgery-abstractions/map-materials ./packages/softsurgery-abstractions/map-materials
 COPY packages/softsurgery-abstractions/ui ./packages/softsurgery-abstractions/ui
 COPY packages/softsurgery-abstractions/mobile-components ./packages/softsurgery-abstractions/mobile-components
 COPY packages/softsurgery-abstractions/mobile-form-builder ./packages/softsurgery-abstractions/mobile-form-builder
