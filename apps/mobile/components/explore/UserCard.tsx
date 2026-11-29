@@ -200,7 +200,7 @@ export const UserCard = React.memo(function UserCard({
             "h-11 w-11 items-center justify-center rounded-full border shadow-lg shadow-black/20",
             isBookmarked
               ? "border-primary/40 bg-primary active:bg-primary/60"
-              : "border-border/70 bg-card/70 active:bg-card/40",
+              : "border-border/70 bg-card active:bg-card/40",
           )}
         >
           <Icon
@@ -281,7 +281,7 @@ export const UserCard = React.memo(function UserCard({
             }
           }}
           style={isLandscape ? { width: 40, height: 40 } : undefined}
-          className="h-11 w-11 items-center justify-center rounded-full border border-border/70 bg-card/70 active:bg-card/40 shadow-lg shadow-black/20"
+          className="h-11 w-11 items-center justify-center rounded-full border border-border/70 bg-card active:bg-card/40 shadow-lg shadow-black/20"
         >
           <Icon
             as={MessageCircle}
@@ -350,7 +350,7 @@ export const UserCard = React.memo(function UserCard({
 
         {/* Main Avatar Badge */}
         <View
-          className="w-28 h-28 rounded-full items-center justify-center bg-primary-foreground/10 border border-primary-foreground/20 shadow-2xl"
+          className="w-28 h-28 rounded-full items-center justify-center bg-primary-foreground/10 border border-primary-foreground/20"
           style={isLandscape ? { width: 80, height: 80 } : undefined}
         >
           <Text

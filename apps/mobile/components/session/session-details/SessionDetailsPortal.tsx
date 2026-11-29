@@ -41,7 +41,7 @@ export const SessionDetailsPortal = ({
 
   const EmptyState = () => (
     <View className="px-4 mt-4">
-      <View className="rounded-2xl border border-destructive/60 bg-destructive/5 shadow-sm overflow-hidden">
+      <View className="rounded-2xl border border-destructive/60 bg-destructive/5 overflow-hidden">
         <View className="p-4">
           <Text className="text-lg font-semibold">Session not found</Text>
           <Text className="text-sm text-muted-foreground mt-1">

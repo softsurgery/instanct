@@ -137,7 +137,7 @@ export const NewSignInPortal = ({
         <View className="items-center px-6 pt-8 pb-8">
           <Image
             source={require("@/assets/images/new-signin.png")}
-            className="w-20 h-20 rounded-2xl shadow-md border border-border"
+            className="w-20 h-20 rounded-2xl bg-card shadow-md border border-border"
           />
 
           <Text variant="h4" className="text-center mt-4">

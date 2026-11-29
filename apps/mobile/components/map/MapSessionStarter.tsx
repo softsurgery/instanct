@@ -23,7 +23,7 @@ export const MapSessionStarter = ({
       className={cn("flex-1 absolute inset-0 z-50", className)}
     >
       <SafeAreaView className="flex-1 items-center justify-center p-6">
-        <View className="bg-card/80 w-full max-w-sm items-center gap-6 rounded-3xl border border-border p-8 shadow-xl">
+        <View className="bg-card w-full max-w-sm items-center gap-6 rounded-3xl border border-border p-8 shadow-xl">
           <View className="bg-primary/20 h-20 w-20 items-center justify-center rounded-full">
             <Icon as={MapPinned} size={40} />
           </View>
