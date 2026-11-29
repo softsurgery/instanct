@@ -92,6 +92,7 @@ minimumReleaseAgeExclude:
   - "babel-preset-expo*"
 
 patchedDependencies:
+  expo-dev-launcher: patches/expo-dev-launcher.patch
   react-native-actions-sheet: patches/react-native-actions-sheet.patch
 
 # deploy --legacy re-resolves one app. This patch is mobile-only, so the API
