@@ -43,31 +43,21 @@
   },
   "peerDependencies": {
     "@react-native-async-storage/async-storage": "*",
-    "@softsurgery/mobile-ui": "workspace:*",
     "@tanstack/react-query": "^5.56.2",
     "expo-apple-authentication": "*",
     "expo-auth-session": "*",
     "expo-application": "*",
     "expo-constants": "*",
-    "expo-file-system": "*",
-    "expo-image": "*",
     "expo-image-picker": "*",
     "expo-document-picker": "*",
     "expo-location": "*",
-    "expo-notifications": "*",
     "expo-router": "*",
     "expo-web-browser": "*",
     "lodash": "*",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
     "react-i18next": "^15.0.2",
     "react-native": "*",
     "sonner-native": "*"
-  },
-  "peerDependenciesMeta": {
-    "@softsurgery/mobile-ui": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@tanstack/react-query": "^5.56.2",
