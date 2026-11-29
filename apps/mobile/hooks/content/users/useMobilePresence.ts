@@ -2,10 +2,6 @@ import React from "react";
 import { AppState, type AppStateStatus } from "react-native";
 import { disconnectSocket, type Socket } from "@softsurgery/lib";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
-import {
-  registerBackgroundActivities,
-  unregisterBackgroundActivities,
-} from "@/lib/app-background";
 import { connectMobilePresence } from "@/lib/mobile-presence";
 
 export interface UseMobilePresenceOptions {
@@ -14,13 +10,15 @@ export interface UseMobilePresenceOptions {
 
 /**
  * App-level hook that maintains the mobile user's presence connection.
- * Registers background activities so presence can refresh while suspended.
+ * Leaves the socket connected across brief background transitions and
+ * re-establishes it when returning to the foreground.
  */
 export function useMobilePresence({
   enabled = true,
 }: UseMobilePresenceOptions = {}) {
   const { accessToken, isAuthenticated } = useAuthPersistStore();
   const socketRef = React.useRef<Socket | null>(null);
+  const connectingRef = React.useRef<Promise<void> | null>(null);
 
   React.useEffect(() => {
     if (!enabled || !isAuthenticated || !accessToken) {
@@ -28,28 +26,35 @@ export function useMobilePresence({
         disconnectSocket("presence");
         socketRef.current = null;
       }
-      void unregisterBackgroundActivities();
       return;
     }
 
     let isMounted = true;
 
-    const establishPresence = async () => {
-      try {
-        const socket = await connectMobilePresence(accessToken);
-        if (!isMounted) return;
-        socketRef.current = socket;
-      } catch (err) {
-        console.warn("Failed to establish mobile presence:", err);
-      }
+    const establishPresence = () => {
+      if (socketRef.current?.connected) return;
+      if (connectingRef.current) return;
+
+      const task = (async () => {
+        try {
+          const socket = await connectMobilePresence(accessToken);
+          if (!isMounted) return;
+          socketRef.current = socket;
+        } catch (err) {
+          console.warn("Failed to establish mobile presence:", err);
+        } finally {
+          connectingRef.current = null;
+        }
+      })();
+
+      connectingRef.current = task;
     };
 
-    void establishPresence();
-    void registerBackgroundActivities();
+    establishPresence();
 
     const handleAppStateChange = (nextState: AppStateStatus) => {
       if (nextState === "active") {
-        void establishPresence();
+        establishPresence();
       }
     };
 

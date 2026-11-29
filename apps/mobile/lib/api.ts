@@ -3,7 +3,6 @@ import { createApiClient, type AxiosAuthAdapter } from "api-client";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
 import { bindMobileClientAuth } from "@/lib/client-auth";
 import { performLogout } from "@/lib/logout";
-import { bindBackgroundApi } from "@/lib/background-api-holder";
 import { createMobileUpload } from "@/lib/upload";
 import { createMobileMediaStorage } from "@/lib/media-storage";
 
@@ -49,4 +48,3 @@ export function createMobileApi() {
 export type MobileApi = ReturnType<typeof createMobileApi>;
 
 export const api = createMobileApi();
-bindBackgroundApi(api);

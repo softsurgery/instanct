@@ -47,7 +47,6 @@ export default ({ config }) => ({
       UIBackgroundModes: [
         ...new Set([
           ...(config.ios?.infoPlist?.UIBackgroundModes ?? []),
-          "processing",
           "remote-notification",
         ]),
       ],
@@ -116,8 +115,6 @@ export default ({ config }) => ({
         color: "#0B3A75",
       },
     ],
-    "expo-task-manager",
-    "expo-background-task",
 
     [
       "expo-image-picker",
