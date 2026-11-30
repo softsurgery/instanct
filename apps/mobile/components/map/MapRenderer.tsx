@@ -179,6 +179,14 @@ export const MapRenderer = ({
   });
   const { pause: pauseAndroidPulse, resume: resumeAndroidPulse } = androidPulse;
 
+  const hasOnlineUsers = React.useMemo(
+    () => nearbyUsersAndMyself.some((u) => u.isOnline),
+    [nearbyUsersAndMyself],
+  );
+  const iosPulse = usePulseAnimation({
+    active: !isAndroid && isActive && hasOnlineUsers,
+  });
+
   const handleRegionChange = React.useCallback(
     (region: Region) => {
       service.setCurrentRegion(region);
@@ -314,6 +322,8 @@ export const MapRenderer = ({
                 isOnline={u.isOnline}
                 isCurrentUser={u.userId === currentUser?.id}
                 animatePulse={isActive}
+                pulseScale={iosPulse.scale}
+                pulseOpacity={iosPulse.opacity}
               />
             )}
           </Marker>

@@ -58,7 +58,7 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
   const { count: chatCount } = useChatContext();
   const { activeSession } = useActiveMapSessionContext();
   const { users: liveUsers } = useLiveGeolocation({
-    enabled: true,
+    enabled: Boolean(activeSession),
     join: EXPLORE_JOIN,
     subscribe: { users: true },
   });
