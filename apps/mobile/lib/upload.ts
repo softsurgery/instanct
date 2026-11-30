@@ -150,6 +150,10 @@ export function createMobileUpload(http: AxiosInstance) {
         filename: file.name,
       },
       headers: getUploadHeaders(),
+      // Use foreground URLSession on iOS: expo-file-system's default "background"
+      // session lazily invokes @MainActor-isolated ExpoAppDelegateSubscriberRepository
+      // from a background queue, triggering a dispatch_assert_queue SIGTRAP.
+      sessionType: "foreground",
       onProgress: ({ bytesSent, totalBytes }) => {
         tracker.reportBytes(bytesSent, totalBytes);
       },
