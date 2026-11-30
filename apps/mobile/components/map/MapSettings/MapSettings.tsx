@@ -99,7 +99,7 @@ export const MapSettings = ({ className }: MapSettingsProps) => {
         <View className="flex flex-col">
           {sections.map((section) => (
             <View key={section.key}>
-              <View className="px-8 py-4 bg-card mb-4">
+              <View className="px-8 py-4 bg-card/60 mb-4">
                 <Text className="text-lg font-semibold">{section.title}</Text>
                 <Text className="text-sm text-muted-foreground mt-1">
                   {section.description}
