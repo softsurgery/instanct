@@ -130,6 +130,7 @@
   },
   "devDependencies": {
     "@types/lodash": "^4.17.21",
+    "babel-plugin-transform-remove-console": "^6.9.4",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
     "eslint-import-resolver-typescript": "^4.4.4",

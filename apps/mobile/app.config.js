@@ -53,7 +53,8 @@ export default ({ config }) => ({
 
       NSAppTransportSecurity: {
         ...config.ios?.infoPlist?.NSAppTransportSecurity,
-        NSAllowsArbitraryLoads: true,
+        NSAllowsArbitraryLoads: process.env.EXPO_PUBLIC_MODE === "development",
+        NSAllowsLocalNetworking: true,
       },
     },
   },
