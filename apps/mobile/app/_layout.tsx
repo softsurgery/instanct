@@ -31,6 +31,7 @@ import { I18nextProvider } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toaster } from "sonner-native";
 import { VideoThumbnailGeneratorHost } from "@softsurgery/mobile-components";
+import { clearVideoThumbnailMemoryCache } from "@softsurgery/mobile-components/lib/video";
 import {
   asyncStoragePersister,
   queryClient,
@@ -79,10 +80,19 @@ function RootLayoutContent() {
     const subscription = AppState.addEventListener("change", (nextState) => {
       focusManager.setFocused(nextState === "active");
       if (nextState === "background") {
+        clearVideoThumbnailMemoryCache();
         void Image.clearMemoryCache();
       }
     });
-    return () => subscription.remove();
+    const memorySubscription = AppState.addEventListener("memoryWarning", () => {
+      clearVideoThumbnailMemoryCache();
+      void Image.clearMemoryCache();
+      queryClient.removeQueries({ type: "inactive" });
+    });
+    return () => {
+      subscription.remove();
+      memorySubscription.remove();
+    };
   }, []);
 
   return (
@@ -106,6 +116,7 @@ function RootLayoutContent() {
                 opacity: colorScheme === "dark" ? 0.3 : 1,
               }}
               contentFit="cover"
+              cachePolicy={APP_CONFIG.media.imageCachePolicy}
             />
           </View>
           <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
