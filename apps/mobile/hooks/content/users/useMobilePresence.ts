@@ -16,7 +16,8 @@ export interface UseMobilePresenceOptions {
 export function useMobilePresence({
   enabled = true,
 }: UseMobilePresenceOptions = {}) {
-  const { accessToken, isAuthenticated } = useAuthPersistStore();
+  const accessToken = useAuthPersistStore((s) => s.accessToken);
+  const isAuthenticated = useAuthPersistStore((s) => s.isAuthenticated);
   const socketRef = React.useRef<Socket | null>(null);
   const connectingRef = React.useRef<Promise<void> | null>(null);
 
