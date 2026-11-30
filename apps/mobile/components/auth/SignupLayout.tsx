@@ -40,6 +40,7 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
   const api = useApi();
   const { t, i18n } = useTranslation("auth");
   const authStore = useAuthStore();
+  const resetAuthStore = useAuthStore((s) => s.reset);
   const { industries } = useIndustries({ locale: i18n.language });
   const { DebugButton } = useSignupDebugButton({ store: authStore });
 
@@ -87,9 +88,9 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
 
   React.useEffect(() => {
     return () => {
-      authStore.reset();
+      resetAuthStore();
     };
-  }, []);
+  }, [resetAuthStore]);
 
   const { mutate: signUp, isPending: isSignUpPending } = useMutation({
     mutationFn: async () => {

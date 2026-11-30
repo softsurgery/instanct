@@ -14,32 +14,23 @@ import { useAuthStore } from "api-client/hooks/auth";
 
 export const useLogout = () => {
   const queryClient = useQueryClient();
-  const authPersistStore = useAuthPersistStore();
-  const mapStore = useMapStore();
-  const userStore = useUserStore();
-  const authStore = useAuthStore();
-  const sessionStore = useSessionStore();
-  const requestStore = useRequestStore();
-  const exploreFilterStore = useExploreFilterStore();
-  const reportBugStore = useReportBugStore();
-  const sendFeedbackStore = useSendFeedbackStore();
 
   const logout = () => {
     // 1. Clear query cache
     queryClient.clear();
 
     // 2. Clear persist auth token
-    authPersistStore.logout?.();
+    useAuthPersistStore.getState().logout?.();
 
-    // 3. Reset all zustand stores
-    mapStore.reset();
-    userStore.reset();
-    authStore.reset();
-    sessionStore.reset();
-    requestStore.reset();
-    exploreFilterStore.reset();
-    reportBugStore.reset();
-    sendFeedbackStore.reset();
+    // 3. Reset all zustand stores without subscribing components to every store
+    useMapStore.getState().reset();
+    useUserStore.getState().reset();
+    useAuthStore.getState().reset();
+    useSessionStore.getState().reset();
+    useRequestStore.getState().reset();
+    useExploreFilterStore.getState().reset();
+    useReportBugStore.getState().reset();
+    useSendFeedbackStore.getState().reset();
     useChatPendingStore.getState().reset();
 
     // 4. Disconnect all sockets

@@ -111,9 +111,13 @@ export const UpdateProfile = ({ className }: UpdateProfileProps) => {
     onPickEnd,
   });
 
+  const setUserStore = useUserStore((s) => s.set);
+  const resetUserStore = useUserStore((s) => s.reset);
+  const hasInitializedPicture = useUserStore((s) => s.hasInitializedPicture);
+
   React.useEffect(() => {
     if (currentUser) {
-      userStore.set("updateDto", {
+      setUserStore("updateDto", {
         firstName: currentUser.firstName,
         lastName: currentUser.lastName,
         dateOfBirth: currentUser.dateOfBirth
@@ -126,9 +130,9 @@ export const UpdateProfile = ({ className }: UpdateProfileProps) => {
       });
     }
     return () => {
-      userStore.reset();
+      resetUserStore();
     };
-  }, [currentUser]);
+  }, [currentUser, setUserStore, resetUserStore]);
 
   const { uploads: profileUploads } = useRNServerImages({
     ids: [currentUser?.pictureId],
@@ -140,12 +144,12 @@ export const UpdateProfile = ({ className }: UpdateProfileProps) => {
     if (
       profileUploads &&
       profileUploads[0] &&
-      !userStore.hasInitializedPicture
+      !hasInitializedPicture
     ) {
-      userStore.set("picture", profileUploads[0] as string);
-      userStore.set("hasInitializedPicture", true);
+      setUserStore("picture", profileUploads[0] as string);
+      setUserStore("hasInitializedPicture", true);
     }
-  }, [profileUploads, currentUser?.pictureId]);
+  }, [profileUploads, currentUser?.pictureId, hasInitializedPicture, setUserStore]);
 
   return (
     <StableSafeAreaView classNames={safeAreaClassNames} className={className}>

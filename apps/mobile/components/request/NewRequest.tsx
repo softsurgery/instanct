@@ -48,23 +48,27 @@ export const NewRequest = ({ className, id }: NewRequestProps) => {
     longitude: 0,
   };
 
+  const initialLocationSet = useRequestStore((s) => s.flags.initialLocationSet);
+  const setNestedRequestStore = useRequestStore((s) => s.setNested);
+  const resetRequestStore = useRequestStore((s) => s.reset);
+
   React.useEffect(() => {
-    if (latitude && longitude && !requestStore.flags.initialLocationSet) {
-      requestStore.setNested("flags.location", { latitude, longitude });
-      requestStore.setNested("createDto.latitude", latitude);
-      requestStore.setNested("createDto.longitude", longitude);
-      requestStore.setNested("flags.initialLocationSet", true);
+    if (latitude && longitude && !initialLocationSet) {
+      setNestedRequestStore("flags.location", { latitude, longitude });
+      setNestedRequestStore("createDto.latitude", latitude);
+      setNestedRequestStore("createDto.longitude", longitude);
+      setNestedRequestStore("flags.initialLocationSet", true);
     }
-  }, [latitude, longitude]);
+  }, [latitude, longitude, initialLocationSet, setNestedRequestStore]);
 
   React.useEffect(() => {
     if (user) {
-      requestStore.setNested("createDto.receiverIds", [id]);
+      setNestedRequestStore("createDto.receiverIds", [id]);
     }
     return () => {
-      requestStore.reset();
+      resetRequestStore();
     };
-  }, [id, user]);
+  }, [id, user, setNestedRequestStore, resetRequestStore]);
 
   const identity = React.useMemo(() => identifyUser(user), [user]);
   const fallback = React.useMemo(() => identifyUserAvatar(user), [user]);

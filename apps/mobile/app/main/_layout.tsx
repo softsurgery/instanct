@@ -44,27 +44,27 @@ const GEOLOCATION_JOIN = ["user", "user.industries", "user.sessions"];
 
 export default function MainLayout() {
   const queryClient = useQueryClient();
-  const authPersistStore = useAuthPersistStore();
+  const isAuthenticated = useAuthPersistStore((s) => s.isAuthenticated);
   const { mapSession, isSessionsPending } = useActiveSessions({
-    enabled: authPersistStore.isAuthenticated,
+    enabled: isAuthenticated,
   });
 
   useLiveGeolocation({
-    enabled: authPersistStore.isAuthenticated && Boolean(mapSession),
+    enabled: isAuthenticated && Boolean(mapSession),
     join: GEOLOCATION_JOIN,
     subscribe: false,
   });
   useCheckHealth({
-    enabled: authPersistStore.isAuthenticated,
+    enabled: isAuthenticated,
   });
   useMobilePresence({
-    enabled: authPersistStore.isAuthenticated,
+    enabled: isAuthenticated,
   });
-  useNotificationResponseNavigation(authPersistStore.isAuthenticated);
+  useNotificationResponseNavigation(isAuthenticated);
 
   const chatConfig = useChatConfig();
   const { count: chatCount, resetCount: resetChatCount } = useChat({
-    enabled: authPersistStore.isAuthenticated,
+    enabled: isAuthenticated,
     onIncomingMessageNotification: (input) =>
       presentChatMessageNotification({
         ...input,
@@ -72,7 +72,7 @@ export default function MainLayout() {
       }),
   });
   useChatPendingSync({
-    enabled: authPersistStore.isAuthenticated,
+    enabled: isAuthenticated,
   });
 
   const notificationConsequences = React.useMemo(
@@ -103,14 +103,10 @@ export default function MainLayout() {
     notifications,
     resetCount: resetNotificationCount,
   } = useNotifications({
-    enabled: authPersistStore.isAuthenticated,
+    enabled: isAuthenticated,
     consequences: notificationConsequences,
     getDestination: getNotificationDestination,
   });
-
-  React.useEffect(() => {
-    queryClient.invalidateQueries();
-  }, []);
 
   const { safeAreaClassNames, applicationHeaderClassNames, hasBackground } =
     useLayoutConfig();

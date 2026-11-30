@@ -41,6 +41,7 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
   const { t } = useTranslation("settings");
   const isKeyboardVisible = useKeyboardVisible();
   const sendFeedbackStore = useSendFeedbackStore();
+  const resetSendFeedbackStore = useSendFeedbackStore((s) => s.reset);
   const currentMacAddress = useCurrentDeviceMac();
 
   const { data: devices = [] } = useQuery<ResponseUserDeviceDto[]>({
@@ -55,9 +56,9 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
 
   React.useEffect(() => {
     return () => {
-      sendFeedbackStore.reset();
+      resetSendFeedbackStore();
     };
-  }, []);
+  }, [resetSendFeedbackStore]);
 
   const { feedbackFormStructure } = useSendFeedbackFormStructure({
     store: sendFeedbackStore,

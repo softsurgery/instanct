@@ -31,6 +31,7 @@ export const SigninLayout = ({ className }: SigninProps) => {
   const api = useApi();
   const { t } = useTranslation("auth");
   const authStore = useAuthStore();
+  const resetAuthStore = useAuthStore((s) => s.reset);
 
   const { mutate: SignIn, isPending: isSignInPending } = useMutation({
     mutationFn: async () => api.clientAuth.signIn(authStore.signInRequest),
@@ -52,9 +53,9 @@ export const SigninLayout = ({ className }: SigninProps) => {
 
   React.useEffect(() => {
     return () => {
-      authStore.reset();
+      resetAuthStore();
     };
-  }, []);
+  }, [resetAuthStore]);
 
   const onSignInPress = () => {
     authStore.resetErrors();

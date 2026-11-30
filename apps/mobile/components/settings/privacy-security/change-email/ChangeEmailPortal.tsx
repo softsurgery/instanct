@@ -34,13 +34,14 @@ export const ChangeEmailPortal = ({ className }: ChangeEmailPortalProps) => {
   const isKeyboardVisible = useKeyboardVisible();
   const { t } = useTranslation("settings");
   const userStore = useUserStore();
+  const setUserStore = useUserStore((s) => s.set);
   const { currentUser } = useCurrentUser();
 
   React.useEffect(() => {
     if (currentUser) {
-      userStore.set("response", currentUser);
+      setUserStore("response", currentUser);
     }
-  }, [currentUser]);
+  }, [currentUser, setUserStore]);
 
   const { updateMailFormStructure } = useChangeEmailFormStructure({
     store: userStore,

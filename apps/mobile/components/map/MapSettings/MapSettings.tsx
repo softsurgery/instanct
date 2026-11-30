@@ -27,18 +27,22 @@ export const MapSettings = ({ className }: MapSettingsProps) => {
   const api = useApi();
   const { t } = useTranslation("settings");
   const mapStore = useMapStore();
+  const setMapStore = useMapStore((s) => s.set);
+  const setNestedMapStore = useMapStore((s) => s.setNested);
 
   React.useEffect(() => {
-    mapStore.set("draftSettings", mapStore.settings);
+    const initialSettings = useMapStore.getState().settings;
+    setMapStore("draftSettings", initialSettings);
     return () => {
       // Reset draft settings when unmounting the component
-      mapStore.setNested("draftSettings.radius", mapStore.settings.radius);
-      mapStore.setNested(
+      const currentSettings = useMapStore.getState().settings;
+      setNestedMapStore("draftSettings.radius", currentSettings.radius);
+      setNestedMapStore(
         "draftSettings.showUsernames",
-        mapStore.settings.showUsernames,
+        currentSettings.showUsernames,
       );
     };
-  }, []);
+  }, [setMapStore, setNestedMapStore]);
 
   const {
     mutate: updateMapConfiguration,

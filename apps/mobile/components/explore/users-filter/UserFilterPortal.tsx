@@ -29,13 +29,15 @@ export const UserFilterPortal = ({ className }: UserFilterPortalProps) => {
   const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const isKeyboardVisible = useKeyboardVisible();
   const exploreFilterStore = useExploreFilterStore();
+  const setFilterStore = useExploreFilterStore((s) => s.set);
+  const resetFilterDto = useExploreFilterStore((s) => s.resetDto);
 
   React.useEffect(() => {
-    exploreFilterStore.set("dto", structuredClone(exploreFilterStore.filters));
+    setFilterStore("dto", structuredClone(useExploreFilterStore.getState().filters));
     return () => {
-      exploreFilterStore.resetDto();
+      resetFilterDto();
     };
-  }, []);
+  }, [setFilterStore, resetFilterDto]);
 
   const { t, i18n } = useTranslation("explore");
 

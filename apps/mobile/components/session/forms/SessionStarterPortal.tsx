@@ -41,6 +41,8 @@ export const SessionStarterPortal = ({
   const queryClient = useQueryClient();
   const isKeyboardVisible = useKeyboardVisible();
   const sessionStore = useSessionStore();
+  const setNestedSessionStore = useSessionStore((s) => s.setNested);
+  const resetSessionStore = useSessionStore((s) => s.reset);
 
   const { mutate: startSession, isPending: isStartingSessionPending } =
     useMutation({
@@ -81,8 +83,8 @@ export const SessionStarterPortal = ({
     const lastObjectives = lastSessions[0]?.payload?.objectives as
       number[] | undefined;
     if (lastObjectives?.length)
-      sessionStore.setNested("createDto.payload.objectives", lastObjectives);
-  }, [lastSessions]);
+      setNestedSessionStore("createDto.payload.objectives", lastObjectives);
+  }, [lastSessions, setNestedSessionStore]);
 
   const { structure } = useSessionStarterFormStructure({
     store: sessionStore,
@@ -121,9 +123,9 @@ export const SessionStarterPortal = ({
 
   React.useEffect(() => {
     return () => {
-      sessionStore.reset();
+      resetSessionStore();
     };
-  }, []);
+  }, [resetSessionStore]);
 
   return (
     <StableSafeAreaView

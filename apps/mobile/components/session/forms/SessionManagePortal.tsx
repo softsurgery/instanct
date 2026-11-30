@@ -51,10 +51,12 @@ export const SessionManagePortal = ({
   const queryClient = useQueryClient();
   const isKeyboardVisible = useKeyboardVisible();
   const sessionStore = useSessionStore();
+  const setSessionStore = useSessionStore((s) => s.set);
+  const resetSessionStore = useSessionStore((s) => s.reset);
 
   React.useEffect(() => {
     if (mapSession) {
-      sessionStore.set("updateDto", {
+      setSessionStore("updateDto", {
         payload: mapSession.payload,
         plannedEnd: mapSession.plannedEnd
           ? new Date(mapSession.plannedEnd)
@@ -62,9 +64,9 @@ export const SessionManagePortal = ({
       });
     }
     return () => {
-      sessionStore.reset();
+      resetSessionStore();
     };
-  }, [mapSession]);
+  }, [mapSession, setSessionStore, resetSessionStore]);
 
   const { mutate: endSession, isPending: isEndingSessionPending } = useMutation(
     {

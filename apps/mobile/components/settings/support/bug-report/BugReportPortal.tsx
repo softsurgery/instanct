@@ -40,6 +40,7 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
   const { t } = useTranslation("settings");
   const isKeyboardVisible = useKeyboardVisible();
   const bugStore = useReportBugStore();
+  const resetBugStore = useReportBugStore((s) => s.reset);
   const currentMacAddress = useCurrentDeviceMac();
 
   const { data: devices = [] } = useQuery<ResponseUserDeviceDto[]>({
@@ -54,9 +55,9 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
 
   React.useEffect(() => {
     return () => {
-      bugStore.reset();
+      resetBugStore();
     };
-  }, []);
+  }, [resetBugStore]);
 
   const { bugFormStructure } = useBugReportFormStructure({ store: bugStore });
 

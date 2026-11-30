@@ -78,24 +78,24 @@ export const InspectBaseProfile = ({
 
   const storeRef = React.useRef(createClientStore());
 
-  const userStore = useUserStore();
+  const setUserStore = useUserStore((s) => s.set);
 
   // user side-effects
   const { currentUser, refetchCurrentUser } = useCurrentUser();
   const { user, isUserPending, refetchUser } = useIdentifiedUser({ id });
   React.useEffect(() => {
-    if (user) userStore?.set("response", user);
+    if (user) setUserStore("response", user);
     navigation.setOptions({
       title: user?.username,
     });
-  }, [user]);
+  }, [user, setUserStore, navigation]);
 
   // experience side-effects
   const { experiences, isExperiencesPending, refetchExperiences } =
     useExperiences({ id, enabled: !!user });
   React.useEffect(() => {
-    if (experiences) userStore?.set("experiences", experiences);
-  }, [experiences]);
+    if (experiences) setUserStore("experiences", experiences);
+  }, [experiences, setUserStore]);
 
   // education side-effects
   const { educations, isEducationsPending, refetchEducations } = useEducations({
@@ -103,8 +103,8 @@ export const InspectBaseProfile = ({
     enabled: !!user,
   });
   React.useEffect(() => {
-    if (educations) userStore?.set("educations", educations);
-  }, [educations]);
+    if (educations) setUserStore("educations", educations);
+  }, [educations, setUserStore]);
 
   // industries side-effects
   const { userIndustries, isUserIndustriesPending, refetchUserIndustries } =
@@ -144,7 +144,7 @@ export const InspectBaseProfile = ({
       storeRef.current = null as any;
       setLoading(false);
     };
-  }, []);
+  }, [setLoading]);
 
   const emailVerification = React.useMemo(
     () => ({
@@ -165,7 +165,13 @@ export const InspectBaseProfile = ({
       refetchEducations(),
       refetchUserIndustries(),
     ]);
-  }, []);
+  }, [
+    refetchUser,
+    refetchCurrentUser,
+    refetchExperiences,
+    refetchEducations,
+    refetchUserIndustries,
+  ]);
 
   const refreshing =
     isUserPending ||
@@ -184,23 +190,23 @@ export const InspectBaseProfile = ({
 
   const handleEditExperience = React.useCallback(
     (experience: ResponseExperienceDto) => {
-      userStore?.set("responseExperience", experience);
-      userStore?.set("updateExperienceDto", toUpdateExperienceDto(experience));
-      userStore?.set("present", experience.endDate == null);
-      userStore?.set("experienceErrors", {});
+      setUserStore("responseExperience", experience);
+      setUserStore("updateExperienceDto", toUpdateExperienceDto(experience));
+      setUserStore("present", experience.endDate == null);
+      setUserStore("experienceErrors", {});
       router.push("/main/profile/update-experience");
     },
-    [userStore],
+    [setUserStore],
   );
 
   const handleEditEducation = React.useCallback(
     (education: ResponseEducationDto) => {
-      userStore?.set("responseEducation", education);
-      userStore?.set("updateEducationDto", toUpdateEducationDto(education));
-      userStore?.set("educationErrors", {});
+      setUserStore("responseEducation", education);
+      setUserStore("updateEducationDto", toUpdateEducationDto(education));
+      setUserStore("educationErrors", {});
       router.push("/main/profile/update-education");
     },
-    [userStore],
+    [setUserStore],
   );
 
   const selectedIndustries = React.useMemo(
