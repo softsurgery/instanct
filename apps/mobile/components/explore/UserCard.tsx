@@ -153,12 +153,12 @@ export const UserCard = React.memo(function UserCard({
     pulseOpacity.value = 0.4;
     pulseScale.value = withRepeat(
       withTiming(1.35, { duration: 1600 }),
-      -1,
+      3,
       false,
     );
     pulseOpacity.value = withRepeat(
       withTiming(0, { duration: 1600 }),
-      -1,
+      3,
       false,
     );
 

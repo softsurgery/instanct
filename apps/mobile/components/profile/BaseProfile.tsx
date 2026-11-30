@@ -8,7 +8,7 @@ import {
   ResponseExperienceDto,
   ServerErrorResponse,
 } from "api-client";
-import { router, useFocusEffect, useNavigation } from "expo-router";
+import { router, useNavigation } from "expo-router";
 import { toUpdateExperienceDto } from "./experience/toUpdateExperienceDto";
 import { toUpdateEducationDto } from "./education/toUpdateEducationDto";
 import { View, ScrollView, useWindowDimensions } from "react-native";
@@ -179,14 +179,6 @@ export const InspectBaseProfile = ({
     isEducationsPending ||
     isIndustriesSubTypePending ||
     isUserIndustriesPending;
-
-  useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        onRefresh();
-      };
-    }, [onRefresh]),
-  );
 
   const handleEditExperience = React.useCallback(
     (experience: ResponseExperienceDto) => {

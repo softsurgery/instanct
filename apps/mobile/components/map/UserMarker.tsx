@@ -34,7 +34,14 @@ export const UserMarker = React.memo(function UserMarker({
   const isAndroid = Platform.OS === "android";
 
   const showUsernames = useMapStore((s) => s.settings.showUsernames);
-  const { user } = useIdentifiedUser({ id: userId });
+  const storeUser = useMapStore(
+    React.useCallback((s) => s.usersById[userId] ?? null, [userId]),
+  );
+  const { user: fetchedUser } = useIdentifiedUser({
+    id: userId,
+    enabled: !storeUser && Boolean(userId),
+  });
+  const user = storeUser ?? fetchedUser;
 
   const fallback = React.useMemo(() => identifyUserAvatar(user), [user]);
   const imageIds = React.useMemo(() => [user?.pictureId], [user?.pictureId]);
