@@ -18,16 +18,32 @@ interface CachedConversationMessages {
   currentPage: number;
 }
 
+interface UseChatPendingSyncOptions {
+  enabled?: boolean;
+}
+
 /**
  * Effect hook that synchronizes real-time incoming messages with React Query cache
  * and reconciles outgoing pending text messages in useChatPendingStore.
  */
-export const useChatPendingSync = () => {
+export const useChatPendingSync = ({
+  enabled = true,
+}: UseChatPendingSyncOptions = {}) => {
   const queryClient = useQueryClient();
   const authPersistStore = useAuthPersistStore();
-  const { currentUser } = useCurrentUser();
+  const { currentUser } = useCurrentUser({
+    enabled: enabled && authPersistStore.isAuthenticated,
+  });
 
   React.useEffect(() => {
+    if (
+      !enabled ||
+      !authPersistStore.isAuthenticated ||
+      !authPersistStore.accessToken
+    ) {
+      return;
+    }
+
     const s = getSocket("chat", { token: authPersistStore.accessToken });
     const userId = currentUser?.id;
 
@@ -116,5 +132,11 @@ export const useChatPendingSync = () => {
       s.off("message", onMessage);
       s.off("message-deleted", onMessageDeleted);
     };
-  }, [authPersistStore.accessToken, currentUser?.id, queryClient]);
+  }, [
+    enabled,
+    authPersistStore.isAuthenticated,
+    authPersistStore.accessToken,
+    currentUser?.id,
+    queryClient,
+  ]);
 };
