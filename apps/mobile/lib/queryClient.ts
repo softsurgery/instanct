@@ -1,13 +1,25 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import { QueryClient, type Query } from "@tanstack/react-query";
+import { APP_CONFIG } from "@/constants/app-config";
 
-import { QueryClient } from "@tanstack/react-query";
+export const shouldDehydrateQuery = (query: Query): boolean => {
+  if (query.state.status !== "success") return false;
+  const rootKey = query.queryKey[0];
+  if (
+    typeof rootKey === "string" &&
+    APP_CONFIG.query.nonPersistedQueryKeys.has(rootKey)
+  ) {
+    return false;
+  }
+  return true;
+};
 
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      gcTime: 1000 * 60 * 60 * 24, // keep cache for 24h
+      staleTime: APP_CONFIG.query.staleTime,
+      gcTime: APP_CONFIG.query.gcTime,
     },
   },
 });

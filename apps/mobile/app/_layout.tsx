@@ -17,6 +17,7 @@ import { ThemeProvider } from "expo-router/react-navigation";
 import { useColorScheme } from "nativewind";
 import { PortalHost } from "@rn-primitives/portal";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { focusManager } from "@tanstack/react-query";
 import { SplashScreen, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
@@ -30,7 +31,11 @@ import { I18nextProvider } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toaster } from "sonner-native";
 import { VideoThumbnailGeneratorHost } from "@softsurgery/mobile-components";
-import { asyncStoragePersister, queryClient } from "@/lib/queryClient";
+import {
+  asyncStoragePersister,
+  queryClient,
+  shouldDehydrateQuery,
+} from "@/lib/queryClient";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { ApiProvider } from "@/contexts/ApiContext";
 import { LoaderOverlay } from "@softsurgery/contexts/LoaderOverlay";
@@ -70,7 +75,9 @@ function RootLayoutContent() {
   }, [colorScheme, palette.background]);
 
   React.useEffect(() => {
+    focusManager.setFocused(AppState.currentState === "active");
     const subscription = AppState.addEventListener("change", (nextState) => {
+      focusManager.setFocused(nextState === "active");
       if (nextState === "background") {
         void Image.clearMemoryCache();
       }
@@ -181,6 +188,9 @@ function RootLayout() {
               persistOptions={{
                 persister: asyncStoragePersister,
                 maxAge: 1000 * 60 * 60 * 24,
+                dehydrateOptions: {
+                  shouldDehydrateQuery,
+                },
               }}
             >
               <SafeAreaProvider>

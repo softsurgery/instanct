@@ -90,7 +90,9 @@ export const UserCard = React.memo(function UserCard({
 
   const identity = React.useMemo(() => identifyUser(user), [user]);
   const fallback = React.useMemo(() => identifyUserAvatar(user), [user]);
-  const { imageCachePolicy } = useAppConfig();
+  const {
+    media: { imageCachePolicy },
+  } = useAppConfig();
   const imageIds = React.useMemo(() => [user?.pictureId], [user?.pictureId]);
   const imageFallbacks = React.useMemo(() => [fallback], [fallback]);
 

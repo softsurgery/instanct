@@ -51,7 +51,9 @@ export const SettingsPortal = ({ className }: SettingsPortalProps) => {
   const { installedVersion } = React.useMemo(() => getAppVersionInfo(), []);
   const { enabled: monitorEnabled, setEnabled: setMonitorEnabled } =
     useMonitorConfig();
-  const { imageCachePolicy, imageQuality } = useAppConfig();
+  const {
+    media: { imageCachePolicy, imageQuality },
+  } = useAppConfig();
   const isAuthenticated = useAuthPersistStore((s) => s.isAuthenticated);
   const { currentUser } = useCurrentUser();
   const isAdmin = [
