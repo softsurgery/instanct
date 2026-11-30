@@ -11,6 +11,7 @@ import { Map } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import {
   Image,
+  Platform,
   StyleSheet,
   Text,
   View,
@@ -68,16 +69,31 @@ export const MapLockedOverlay = ({
       <Image
         source={require("@/assets/images/map-lock.jpg")}
         resizeMode="cover"
-        blurRadius={blurRadius}
+        blurRadius={Platform.OS === "ios" ? Math.max(blurRadius, 14) : blurRadius}
         style={StyleSheet.absoluteFill}
       />
-      {/* Frost + scrim + bottom atmosphere */}
-      <BlurView
-        intensity={colorScheme === "dark" ? 24 : 36}
-        tint={colorScheme === "dark" ? "dark" : "light"}
-        experimentalBlurMethod="dimezisBlurView"
-        style={StyleSheet.absoluteFill}
-      />
+      {/* Frost + scrim + bottom atmosphere (avoid real-time GPU BlurView on iOS under animated RadarRing) */}
+      {Platform.OS === "ios" ? (
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              backgroundColor:
+                colorScheme === "dark"
+                  ? "rgba(0, 0, 0, 0.35)"
+                  : "rgba(255, 255, 255, 0.35)",
+            },
+          ]}
+        />
+      ) : (
+        <BlurView
+          intensity={colorScheme === "dark" ? 24 : 36}
+          tint={colorScheme === "dark" ? "dark" : "light"}
+          experimentalBlurMethod="dimezisBlurView"
+          style={StyleSheet.absoluteFill}
+        />
+      )}
       <View className="absolute inset-0 bg-background/25" />
       <LinearGradient
         colors={[`${bg}00`, `${bg}99`]}
