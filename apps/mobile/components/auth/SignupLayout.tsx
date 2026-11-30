@@ -19,7 +19,10 @@ import { toast } from "sonner-native";
 import { useMutation } from "@tanstack/react-query";
 import { useLayoutConfig } from "@softsurgery/contexts";
 import { useTranslation } from "react-i18next";
-import { useIsPickingPicture, useScreenOrientation } from "@softsurgery/mobile-hooks";
+import {
+  useIsPickingPicture,
+  useScreenOrientation,
+} from "@softsurgery/mobile-hooks";
 import {
   validateConfirmPassword,
   validateEmail,
@@ -207,9 +210,10 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
         ]}
       />
       <View className="flex-1 rounded-b-xl">
-        <View className={cn("flex-1 px-2", className)}>
+        <View className={cn("flex-1", className)}>
           <Stepper
             classNames={{
+              wrapper: "px-2",
               controlsWrapper: isLandscape ? "pb-2" : "pb-8",
             }}
             steps={[
