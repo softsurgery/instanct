@@ -8,7 +8,9 @@
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo run:android",
+    "android:release": "expo run:android --variant release",
     "ios": "expo run:ios",
+    "ios:release": "expo run:ios --configuration Release",
     "web": "expo start --web",
     "lint": "expo lint --fix",
     "test": "node --test lib/app-version-policy.spec.ts",
@@ -127,8 +129,6 @@
     "zustand": "^5.0.8"
   },
   "devDependencies": {
-    "@react-native-community/cli": "latest",
-    "@react-native/metro-config": "^0.74.85",
     "@types/lodash": "^4.17.21",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
