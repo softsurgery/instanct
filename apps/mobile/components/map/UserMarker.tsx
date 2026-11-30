@@ -16,6 +16,8 @@ interface UserMarkerProps {
   isOnline?: boolean;
   isCurrentUser?: boolean;
   animatePulse?: boolean;
+  pulseScale?: Animated.Value;
+  pulseOpacity?: Animated.Value;
 }
 
 export const UserMarker = React.memo(function UserMarker({
@@ -24,6 +26,8 @@ export const UserMarker = React.memo(function UserMarker({
   isOnline,
   isCurrentUser = false,
   animatePulse = true,
+  pulseScale: sharedPulseScale,
+  pulseOpacity: sharedPulseOpacity,
 }: UserMarkerProps) {
   const { width, height } = MARKER_AVATAR_SIZE;
   const activeBackgroundColor = "rgba(34,197,94,0.8)";
@@ -45,10 +49,14 @@ export const UserMarker = React.memo(function UserMarker({
     imageOptions: MARKER_AVATAR_SIZE,
   });
 
-  // Pulse animation (iOS only — Android renders markers as static ViewShot bitmaps)
-  const { scale, opacity } = usePulseAnimation({
-    active: Boolean(isOnline) && !isAndroid && animatePulse,
+  // Pulse animation (iOS only — Android renders markers as static ViewShot bitmaps).
+  // Prefer shared driver values from MapRenderer to avoid running N concurrent Animated.loop drivers.
+  const hasSharedPulse = Boolean(sharedPulseScale && sharedPulseOpacity);
+  const localPulse = usePulseAnimation({
+    active: Boolean(isOnline) && !isAndroid && animatePulse && !hasSharedPulse,
   });
+  const scale = sharedPulseScale ?? localPulse.scale;
+  const opacity = sharedPulseOpacity ?? localPulse.opacity;
 
   const onlinePulseBlock = React.useMemo(() => {
     return (
@@ -64,7 +72,7 @@ export const UserMarker = React.memo(function UserMarker({
         }}
       />
     );
-  }, []);
+  }, [width, height, scale, opacity]);
 
   return (
     <View
