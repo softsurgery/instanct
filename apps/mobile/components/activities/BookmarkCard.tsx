@@ -46,8 +46,8 @@ export const BookmarkCard = ({
   const { jsxArray: bookmarkImages } = useRNServerImages({
     ids,
     fallbacks,
-    className: "w-14 h-14 rounded-full",
-    imageOptions: { width: 50, height: 50 },
+    className: "rounded-full border border-border",
+    imageOptions: { width: 60, height: 60 },
   });
 
   const { deleteBookmark, isDeletingBookmark } = useBookmarkActions({
@@ -172,14 +172,9 @@ export const BookmarkCard = ({
         delayLongPress={220}
       >
         <View className="flex-row items-center gap-3.5 p-3">
-          {/* Avatar with brand ring + saved marker */}
+          {/* Avatar + saved marker */}
           <View className="relative">
-            <View
-              className="rounded-full p-1"
-              style={{ backgroundColor: `${palette.primary}1f` }}
-            >
-              <View className="rounded-full bg-muted">{bookmarkImages[0]}</View>
-            </View>
+            {bookmarkImages[0]}
             <View
               className="absolute -bottom-0.5 -right-0.5 h-6 w-6 items-center justify-center rounded-full border-2 border-card"
               style={{ backgroundColor: palette.primary }}
@@ -221,7 +216,7 @@ export const BookmarkCard = ({
           <View className="px-6 pt-2 pb-2">
             <View className="flex-row items-center gap-3">
               {!!bookmarkImages[0] && (
-                <View className="overflow-hidden rounded-full bg-muted">
+                <View className="overflow-hidden rounded-full">
                   {bookmarkImages[0]}
                 </View>
               )}
@@ -264,7 +259,7 @@ export const BookmarkCard = ({
           <View className="px-6 pt-2 pb-2">
             <View className="flex-row items-center gap-3">
               {!!bookmarkImages[0] && (
-                <View className="overflow-hidden rounded-full bg-muted">
+                <View className="overflow-hidden rounded-full">
                   {bookmarkImages[0]}
                 </View>
               )}
