@@ -65,6 +65,7 @@ export default function MainLayout() {
   const chatConfig = useChatConfig();
   const { count: chatCount, resetCount: resetChatCount } = useChat({
     enabled: isAuthenticated,
+    fetchConversations: false,
     onIncomingMessageNotification: (input) =>
       presentChatMessageNotification({
         ...input,

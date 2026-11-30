@@ -386,7 +386,7 @@ export function useLiveGeolocation(
     subscribe: true,
   },
 ) {
-  const { refetchMapConfiguration } = useLiveGeolocationParameters();
+  const { refetchMapConfiguration } = useLiveGeolocationParameters({ enabled });
   const { accessToken } = useAuthPersistStore();
 
   const subStatus =

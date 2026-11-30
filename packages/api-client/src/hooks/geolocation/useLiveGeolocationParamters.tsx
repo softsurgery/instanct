@@ -3,9 +3,13 @@ import { useGlobalMapConfiguration } from "../content/configurations/useGlobalMa
 import { useCurrentMapConfiguration } from "../content/users/useCurrentMapConfiguration";
 import React from "react";
 
-interface useLiveGeolocationParameters {}
+interface UseLiveGeolocationParametersOptions {
+  enabled?: boolean;
+}
 
-export function useLiveGeolocationParameters({}: useLiveGeolocationParameters = {}) {
+export function useLiveGeolocationParameters({
+  enabled = true,
+}: UseLiveGeolocationParametersOptions = {}) {
   const set = useMapStore((s) => s.set);
   const setNested = useMapStore((s) => s.setNested);
   //global configuration
@@ -13,14 +17,14 @@ export function useLiveGeolocationParameters({}: useLiveGeolocationParameters = 
     mapConfiguration,
     isMapConfigurationPending,
     refetchMapConfiguration: refetchGlobalMapConfiguration,
-  } = useGlobalMapConfiguration();
+  } = useGlobalMapConfiguration({ enabled });
 
   //user map configuration
   const {
     mapConfiguration: userMapConfiguration,
     isMapConfigurationPending: isUserMapConfigurationPending,
     refetchMapConfiguration: refetchUserMapConfiguration,
-  } = useCurrentMapConfiguration();
+  } = useCurrentMapConfiguration({ enabled });
 
   React.useEffect(() => {
     if (userMapConfiguration && mapConfiguration) {

@@ -42,12 +42,13 @@ interface useChatProps {
   limit?: number;
   join?: string;
   enabled?: boolean;
+  fetchConversations?: boolean;
   onIncomingMessageNotification?: (
     input: ChatIncomingNotificationInput,
   ) => Promise<void> | void;
 }
 
-let chatSocketListenerCount = 0;
+let hasActiveChatSocketOwner = false;
 
 /**
  * Custom hook to manage paginated conversation lists, real-time socket events,
@@ -59,12 +60,14 @@ export const useChat = (
     limit = 20,
     join = CONVERSATION_LIST_JOIN,
     enabled = true,
+    fetchConversations = true,
     onIncomingMessageNotification,
   }: useChatProps = {
     search: "",
     limit: 20,
     join: CONVERSATION_LIST_JOIN,
     enabled: true,
+    fetchConversations: true,
   },
 ) => {
   const api = useApi();
@@ -72,28 +75,33 @@ export const useChat = (
   const params = useGlobalSearchParams();
 
   const { currentUser } = useCurrentUser();
-  const authPersistStore = useAuthPersistStore();
+  const isAuthenticated = useAuthPersistStore((s) => s.isAuthenticated);
+  const accessToken = useAuthPersistStore((s) => s.accessToken);
   const queryClient = useQueryClient();
 
   const socketRef = React.useRef<Socket | null>(null);
   const routeRef = React.useRef({ segments, params });
+  const currentUserIdRef = React.useRef(currentUser?.id);
+  const onIncomingNotificationRef = React.useRef(onIncomingMessageNotification);
+  currentUserIdRef.current = currentUser?.id;
+  onIncomingNotificationRef.current = onIncomingMessageNotification;
 
   React.useEffect(() => {
     routeRef.current = { segments, params };
   }, [segments, params]);
 
   React.useEffect(() => {
-    if (!enabled || !authPersistStore.isAuthenticated) return;
+    if (!enabled || !isAuthenticated) return;
     (async () => {
       await requestNotificationPermissions();
       await createAndroidChannel();
     })();
-  }, [enabled, authPersistStore.isAuthenticated]);
+  }, [enabled, isAuthenticated]);
 
   const { data: count = 0 } = useQuery({
     queryKey: CONVERSATIONS_UNREAD_COUNT_QUERY_KEY,
     queryFn: () => api.chat.conversation.getUnreadCount(),
-    enabled: enabled && authPersistStore.isAuthenticated,
+    enabled: enabled && isAuthenticated,
   });
 
   const {
@@ -116,7 +124,7 @@ export const useChat = (
       }),
     getNextPageParam: (lastPage) =>
       lastPage.meta.hasNextPage ? lastPage.meta.page + 1 : undefined,
-    enabled,
+    enabled: enabled && isAuthenticated && fetchConversations,
   });
 
   const conversations = React.useMemo(() => {
@@ -132,11 +140,16 @@ export const useChat = (
   }, [queryClient]);
 
   React.useEffect(() => {
-    if (!enabled || !authPersistStore.isAuthenticated) return;
+    if (!enabled || !isAuthenticated) return;
 
-    const s = getSocket("chat", { token: authPersistStore.accessToken });
+    const s = getSocket("chat", { token: accessToken });
 
     socketRef.current = s;
+
+    if (hasActiveChatSocketOwner) {
+      return;
+    }
+    hasActiveChatSocketOwner = true;
 
     /**
      * Handler triggered when a new conversation is created.
@@ -166,19 +179,19 @@ export const useChat = (
       )?.user;
 
       if (
-        sender?.id !== currentUser?.id &&
+        sender?.id !== currentUserIdRef.current &&
         !isCurrentConversation &&
         !isOnChatPortal
       ) {
-        await onIncomingMessageNotification?.({
+        await onIncomingNotificationRef.current?.({
           conversationId: conversation.id,
           user: sender,
           message: conversation.lastMessage ?? conversation.messages?.[0],
         });
       }
 
-      queryClient.setQueryData(
-        ["conversations", limit, search, join],
+      queryClient.setQueriesData(
+        { queryKey: ["conversations"] },
         (oldData: InfiniteConversationData | undefined) =>
           prependConversationToPages(oldData, conversation),
       );
@@ -212,7 +225,7 @@ export const useChat = (
       const isOnChatPortal = currentRoute === "chat";
 
       if (
-        user?.id !== currentUser?.id &&
+        user?.id !== currentUserIdRef.current &&
         !isCurrentConversation &&
         !isOnChatPortal
       ) {
@@ -227,7 +240,7 @@ export const useChat = (
           (!updated.messages?.length && !!updated.lastMessage);
 
         if (shouldNotify) {
-          await onIncomingMessageNotification?.({
+          await onIncomingNotificationRef.current?.({
             conversationId: updated.id,
             user,
             message: incomingMessage,
@@ -235,8 +248,8 @@ export const useChat = (
         }
       }
 
-      queryClient.setQueryData(
-        ["conversations", limit, search, join],
+      queryClient.setQueriesData(
+        { queryKey: ["conversations"] },
         (oldData: InfiniteConversationData | undefined) =>
           moveConversationToTop(oldData, updated),
       );
@@ -250,8 +263,8 @@ export const useChat = (
       updated: ResponseConversationDto,
     ) => {
       queryClient.setQueryData(["conversation", updated.id], updated);
-      queryClient.setQueryData(
-        ["conversations", limit, search, join],
+      queryClient.setQueriesData(
+        { queryKey: ["conversations"] },
         (oldData: InfiniteConversationData | undefined) =>
           replaceConversationInPages(oldData, updated),
       );
@@ -262,35 +275,23 @@ export const useChat = (
       queryClient.setQueryData(CONVERSATIONS_UNREAD_COUNT_QUERY_KEY, count);
     };
 
-    if (chatSocketListenerCount === 0) {
-      s.on("conversation-created", onConversationCreated);
-      s.on("conversation-updated-message", onConversationUpdatedMessage);
-      s.on("conversation-updated-last-check", onConversationUpdatedLastCheck);
-      s.on("conversations-unread-count", onUnreadCountUpdated);
-    }
-    chatSocketListenerCount += 1;
+    s.on("conversation-created", onConversationCreated);
+    s.on("conversation-updated-message", onConversationUpdatedMessage);
+    s.on("conversation-updated-last-check", onConversationUpdatedLastCheck);
+    s.on("conversations-unread-count", onUnreadCountUpdated);
 
     return () => {
-      chatSocketListenerCount -= 1;
-      if (chatSocketListenerCount === 0) {
-        s.off("conversation-created", onConversationCreated);
-        s.off("conversation-updated-message", onConversationUpdatedMessage);
-        s.off(
-          "conversation-updated-last-check",
-          onConversationUpdatedLastCheck,
-        );
-        s.off("conversations-unread-count", onUnreadCountUpdated);
-      }
+      hasActiveChatSocketOwner = false;
+      s.off("conversation-created", onConversationCreated);
+      s.off("conversation-updated-message", onConversationUpdatedMessage);
+      s.off("conversation-updated-last-check", onConversationUpdatedLastCheck);
+      s.off("conversations-unread-count", onUnreadCountUpdated);
     };
   }, [
     enabled,
-    authPersistStore.isAuthenticated,
-    limit,
-    search,
-    join,
+    isAuthenticated,
+    accessToken,
     queryClient,
-    authPersistStore.accessToken,
-    currentUser?.id,
     invalidateUnreadCount,
   ]);
 

@@ -72,35 +72,33 @@ export function useNotifications(
     if (!enabled || !isAuthenticated) return;
 
     let cancelled = false;
-    (async () => {
-      await requestNotificationPermissions();
-      await createAndroidChannel();
-      const token = await getExpoPushToken();
-      if (!cancelled && token) {
-        try {
-          await api.notification.registerPushToken({
-            token,
-            platform: Platform.OS,
-            deviceName: getPushDeviceName(),
-          });
-        } catch (error) {
-          console.warn("[notif] failed to register push token:", error);
-        }
-      }
-    })();
+    let lastRegisteredToken: string | null = null;
 
-    const tokenSub = addPushTokenListener(() => {
-      void getExpoPushToken().then((refreshedToken) => {
-        if (!cancelled && refreshedToken) {
-          void api.notification
-            .registerPushToken({
-              token: refreshedToken,
-              platform: Platform.OS,
-              deviceName: getPushDeviceName(),
-            })
-            .catch(() => {});
+    const syncPushToken = async (
+      devicePushToken?: Parameters<typeof getExpoPushToken>[0],
+    ) => {
+      const token = await getExpoPushToken(devicePushToken);
+      if (cancelled || !token || token === lastRegisteredToken) return;
+      lastRegisteredToken = token;
+
+      try {
+        await api.notification.registerPushToken({
+          token,
+          platform: Platform.OS,
+          deviceName: getPushDeviceName(),
+        });
+      } catch (error) {
+        if (lastRegisteredToken === token) {
+          lastRegisteredToken = null;
         }
-      });
+        console.warn("[notif] failed to register push token:", error);
+      }
+    };
+
+    void syncPushToken();
+
+    const tokenSub = addPushTokenListener((devicePushToken) => {
+      void syncPushToken(devicePushToken);
     });
 
     return () => {
