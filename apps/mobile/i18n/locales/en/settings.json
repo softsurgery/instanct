@@ -355,7 +355,9 @@
       "description": "Sign out or remove your account",
       "actions": {
         "sign-out": "Sign Out",
-        "remove-account": "Remove Account"
+        "sign-out-description": "Sign out of your account on this device",
+        "remove-account": "Remove Account",
+        "remove-account-description": "Permanently delete your account and all associated data"
       },
       "version": "Version {{version}}",
       "deleteAlert": {

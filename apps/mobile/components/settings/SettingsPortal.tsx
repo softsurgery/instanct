@@ -1,10 +1,9 @@
 import React from "react";
-import { cn } from "@softsurgery/lib";
 import { useCurrentUser } from "api-client/hooks";
 import { identifyUser } from "@/lib/user";
 import { router } from "expo-router";
 import { Image } from "expo-image";
-import { ChevronRight, LogOut, Trash2 } from "lucide-react-native";
+import { ChevronRight, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import {
@@ -22,7 +21,7 @@ import { useApi } from "api-client/hooks";
 import { getAppVersionInfo } from "@/lib/app-version";
 import { type ActionSheetRef } from "react-native-actions-sheet";
 import type { ServerErrorResponse } from "api-client";
-import { Button, Icon, Separator, Switch, Text } from "@softsurgery/mobile-ui";
+import { Separator, Switch, Text } from "@softsurgery/mobile-ui";
 import {
   useAppConfig,
   useLayoutConfig,
@@ -79,6 +78,33 @@ export const SettingsPortal = ({ className }: SettingsPortalProps) => {
     } catch {
       toast.error("Failed to clear image cache");
     }
+  };
+
+  const { t } = useTranslation("common");
+  const logout = useLogout();
+
+  const deleteAccountSheetRef = React.useRef<ActionSheetRef>(null);
+
+  const { mutate: deleteAccount, isPending: isDeleteAccountPending } =
+    useMutation({
+      mutationFn: () => api.currentUser.remove(),
+      onSuccess: () => {
+        deleteAccountSheetRef.current?.hide();
+        toast.success(tSettings("settings.session.deleteAlert.success"));
+        logout();
+      },
+      onError: (error: ServerErrorResponse) => {
+        deleteAccountSheetRef.current?.hide();
+        toast.error(tSettings("settings.session.deleteAlert.error"), {
+          description: error.response?.data?.message,
+        });
+      },
+    });
+
+  const handleDeleteAccount = () => {
+    if (isDeleteAccountPending) return;
+
+    deleteAccountSheetRef.current?.show();
   };
 
   const settingsSections: SettingsSection[] = [
@@ -266,34 +292,33 @@ export const SettingsPortal = ({ className }: SettingsPortalProps) => {
       ],
       showOnDevelopment: true,
     },
+    {
+      key: "session",
+      title: tSettings("settings.session.title"),
+      description: tSettings("settings.session.description"),
+      rows: [
+        {
+          className: "p-1 px-4 mt-1",
+          title: tSettings("settings.session.actions.sign-out"),
+          description: tSettings("settings.session.actions.sign-out-description"),
+          rightIcon: ChevronRight,
+          onPress: logout,
+        },
+        {
+          className: "p-1 px-4 mt-1",
+          title: tSettings("settings.session.actions.remove-account"),
+          description: tSettings(
+            "settings.session.actions.remove-account-description",
+          ),
+          rightIcon: ChevronRight,
+          destructive: true,
+          disabled: isDeleteAccountPending,
+          onPress: handleDeleteAccount,
+        },
+      ],
+      showOnDevelopment: false,
+    },
   ].filter((section) => !section.showOnDevelopment || canShowMonitor);
-
-  const { t } = useTranslation("common");
-  const logout = useLogout();
-
-  const deleteAccountSheetRef = React.useRef<ActionSheetRef>(null);
-
-  const { mutate: deleteAccount, isPending: isDeleteAccountPending } =
-    useMutation({
-      mutationFn: () => api.currentUser.remove(),
-      onSuccess: () => {
-        deleteAccountSheetRef.current?.hide();
-        toast.success(tSettings("settings.session.deleteAlert.success"));
-        logout();
-      },
-      onError: (error: ServerErrorResponse) => {
-        deleteAccountSheetRef.current?.hide();
-        toast.error(tSettings("settings.session.deleteAlert.error"), {
-          description: error.response?.data?.message,
-        });
-      },
-    });
-
-  const handleDeleteAccount = () => {
-    if (isDeleteAccountPending) return;
-
-    deleteAccountSheetRef.current?.show();
-  };
 
   return (
     <StableSafeAreaView classNames={safeAreaClassNames} className={className}>
@@ -350,51 +375,11 @@ export const SettingsPortal = ({ className }: SettingsPortalProps) => {
               </View>
             </View>
           ))}
-          <View className="px-4 mt-4">
-            <View className={cn("bg-card mb-10 rounded-xl")}>
-              <View className="px-4 pt-4 pb-2">
-                <Text className="text-lg font-semibold">
-                  {tSettings("settings.session.title")}
-                </Text>
-                <Text className="text-sm text-muted-foreground mt-1">
-                  {tSettings("settings.session.description")}
-                </Text>
-              </View>
-
-              <View className="px-4 pb-4 mt-4 flex flex-col gap-3">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="flex flex-row items-center justify-center gap-2 rounded-xl"
-                  onPress={logout}
-                >
-                  <Icon as={LogOut} size={18} />
-                  <Text className="text-md font-bold">
-                    {tSettings("settings.session.actions.sign-out")}
-                  </Text>
-                </Button>
-
-                <Button
-                  variant="destructive"
-                  size="lg"
-                  className="flex flex-row items-center justify-center gap-2 rounded-xl"
-                  onPress={handleDeleteAccount}
-                  disabled={isDeleteAccountPending}
-                >
-                  <Icon as={Trash2} size={18} color="white" />
-                  <Text className="text-md font-bold">
-                    {tSettings("settings.session.actions.remove-account")}
-                  </Text>
-                </Button>
-
-                <Text className="pt-1 text-center text-xs text-muted-foreground">
-                  {tSettings("settings.session.version", {
-                    version: installedVersion,
-                  })}
-                </Text>
-              </View>
-            </View>
-          </View>
+          <Text className="py-6 text-center text-xs text-muted-foreground">
+            {tSettings("settings.session.version", {
+              version: installedVersion,
+            })}
+          </Text>
         </View>
       </StableScrollView>
 

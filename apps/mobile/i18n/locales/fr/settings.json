@@ -364,7 +364,9 @@
       "description": "Déconnectez-vous ou supprimez votre compte.",
       "actions": {
         "sign-out": "Se déconnecter",
-        "remove-account": "Supprimer le compte"
+        "sign-out-description": "Déconnectez-vous de votre compte sur cet appareil",
+        "remove-account": "Supprimer le compte",
+        "remove-account-description": "Supprimez définitivement votre compte et toutes vos données"
       },
       "version": "Version {{version}}",
       "deleteAlert": {
