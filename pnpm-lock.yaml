@@ -43,6 +43,7 @@ packageExtensionsChecksum: sha256-CWZFZHeclhfuCScxo9pOeC24X78MKXbidy989x8RRAA=
 patchedDependencies:
   expo-dev-launcher: 43e79ad27c76950118f8fd3965dac33ad0608590e2d1d475b809e06afc80b1d0
   react-native-actions-sheet: 6b25e30e28a81122de20388a3893f7569d27d4483ced54059583c8cc5dbc9171
+  react-native-css-interop: 11e57544a906e38dc85a96bac0f3130465e7023a812e5a1dfeaf3c731384cad9
 
 importers:
 
@@ -65,7 +66,7 @@ importers:
         version: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@5.9.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
       react-native-css-interop:
         specifier: 0.2.7
-        version: 0.2.7(d9fa90e1d04abcd2f779118c5b1bd58f)
+        version: 0.2.7(patch_hash=11e57544a906e38dc85a96bac0f3130465e7023a812e5a1dfeaf3c731384cad9)(d9fa90e1d04abcd2f779118c5b1bd58f)
       react-native-reanimated:
         specifier: 4.7.1
         version: 4.7.1(react-native-worklets@0.13.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@5.9.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@5.9.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -647,7 +648,7 @@ importers:
         version: 10.1.2(patch_hash=6b25e30e28a81122de20388a3893f7569d27d4483ced54059583c8cc5dbc9171)(cc30ea7879c8d51d856bddc31e22e95c)
       react-native-css-interop:
         specifier: 0.2.7
-        version: 0.2.7(63a514c7c4abf58b029e2835fa428cc9)
+        version: 0.2.7(patch_hash=11e57544a906e38dc85a96bac0f3130465e7023a812e5a1dfeaf3c731384cad9)(63a514c7c4abf58b029e2835fa428cc9)
       react-native-gesture-handler:
         specifier: 3.3.0
         version: 3.3.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@5.9.3))(@react-native/metro-config@0.74.89(@babel/core@7.29.7(supports-color@8.1.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -28182,7 +28183,7 @@ snapshots:
     dependencies:
       comment-json: 4.6.2
       debug: 4.4.3(supports-color@8.1.1)
-      react-native-css-interop: 0.2.7(63a514c7c4abf58b029e2835fa428cc9)
+      react-native-css-interop: 0.2.7(patch_hash=11e57544a906e38dc85a96bac0f3130465e7023a812e5a1dfeaf3c731384cad9)(63a514c7c4abf58b029e2835fa428cc9)
       tailwindcss: 3.4.19(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
       - react
@@ -28196,7 +28197,7 @@ snapshots:
     dependencies:
       comment-json: 4.6.2
       debug: 4.4.3(supports-color@8.1.1)
-      react-native-css-interop: 0.2.7(9d9e9fb9fbeac2b06977e6dec9cec000)
+      react-native-css-interop: 0.2.7(patch_hash=11e57544a906e38dc85a96bac0f3130465e7023a812e5a1dfeaf3c731384cad9)(9d9e9fb9fbeac2b06977e6dec9cec000)
       tailwindcss: 3.4.19(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
       - react
@@ -28210,7 +28211,7 @@ snapshots:
     dependencies:
       comment-json: 4.6.2
       debug: 4.4.3(supports-color@8.1.1)
-      react-native-css-interop: 0.2.7(d9fa90e1d04abcd2f779118c5b1bd58f)
+      react-native-css-interop: 0.2.7(patch_hash=11e57544a906e38dc85a96bac0f3130465e7023a812e5a1dfeaf3c731384cad9)(d9fa90e1d04abcd2f779118c5b1bd58f)
       tailwindcss: 3.4.19(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
       - react
@@ -29529,7 +29530,7 @@ snapshots:
       - react
       - supports-color
 
-  react-native-css-interop@0.2.7(63a514c7c4abf58b029e2835fa428cc9):
+  react-native-css-interop@0.2.7(patch_hash=11e57544a906e38dc85a96bac0f3130465e7023a812e5a1dfeaf3c731384cad9)(63a514c7c4abf58b029e2835fa428cc9):
     dependencies:
       '@babel/helper-module-imports': 7.29.7(supports-color@8.1.1)
       '@babel/traverse': 7.29.8(supports-color@8.1.1)
@@ -29547,7 +29548,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  react-native-css-interop@0.2.7(9d9e9fb9fbeac2b06977e6dec9cec000):
+  react-native-css-interop@0.2.7(patch_hash=11e57544a906e38dc85a96bac0f3130465e7023a812e5a1dfeaf3c731384cad9)(9d9e9fb9fbeac2b06977e6dec9cec000):
     dependencies:
       '@babel/helper-module-imports': 7.29.7(supports-color@8.1.1)
       '@babel/traverse': 7.29.8(supports-color@8.1.1)
@@ -29565,7 +29566,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  react-native-css-interop@0.2.7(d9fa90e1d04abcd2f779118c5b1bd58f):
+  react-native-css-interop@0.2.7(patch_hash=11e57544a906e38dc85a96bac0f3130465e7023a812e5a1dfeaf3c731384cad9)(d9fa90e1d04abcd2f779118c5b1bd58f):
     dependencies:
       '@babel/helper-module-imports': 7.29.7(supports-color@8.1.1)
       '@babel/traverse': 7.29.8(supports-color@8.1.1)
