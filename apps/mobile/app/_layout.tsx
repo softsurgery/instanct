@@ -23,7 +23,13 @@ import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { Image } from "expo-image";
 import React from "react";
-import { AppState, Platform, StyleSheet, TurboModuleRegistry, View } from "react-native";
+import {
+  AppState,
+  Platform,
+  StyleSheet,
+  TurboModuleRegistry,
+  View,
+} from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import "../global.css";
 import i18n from "../i18n";
@@ -84,11 +90,14 @@ function RootLayoutContent() {
         void Image.clearMemoryCache();
       }
     });
-    const memorySubscription = AppState.addEventListener("memoryWarning", () => {
-      clearVideoThumbnailMemoryCache();
-      void Image.clearMemoryCache();
-      queryClient.removeQueries({ type: "inactive" });
-    });
+    const memorySubscription = AppState.addEventListener(
+      "memoryWarning",
+      () => {
+        clearVideoThumbnailMemoryCache();
+        void Image.clearMemoryCache();
+        queryClient.removeQueries({ type: "inactive" });
+      },
+    );
     return () => {
       subscription.remove();
       memorySubscription.remove();
