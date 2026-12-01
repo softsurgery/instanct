@@ -7,13 +7,15 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional, UseGuards } from '@nestjs/common';
 import { Server } from 'socket.io';
 import { AdvancedSocket } from '@softsurgery/nsa-helpers/http';
+import { WsThrottlerGuard } from '@softsurgery/nsa-helpers/ws-throttler.guard';
 import { getTokenPayloadForWebSocket } from '@softsurgery/nsa-auth/utils/token-payload';
 import { UserPresenceService } from '@softsurgery/nsa-um/services/user-presence.service';
 import { ExperimentalGeolocationService } from '../services/experimental-geolocation.service';
 
+@UseGuards(WsThrottlerGuard)
 @WebSocketGateway({
   namespace: '/experimental-geolocation',
   cors: {

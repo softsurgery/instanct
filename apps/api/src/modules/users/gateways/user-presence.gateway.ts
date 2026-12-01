@@ -7,8 +7,9 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
-import { Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, Optional, UseGuards } from '@nestjs/common';
 import { DefaultEventsMap, Server, Socket } from 'socket.io';
+import { WsThrottlerGuard } from '@softsurgery/nsa-helpers/ws-throttler.guard';
 import { getTokenPayloadForWebSocket } from '@softsurgery/nsa-auth/utils/token-payload';
 import {
   detectPresenceMetadata,
@@ -81,6 +82,7 @@ export class PresenceSocketState {
   }
 }
 
+@UseGuards(WsThrottlerGuard)
 @WebSocketGateway({
   namespace: '/presence',
   cors: {
