@@ -30,7 +30,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { Icon, Text } from "@softsurgery/mobile-ui";
-import { useStartConversation } from "api-client/hooks/chat";
+import { useStartConversation } from "@softsurgery/chat-materials/mobile";
 import { useBookmarkActions } from "api-client/hooks/content/users/useBookmarkActions";
 import { useRNServerImages } from "@softsurgery/mobile-hooks";
 import { useAppConfig } from "@softsurgery/contexts";

@@ -10,7 +10,7 @@ import {
 } from "@softsurgery/chat-materials/web";
 import { Button } from "@softsurgery/ui";
 import { MessageVariant } from "api-client";
-import { useConversationMessages } from "api-client/hooks/chat/useConversationMessages";
+import { useConversationMessages } from "@softsurgery/chat-materials/web";
 import { MessageSquare } from "lucide-react";
 import React from "react";
 

@@ -5,7 +5,7 @@ import {
   presentChatMessageNotification,
 } from "@softsurgery/chat-materials/mobile";
 import { NotificationContext } from "@/contexts/NotificationsContext";
-import { useChat, useChatPendingSync } from "api-client/hooks/chat";
+import { useChat, useChatPendingSync } from "@softsurgery/chat-materials/mobile";
 import { useLiveGeolocation } from "api-client/hooks/geolocation";
 import { useNotifications } from "api-client/hooks/content/notification/useNotifications";
 import { useCheckHealth } from "api-client/hooks/content/useCheckHealth";
