@@ -106,6 +106,13 @@ export const MapRenderer = ({
   );
 
   React.useEffect(() => {
+    const updated = service.syncUnclusteredIdsFromSuperCluster();
+    if (updated !== undefined) {
+      setUnclusteredIds(updated);
+    }
+  }, [nearbyUsersAndMyself, service]);
+
+  React.useEffect(() => {
     if (!isAndroid) return;
     setMarkerImages((prev) =>
       service.pruneMarkerImages(prev, nearbyUsersAndMyself),
@@ -257,9 +264,14 @@ export const MapRenderer = ({
         customMapStyle={
           colorScheme === "dark" ? AndroidDarkMapStyle : undefined
         }
+        onLayout={() => {
+          if (isAndroid) androidPulse.syncPoints();
+        }}
         onMapReady={() => {
           service.attachRefs(mapRef, superCluster);
           androidPulse.syncPoints();
+          setTimeout(() => androidPulse.syncPoints(), 300);
+          setTimeout(() => androidPulse.syncPoints(), 700);
         }}
         onRegionChange={handleRegionChange}
         onRegionChangeComplete={handleRegionChangeComplete}
@@ -322,8 +334,7 @@ export const MapRenderer = ({
                 isOnline={u.isOnline}
                 isCurrentUser={u.userId === currentUser?.id}
                 animatePulse={isActive}
-                pulseScale={iosPulse.scale}
-                pulseOpacity={iosPulse.opacity}
+                pulseStyle={iosPulse.animatedStyle}
               />
             )}
           </Marker>
@@ -332,8 +343,7 @@ export const MapRenderer = ({
 
       <AndroidPulseOverlay
         points={androidPulse.points}
-        scale={androidPulse.scale}
-        opacity={androidPulse.opacity}
+        pulseStyle={androidPulse.animatedStyle}
         visible={isActive && !androidPulse.isPaused}
         yOffset={showUsernames ? -14 : 0}
       />
