@@ -173,7 +173,7 @@ function RootLayout() {
   }, [colorScheme]);
 
   React.useEffect(() => {
-    void configureScreenOrientation();
+    void configureScreenOrientation(APP_CONFIG.orientation);
   }, []);
 
   React.useEffect(() => {
