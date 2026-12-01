@@ -7,7 +7,8 @@ import { ActivityIndicator, Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MapView from "react-native-map-clustering";
 import { Marker, Region } from "react-native-maps";
-import ActionSheet, { type ActionSheetRef } from "react-native-actions-sheet";
+import { type ActionSheetRef } from "react-native-actions-sheet";
+import { AppActionSheet } from "@softsurgery/mobile-components";
 import { useShallow } from "zustand/react/shallow";
 import {
   useColorPalette,
@@ -355,14 +356,13 @@ export const MapRenderer = ({
         onClose={handleSingleSheetClose}
       />
 
-      <ActionSheet
+      <AppActionSheet
         ref={clusterSheetRef}
         gestureEnabled
         statusBarTranslucent
         defaultOverlayOpacity={0.45}
         onClose={() => setClusterUsers(null)}
         containerStyle={{
-          backgroundColor: palette.background,
           borderTopLeftRadius: 24,
           borderTopRightRadius: 24,
           paddingLeft: insets.left,
@@ -376,7 +376,7 @@ export const MapRenderer = ({
           onSelectUser={handleSelectUserFromCluster}
           onClose={() => clusterSheetRef.current?.hide()}
         />
-      </ActionSheet>
+      </AppActionSheet>
 
       {nearbyUsers.length > 0 && (
         <View

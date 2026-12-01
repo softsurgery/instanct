@@ -1,8 +1,9 @@
 import React from "react";
-import ActionSheet, { type ActionSheetRef } from "react-native-actions-sheet";
+import { type ActionSheetRef } from "react-native-actions-sheet";
 import { View } from "react-native";
+import { AppActionSheet } from "@softsurgery/mobile-components";
 import { Text, Button } from "@softsurgery/mobile-ui";
-import { useColorPalette, useScreenOrientation } from "@softsurgery/mobile-hooks";
+import { useScreenOrientation } from "@softsurgery/mobile-hooks";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { RequestEvent } from "api-client";
@@ -20,7 +21,6 @@ export const RequestConfirmActionSheet = React.forwardRef<
   RequestConfirmActionSheetProps
 >(({ event, onConfirm, onClose, isPending, isCancelMeeting }, ref) => {
   const { t } = useTranslation("activities");
-  const { palette } = useColorPalette();
   const { isLandscape } = useScreenOrientation();
   const insets = useSafeAreaInsets();
 
@@ -44,13 +44,12 @@ export const RequestConfirmActionSheet = React.forwardRef<
     : t(`activities.incomming.request.actionSheet.${scope}.cancel`);
 
   return (
-    <ActionSheet
+    <AppActionSheet
       ref={ref}
       gestureEnabled
       statusBarTranslucent
       defaultOverlayOpacity={0.45}
       containerStyle={{
-        backgroundColor: palette.background,
         borderTopLeftRadius: 24,
         borderTopRightRadius: 24,
         paddingLeft: insets.left + 16,
@@ -97,7 +96,7 @@ export const RequestConfirmActionSheet = React.forwardRef<
           </View>
         </View>
       </View>
-    </ActionSheet>
+    </AppActionSheet>
   );
 });
 

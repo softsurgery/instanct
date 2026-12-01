@@ -1,9 +1,10 @@
 import React from "react";
-import ActionSheet, { type ActionSheetRef } from "react-native-actions-sheet";
+import { type ActionSheetRef } from "react-native-actions-sheet";
 import { View } from "react-native";
+import { AppActionSheet } from "@softsurgery/mobile-components";
 import { Text, Button, Icon } from "@softsurgery/mobile-ui";
 import { Trash2 } from "lucide-react-native";
-import { useColorPalette, useScreenOrientation } from "@softsurgery/mobile-hooks";
+import { useScreenOrientation } from "@softsurgery/mobile-hooks";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
@@ -18,18 +19,16 @@ export const DeleteEducationActionSheet = React.forwardRef<
   DeleteEducationActionSheetProps
 >(({ onConfirm, onClose, isPending }, ref) => {
   const { t } = useTranslation("menu");
-  const { palette } = useColorPalette();
   const { isLandscape } = useScreenOrientation();
   const insets = useSafeAreaInsets();
 
   return (
-    <ActionSheet
+    <AppActionSheet
       ref={ref}
       gestureEnabled
       statusBarTranslucent
       defaultOverlayOpacity={0.45}
       containerStyle={{
-        backgroundColor: palette.background,
         borderTopLeftRadius: 24,
         borderTopRightRadius: 24,
         paddingLeft: insets.left + 16,
@@ -77,7 +76,7 @@ export const DeleteEducationActionSheet = React.forwardRef<
           </View>
         </View>
       </View>
-    </ActionSheet>
+    </AppActionSheet>
   );
 });
 
