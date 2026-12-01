@@ -2,7 +2,7 @@ import { useNotificationContext } from "@/contexts/NotificationsContext";
 import { cn } from "@softsurgery/lib";
 import { useMapStore } from "@/stores/useMapStore";
 import { IconMapPinCog, IconMessageChatbot } from "@tabler/icons-react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { Bell } from "lucide-react-native";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -30,6 +30,13 @@ interface MapPortalProps {
 
 export const MapPortal = ({ className }: MapPortalProps) => {
   const isScreenActive = useScreenActive();
+  const [isFocused, setIsFocused] = React.useState(true);
+  useFocusEffect(
+    React.useCallback(() => {
+      setIsFocused(true);
+      return () => setIsFocused(false);
+    }, []),
+  );
   const mapMode = useMapStore((s) => s.settings.mode);
   const location = useMapStore((s) => s.location);
   const { activeSession, initialized } = useActiveMapSessionContext();
@@ -75,12 +82,14 @@ export const MapPortal = ({ className }: MapPortalProps) => {
             <Loader size="large" isPending={isScreenActive} />
           </View>
         ) : activeSession ? (
-          <MapRenderer
-            className="flex-1"
-            latitude={latitude}
-            longitude={longitude}
-            isActive={isScreenActive}
-          />
+          isFocused ? (
+            <MapRenderer
+              className="flex-1"
+              latitude={latitude}
+              longitude={longitude}
+              isActive={isScreenActive}
+            />
+          ) : null
         ) : (
           <MapLockedOverlay className="flex-1" isActive={isScreenActive} />
         )}
