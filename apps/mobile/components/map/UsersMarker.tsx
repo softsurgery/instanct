@@ -1,80 +1,109 @@
 import React from "react";
-import { useCurrentUser } from "@/hooks/content/users/useCurrentUser";
-import { useServerImages } from "@/hooks/content/useServerImages";
+import { useRNServerImages } from "@softsurgery/mobile-hooks";
 import { identifyUserAvatar } from "@/lib/user";
-import { useMapStore } from "@/stores/useMapStore";
 import { NearbyUser } from "@/types";
 import { Platform, View } from "react-native";
+import { File as ExpoFile } from "expo-file-system";
 import { Marker } from "react-native-maps";
 import ViewShot, { ViewShotRef } from "react-native-view-shot";
 import { Text } from "@softsurgery/mobile-ui";
 
+const CLUSTER_AVATAR_SIZE = { width: 30, height: 30 };
+
 interface UsersMarkerProps {
   nearbyUsers: NearbyUser[];
+  totalCount?: number;
   latitude: number;
   longitude: number;
   currentUserIncluded?: boolean;
   onPress: (users: NearbyUser[] | null) => void;
 }
 
-export const UsersMarker = ({
+export const UsersMarker = React.memo(function UsersMarker({
   nearbyUsers,
+  totalCount,
   latitude,
   longitude,
   currentUserIncluded,
   onPress,
-}: UsersMarkerProps) => {
-  const width = 30;
-  const height = 30;
-  const { currentUser } = useCurrentUser();
-  const mapStore = useMapStore();
+}: UsersMarkerProps) {
+  const { width } = CLUSTER_AVATAR_SIZE;
   const isAndroid = Platform.OS === "android";
 
   // Android self-capture state
   const viewShotRef = React.useRef<ViewShotRef>(null);
+  const captureTimersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+  const lastUriRef = React.useRef<string | null>(null);
   const [imageUri, setImageUri] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    if (currentUser) mapStore.addUser(currentUser);
-  }, [nearbyUsers, mapStore.users, currentUser]);
+  const displayUsers = React.useMemo(
+    () => nearbyUsers.slice(0, 3),
+    [nearbyUsers],
+  );
+  const pictureIds = React.useMemo(
+    () => displayUsers.map((u) => u?.user?.pictureId),
+    [displayUsers],
+  );
+  const pictureFallbacks = React.useMemo(
+    () => displayUsers.map((u) => identifyUserAvatar(u?.user)),
+    [displayUsers],
+  );
 
-  const { jsxArray: userPictures } = useServerImages({
-    ids: nearbyUsers.map((u) => u?.user?.pictureId),
+  const { jsxArray: userPictures } = useRNServerImages({
+    ids: pictureIds,
     className: "rounded-full",
     fallbackClassName: "text-xs",
-    size: { width, height },
-    fallbacks: mapStore.users.map((u) => identifyUserAvatar(u)),
+    imageOptions: CLUSTER_AVATAR_SIZE,
+    fallbacks: pictureFallbacks,
   });
 
-  const displayUsers = mapStore.users.slice(0, 3);
+  const deleteFileQuietly = React.useCallback((uri: string | null) => {
+    if (!uri) return;
+    try {
+      new ExpoFile(uri).delete();
+    } catch {
+      // Ignore cleanup errors for already-removed tmpfiles
+    }
+  }, []);
 
   const capture = React.useCallback(async () => {
     try {
       if (viewShotRef.current) {
         const uri = await (viewShotRef.current as any).capture();
+        if (lastUriRef.current && lastUriRef.current !== uri) {
+          deleteFileQuietly(lastUriRef.current);
+        }
+        lastUriRef.current = uri;
         setImageUri(uri);
       }
     } catch {
       // View not ready yet
     }
-  }, []);
+  }, [deleteFileQuietly]);
+
+  React.useEffect(() => {
+    return () => {
+      captureTimersRef.current.forEach(clearTimeout);
+      captureTimersRef.current = [];
+      deleteFileQuietly(lastUriRef.current);
+      lastUriRef.current = null;
+    };
+  }, [deleteFileQuietly]);
 
   const handleLayout = React.useCallback(() => {
     if (!isAndroid) return;
+    captureTimersRef.current.forEach(clearTimeout);
     // Capture after a short delay for images to settle
-    const t1 = setTimeout(capture, 200);
-    const t2 = setTimeout(capture, 1200);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
+    captureTimersRef.current = [
+      setTimeout(capture, 200),
+      setTimeout(capture, 1200),
+    ];
   }, [isAndroid, capture]);
 
+  const count = totalCount ?? nearbyUsers.length;
   const label = currentUserIncluded
-    ? `You & ${nearbyUsers.length - 1} Person${
-        nearbyUsers.length > 1 ? "s" : ""
-      }`
-    : `${nearbyUsers.length} Person${nearbyUsers.length > 1 ? "s" : ""}`;
+    ? `You & ${count - 1} Person${count - 1 > 1 ? "s" : ""}`
+    : `${count} Person${count > 1 ? "s" : ""}`;
 
   const content = (
     <View
@@ -85,7 +114,7 @@ export const UsersMarker = ({
       <View className="flex flex-row items-center justify-center">
         {displayUsers.map((user, index) => (
           <View
-            key={user.id}
+            key={user.userId}
             style={{
               marginLeft:
                 nearbyUsers.length > 2 ? (index === 0 ? 0 : -width * 0.4) : 0,
@@ -148,4 +177,4 @@ export const UsersMarker = ({
       {content}
     </Marker>
   );
-};
+});

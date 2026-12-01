@@ -1,11 +1,14 @@
 import React from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { ChevronRight, X } from "lucide-react-native";
 import { Icon, Text } from "@softsurgery/mobile-ui";
 import { formatDistanceToNow } from "date-fns";
 import { NearbyUser } from "@/types";
 import { identifyUser, identifyUserAvatar } from "@/lib/user";
-import { useServerImages } from "@/hooks/content/useServerImages";
+import { useRNServerImages } from "@softsurgery/mobile-hooks";
+import { getDateFnsLocale } from "@softsurgery/lib";
+import { resolveRefLabel } from "api-client";
+import { useTranslation } from "react-i18next";
 
 interface ClusterUserRowProps {
   user: NearbyUser;
@@ -13,6 +16,7 @@ interface ClusterUserRowProps {
 }
 
 const ClusterUserRow = ({ user, onPress }: ClusterUserRowProps) => {
+  const { t, i18n } = useTranslation("explore");
   const identification = React.useMemo(
     () => identifyUser(user.user),
     [user.user],
@@ -23,26 +27,28 @@ const ClusterUserRow = ({ user, onPress }: ClusterUserRowProps) => {
     [user.user],
   );
 
-  const { jsxArray: profilePictures } = useServerImages({
+  const { jsxArray: profilePictures } = useRNServerImages({
     ids: [user.user?.pictureId],
     fallbacks: [fallback],
     className: "rounded-full",
-    size: { width: 44, height: 44 },
+    imageOptions: { width: 44, height: 44 },
   });
 
   const subtitle = React.useMemo(() => {
     if (user.user?.industries?.length) {
       return user.user.industries
-        .map((i) => i?.label)
+        .map((i) =>
+          i ? resolveRefLabel(i.label, i.extras, i18n.language) : "",
+        )
         .filter(Boolean)
         .join(" · ");
     }
     return user.user?.bio?.trim() || null;
-  }, [user.user]);
+  }, [user.user, i18n.language]);
 
   return (
     <Pressable
-      className="flex-row items-center gap-3.5 py-3 px-1 border-b border-border/30 active:opacity-60"
+      className="flex-row items-center gap-3.5 py-3 px-1 active:opacity-60"
       onPress={onPress}
     >
       <View className="relative">
@@ -63,21 +69,26 @@ const ClusterUserRow = ({ user, onPress }: ClusterUserRowProps) => {
         </Text>
         <View className="flex-row items-center gap-1.5 mt-0.5">
           {user.isOnline ? (
-            <Text className="text-xs text-emerald-600 font-medium">Online</Text>
+            <Text className="text-xs text-emerald-600 font-medium">
+              {t("explore.cluster.online")}
+            </Text>
           ) : (
             <Text className="text-xs text-muted-foreground">
               {user.updatedAt
                 ? formatDistanceToNow(new Date(user.updatedAt), {
                     addSuffix: true,
+                    locale: getDateFnsLocale(i18n.language),
                   })
-                : "Offline"}
+                : t("explore.cluster.offline")}
             </Text>
           )}
           {user.distance != null && (
             <>
               <Text className="text-xs text-muted-foreground">•</Text>
               <Text className="text-xs text-muted-foreground">
-                {user.distance.toFixed(2)} km away
+                {t("explore.cluster.kmAway", {
+                  distance: user.distance.toFixed(2),
+                })}
               </Text>
             </>
           )}
@@ -108,27 +119,24 @@ export const UsersModalContent = ({
   onSelectUser,
   onClose,
 }: UsersModalContentProps) => {
+  const { t } = useTranslation("explore");
+  const { height: screenHeight } = useWindowDimensions();
+  const maxListHeight = Math.min(380, Math.round(screenHeight * 0.55));
+
   return (
-    <View className="px-5 pt-2 pb-6">
+    <View className="px-5 pt-2">
       {/* Header */}
       <View className="flex-row items-center justify-between mb-2 px-1">
         <Text className="text-lg font-bold text-foreground">
-          {clusterUsers?.length ?? 0} People Nearby
+          {t("explore.cluster.peopleNearby", {
+            count: clusterUsers?.length ?? 0,
+          })}
         </Text>
-        {onClose && (
-          <Pressable
-            onPress={onClose}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            className="p-1 rounded-full active:bg-muted"
-          >
-            <Icon as={X} size={18} className="text-muted-foreground" />
-          </Pressable>
-        )}
       </View>
 
       {/* Cluster Users List */}
       <ScrollView
-        style={{ maxHeight: 380 }}
+        style={{ maxHeight: maxListHeight }}
         showsVerticalScrollIndicator={false}
       >
         {clusterUsers?.map((u) => (

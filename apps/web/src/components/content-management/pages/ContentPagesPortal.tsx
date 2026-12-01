@@ -1,7 +1,7 @@
 import React from "react";
 import { useRouter } from "next/router";
 import { api } from "@/lib/api";
-import { useDebounce } from "@softsurgery/hooks/utils";
+import { useDebounce } from "@softsurgery/lib";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useBreadcrumb, useIntro } from "@softsurgery/contexts";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { DataTable, DataTableConfig } from "@softsurgery/datatable-builder";
 import { useTranslation } from "react-i18next";
 import { ResponseContentPageDto, ServerErrorResponse } from "@/types";
-import { useApplicationLanguages } from "@/hooks/content/configuration/useApplicationLanguages";
+import { useApplicationLanguages } from "api-client/hooks/content/configuration/useApplicationLanguages";
 import { useContentPageStore } from "@/hooks/stores/useContentPageStore";
 import { useContentPageColumns } from "./useContentPageColumns";
 import { useContentPageDeleteDialog } from "./ContentPageDeleteDialog";

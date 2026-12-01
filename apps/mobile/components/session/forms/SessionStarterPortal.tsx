@@ -15,18 +15,19 @@ import {
 } from "@softsurgery/mobile-form-builder";
 import { Button, Text } from "@softsurgery/mobile-ui";
 import { useSessionStarterFormStructure } from "./useSessionStarterFormStructure";
-import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
+import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { useSessionStore } from "@/stores/useSessionStore";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useApi } from "@/contexts/ApiContext";
+import { useApi } from "api-client/hooks";
 import React from "react";
 import { createSessionSchema } from "@/types/validations/session.validation";
 import { ServerErrorResponse, SessionType } from "api-client";
-import { useUserSessions } from "@/hooks/content/sessions/useUserSessions";
-import { useObjectives } from "@/hooks/content/reference-types/useObjectives";
-import { zodErrorsToNested } from "@/lib/object";
+import { useUserSessions } from "api-client/hooks/content/sessions/useUserSessions";
+import { useObjectives } from "api-client/hooks";
+import { objectUtils } from "@softsurgery/lib";
 import { toast } from "sonner-native";
 import { useTranslation } from "react-i18next";
+import { useLayoutConfig } from "@softsurgery/contexts";
 interface SessionStarterPortalProps {
   className?: string;
 }
@@ -34,11 +35,14 @@ interface SessionStarterPortalProps {
 export const SessionStarterPortal = ({
   className,
 }: SessionStarterPortalProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
-  const { t } = useTranslation("explore");
+  const { t, i18n } = useTranslation("explore");
   const queryClient = useQueryClient();
   const isKeyboardVisible = useKeyboardVisible();
   const sessionStore = useSessionStore();
+  const setNestedSessionStore = useSessionStore((s) => s.setNested);
+  const resetSessionStore = useSessionStore((s) => s.reset);
 
   const { mutate: startSession, isPending: isStartingSessionPending } =
     useMutation({
@@ -62,7 +66,9 @@ export const SessionStarterPortal = ({
       },
     });
 
-  const { objectives, isObjectivesSubTypePending } = useObjectives();
+  const { objectives, isObjectivesSubTypePending } = useObjectives({
+    locale: i18n.language,
+  });
 
   // Prefill the form with the objectives of the most recent session.
   const { sessions: lastSessions, isSessionsPending: isLastSessionPending } =
@@ -77,8 +83,8 @@ export const SessionStarterPortal = ({
     const lastObjectives = lastSessions[0]?.payload?.objectives as
       number[] | undefined;
     if (lastObjectives?.length)
-      sessionStore.setNested("createDto.payload.objectives", lastObjectives);
-  }, [lastSessions]);
+      setNestedSessionStore("createDto.payload.objectives", lastObjectives);
+  }, [lastSessions, setNestedSessionStore]);
 
   const { structure } = useSessionStarterFormStructure({
     store: sessionStore,
@@ -109,7 +115,7 @@ export const SessionStarterPortal = ({
       sessionStore.createDto,
     );
     if (!result.success) {
-      sessionStore.set("errors", zodErrorsToNested(result.error));
+      sessionStore.set("errors", objectUtils.zodErrorsToNested(result.error));
       return;
     }
     startSession();
@@ -117,14 +123,19 @@ export const SessionStarterPortal = ({
 
   React.useEffect(() => {
     return () => {
-      sessionStore.reset();
+      resetSessionStore();
     };
-  }, []);
+  }, [resetSessionStore]);
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView
+      classNames={safeAreaClassNames}
+      className={cn(className)}
+    >
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         title={t("session.start.title")}
         titleVariant="large"
         reverse
@@ -135,7 +146,7 @@ export const SessionStarterPortal = ({
           },
         ]}
       />
-      <StableKeyboardAwareScrollView className="flex-1 bg-background">
+      <StableKeyboardAwareScrollView className="flex-1 rounded-b-xl">
         <View className="p-4">
           <Text className="text-sm text-muted-foreground leading-relaxed">
             {t("session.start.description")}
@@ -154,7 +165,7 @@ export const SessionStarterPortal = ({
       {!isKeyboardVisible && (
         <BottomButtonWrapper>
           <Button
-            size="lg"
+            size="sm"
             variant="default"
             className="rounded-xl"
             onPress={handleSessionStart}

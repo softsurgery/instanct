@@ -2,15 +2,14 @@ import { router } from "expo-router";
 
 import { useMapStore } from "@/stores/useMapStore";
 import { useUserStore } from "@/stores/useUserStore";
-import { useAuthStore } from "@/stores/useAuthStore";
 import { useSessionStore } from "@/stores/useSessionStore";
 import { useRequestStore } from "@/stores/useRequestStore";
 import { useExploreFilterStore } from "@/stores/userExploreFilterStore";
 import { useReportBugStore } from "@/stores/useReportBugStore";
 import { useSendFeedbackStore } from "@/stores/useFeedbackStore";
 import { disconnectAllSockets } from "@softsurgery/lib";
-import { useAuthPersistStore } from "@/hooks/useAuthPersistStore";
-import { unregisterBackgroundActivities } from "@/lib/app-background";
+import { useAuthPersistStore } from "@softsurgery/hooks/stores";
+import { useAuthStore } from "api-client/hooks/auth";
 
 export const performLogout = () => {
   // Clear persisted auth
@@ -28,9 +27,6 @@ export const performLogout = () => {
 
   // Disconnect sockets
   disconnectAllSockets();
-
-  // Stop background presence / notification sync
-  void unregisterBackgroundActivities();
 
   // Navigate to login/splash
   router.replace("/");

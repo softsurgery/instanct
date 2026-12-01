@@ -1,5 +1,5 @@
 //Deprecated
-import { useCurrentUser } from "@/hooks/content/users/useCurrentUser";
+import { useCurrentUser } from "api-client/hooks";
 import { identifyUser, identifyUserAvatar } from "@/lib/user";
 import { cn } from "@softsurgery/lib";
 import { router } from "expo-router";
@@ -8,14 +8,14 @@ import React from "react";
 import { View } from "react-native";
 import { PremiumCarousel } from "../deprecated/premium/PremiumCarousel";
 import { Button, Icon, Text } from "@softsurgery/mobile-ui";
-import { useServerImages } from "@/hooks/content/useServerImages";
+import { useRNServerImages } from "@softsurgery/mobile-hooks";
 
 interface ProfileEntryProps {
   className?: string;
 }
 
 export const ProfileEntry = ({ className }: ProfileEntryProps) => {
-  const { currentUser, refetchCurrentUser } = useCurrentUser();
+  const { currentUser } = useCurrentUser();
 
   const identification = React.useMemo(() => {
     return identifyUser(currentUser);
@@ -25,11 +25,11 @@ export const ProfileEntry = ({ className }: ProfileEntryProps) => {
     return identifyUserAvatar(currentUser);
   }, [currentUser]);
 
-  const { jsxArray: profilePictures } = useServerImages({
+  const { jsxArray: profilePictures } = useRNServerImages({
     ids: [currentUser?.pictureId],
     fallbacks: [fallback],
     className: "border-2 border-border",
-    size: { width: 80, height: 80 },
+    imageOptions: { width: 80, height: 80 },
   });
 
   return (

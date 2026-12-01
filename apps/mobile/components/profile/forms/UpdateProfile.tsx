@@ -1,4 +1,3 @@
-import { cn } from "@softsurgery/lib";
 import { useUserStore } from "@/stores/useUserStore";
 import { router } from "expo-router";
 import {
@@ -10,23 +9,20 @@ import {
 } from "@softsurgery/mobile-components";
 import { FormBuilder } from "@softsurgery/mobile-form-builder";
 import { useUpdateProfileFormStructure } from "./useUpdateProfileFormStructure";
-import {
-  ServerErrorResponse,
-  UpdateUserDto,
-  Upload,
-} from "api-client";
-import { useApi } from "@/contexts/ApiContext";
+import { ServerErrorResponse, UpdateUserDto, Upload } from "api-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateUserSchema } from "@/types/validations/user.validation";
 import { Button, Text } from "@softsurgery/mobile-ui";
-import { useCurrentUser } from "@/hooks/content/users/useCurrentUser";
+import { useApi, useCurrentUser } from "api-client/hooks";
 import React from "react";
-import { useServerImages } from "@/hooks/content/useServerImages";
+import { useRNServerImages } from "@softsurgery/mobile-hooks";
 import { identifyUserAvatar } from "@/lib/user";
-import { useUploadMutation } from "@/hooks/useUploadMutation";
-import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
+import { useUploadMutation } from "api-client/hooks";
+import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { toast } from "sonner-native";
 import { useTranslation } from "react-i18next";
+import { useLayoutConfig } from "@softsurgery/contexts";
+import { useIsPickingPicture } from "@softsurgery/mobile-hooks";
 import { View } from "react-native";
 
 interface UpdateProfileProps {
@@ -34,11 +30,13 @@ interface UpdateProfileProps {
 }
 
 export const UpdateProfile = ({ className }: UpdateProfileProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
   const isKeyboardVisible = useKeyboardVisible();
   const userStore = useUserStore();
   const queryClient = useQueryClient();
   const { t } = useTranslation("settings");
+  const { onPickStart, onPickEnd } = useIsPickingPicture();
 
   const { mutate: updateUser, isPending: isUpdatePending } = useMutation({
     mutationFn: (user: UpdateUserDto) => api.currentUser.update(user),
@@ -109,11 +107,17 @@ export const UpdateProfile = ({ className }: UpdateProfileProps) => {
     fallback,
     uploadPicture: uploadProfilePicture,
     isProfilePictureUploadPending,
+    onPickStart,
+    onPickEnd,
   });
+
+  const setUserStore = useUserStore((s) => s.set);
+  const resetUserStore = useUserStore((s) => s.reset);
+  const hasInitializedPicture = useUserStore((s) => s.hasInitializedPicture);
 
   React.useEffect(() => {
     if (currentUser) {
-      userStore.set("updateDto", {
+      setUserStore("updateDto", {
         firstName: currentUser.firstName,
         lastName: currentUser.lastName,
         dateOfBirth: currentUser.dateOfBirth
@@ -126,31 +130,33 @@ export const UpdateProfile = ({ className }: UpdateProfileProps) => {
       });
     }
     return () => {
-      userStore.reset();
+      resetUserStore();
     };
-  }, [currentUser]);
+  }, [currentUser, setUserStore, resetUserStore]);
 
-  const { uploads: profileUploads } = useServerImages({
+  const { uploads: profileUploads } = useRNServerImages({
     ids: [currentUser?.pictureId],
     fallbacks: [fallback],
-    size: { width: 100, height: 100 },
+    imageOptions: { width: 100, height: 100 },
   });
 
   React.useEffect(() => {
     if (
       profileUploads &&
       profileUploads[0] &&
-      !userStore.hasInitializedPicture
+      !hasInitializedPicture
     ) {
-      userStore.set("picture", profileUploads[0] as string);
-      userStore.set("hasInitializedPicture", true);
+      setUserStore("picture", profileUploads[0] as string);
+      setUserStore("hasInitializedPicture", true);
     }
-  }, [profileUploads, currentUser?.pictureId]);
+  }, [profileUploads, currentUser?.pictureId, hasInitializedPicture, setUserStore]);
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView classNames={safeAreaClassNames} className={className}>
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         title={t("settings.account.screens.profile.title")}
         titleVariant="large"
         reverse
@@ -161,7 +167,7 @@ export const UpdateProfile = ({ className }: UpdateProfileProps) => {
           },
         ]}
       />
-      <StableKeyboardAwareScrollView className="flex-1 bg-background">
+      <StableKeyboardAwareScrollView className="flex-1 rounded-b-xl">
         <View className="p-4">
           <Text className="text-sm text-muted-foreground leading-relaxed">
             {t("settings.account.screens.profile.description")}
@@ -172,7 +178,7 @@ export const UpdateProfile = ({ className }: UpdateProfileProps) => {
       {!isKeyboardVisible && (
         <BottomButtonWrapper>
           <Button
-            size="lg"
+            size="sm"
             variant="default"
             className="rounded-xl"
             onPress={() => {

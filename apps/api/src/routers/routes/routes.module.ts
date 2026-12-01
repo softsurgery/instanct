@@ -22,11 +22,13 @@ import { EducationController } from 'src/modules/users/controllers/education.con
 import { ConfigurationController } from '@softsurgery/nsa-configurations/controllers/configuration.controller';
 import { ConfigurationsModule } from '@softsurgery/nsa-configurations/configurations.module';
 import { StorageController } from '@softsurgery/nsa-storage/controllers/storage.controller';
+import { MediaStorageController } from '@softsurgery/nsa-storage/controllers/media-storage.controller';
 import { CurrentUserController } from 'src/modules/users/controllers/current-user.controller';
 import { CurrentConversationController } from '@softsurgery/nsa-chat/controllers/user-conversation.controller';
 import { CurrentSessionController } from '@softsurgery/nsa-sessions/controllers/current-session.controller';
 import { SystemReportsModule } from 'src/modules/system-reports/system-reports.module';
 import { BugController } from 'src/modules/system-reports/controllers/bug.controller';
+import { BugInterestedUserController } from 'src/modules/system-reports/controllers/bug-interested-user.controller';
 import { FeedbackController } from 'src/modules/system-reports/controllers/feedback.controller';
 import { RequestController } from 'src/modules/requests/controllers/request.controller';
 import { RequestWorkflowController } from 'src/modules/requests/controllers/request-workdlow.controller';
@@ -51,6 +53,7 @@ import { TemplateController } from '@softsurgery/nsa-templates/controllers/templ
     UserDeviceController,
     //common
     StorageController,
+    MediaStorageController,
     ConfigurationController,
     //user
     CurrentUserController,
@@ -62,6 +65,7 @@ import { TemplateController } from '@softsurgery/nsa-templates/controllers/templ
     //system reports
     FeedbackController,
     BugController,
+    BugInterestedUserController,
     //chat
     CurrentConversationController,
     ConversationController,

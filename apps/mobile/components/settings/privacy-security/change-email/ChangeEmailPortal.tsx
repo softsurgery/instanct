@@ -3,16 +3,15 @@ import { View } from "react-native";
 import { router } from "expo-router";
 import { Loader2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { cn } from "@softsurgery/lib";
 import { FormBuilder } from "@softsurgery/mobile-form-builder";
 import { useChangeEmailFormStructure } from "./useChangeEmailFormStructure";
 import { useUserStore } from "@/stores/useUserStore";
 import { Text, Button, Icon } from "@softsurgery/mobile-ui";
-import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
+import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import * as Haptics from "expo-haptics";
-import { useCurrentUser } from "@/hooks/content/users/useCurrentUser";
+import { useCurrentUser } from "api-client/hooks";
 import { useMutation } from "@tanstack/react-query";
-import { useApi } from "@/contexts/ApiContext";
+import { useApi } from "api-client/hooks";
 import { toast } from "sonner-native";
 import { ServerErrorResponse } from "api-client";
 import {
@@ -22,23 +21,27 @@ import {
   StableKeyboardAwareScrollView,
   StableSafeAreaView,
 } from "@softsurgery/mobile-components";
+import { useLayoutConfig } from "@softsurgery/contexts";
+import { cn } from "@softsurgery/lib";
 
 interface ChangeEmailPortalProps {
   className?: string;
 }
 
 export const ChangeEmailPortal = ({ className }: ChangeEmailPortalProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
   const isKeyboardVisible = useKeyboardVisible();
   const { t } = useTranslation("settings");
   const userStore = useUserStore();
+  const setUserStore = useUserStore((s) => s.set);
   const { currentUser } = useCurrentUser();
 
   React.useEffect(() => {
     if (currentUser) {
-      userStore.set("response", currentUser);
+      setUserStore("response", currentUser);
     }
-  }, [currentUser]);
+  }, [currentUser, setUserStore]);
 
   const { updateMailFormStructure } = useChangeEmailFormStructure({
     store: userStore,
@@ -71,9 +74,14 @@ export const ChangeEmailPortal = ({ className }: ChangeEmailPortalProps) => {
 
   if (!currentUser) return null;
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView
+      className={cn(className)}
+      classNames={safeAreaClassNames}
+    >
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         title={t(
           "settings.account.screens.privacy-security.screens.account-security.change-email.title",
           "Update Email",
@@ -88,7 +96,7 @@ export const ChangeEmailPortal = ({ className }: ChangeEmailPortalProps) => {
         ]}
       />
 
-      <StableKeyboardAwareScrollView className="flex-1 bg-background">
+      <StableKeyboardAwareScrollView className="flex-1 rounded-b-xl">
         <View className="p-4">
           <Text className="text-sm text-muted-foreground leading-relaxed">
             {t(
@@ -101,7 +109,7 @@ export const ChangeEmailPortal = ({ className }: ChangeEmailPortalProps) => {
       {!isKeyboardVisible && (
         <BottomButtonWrapper>
           <Button
-            size="lg"
+            size="sm"
             className="rounded-xl"
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

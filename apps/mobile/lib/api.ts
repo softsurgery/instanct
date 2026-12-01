@@ -1,11 +1,10 @@
-import {
-  createApiClient,
-  type AxiosAuthAdapter,
-} from "api-client";
-import { useAuthPersistStore } from "@/hooks/useAuthPersistStore";
+import "./persist-storage";
+import { createApiClient, type AxiosAuthAdapter } from "api-client";
+import { useAuthPersistStore } from "@softsurgery/hooks/stores";
 import { bindMobileClientAuth } from "@/lib/client-auth";
 import { performLogout } from "@/lib/logout";
 import { createMobileUpload } from "@/lib/upload";
+import { createMobileMediaStorage } from "@/lib/media-storage";
 
 const baseURL = process.env.EXPO_PUBLIC_API_BASE_URL || "";
 const delayMs = process.env.EXPO_PUBLIC_GLOBAL_DELAY
@@ -16,13 +15,8 @@ const auth: AxiosAuthAdapter = {
   getAccessToken: () => useAuthPersistStore.getState().accessToken || undefined,
   getRefreshToken: () =>
     useAuthPersistStore.getState().refreshToken || undefined,
-  setTokens: (accessToken, refreshToken) => {
-    const store = useAuthPersistStore.getState();
-    store.setAccessToken(accessToken);
-    if (refreshToken) {
-      store.setRefreshToken(refreshToken);
-    }
-  },
+  setTokens: (accessToken, refreshToken) =>
+    useAuthPersistStore.getState().setTokens(accessToken, refreshToken),
   logout: () => useAuthPersistStore.getState().logout(),
   isAuthenticated: () => {
     const store = useAuthPersistStore.getState();
@@ -47,6 +41,7 @@ export function createMobileApi() {
     ...client,
     clientAuth: bindMobileClientAuth(client.clientAuth),
     upload: createMobileUpload(client.http),
+    mediaStorage: createMobileMediaStorage(baseURL),
   };
 }
 

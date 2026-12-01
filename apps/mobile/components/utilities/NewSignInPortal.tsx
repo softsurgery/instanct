@@ -1,11 +1,9 @@
 import React from "react";
 import { View, Pressable } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { ShieldAlert } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { cn } from "@softsurgery/lib";
 import {
   ApplicationHeader,
   AppHeaderBack,
@@ -13,12 +11,13 @@ import {
   StableScrollView,
 } from "@softsurgery/mobile-components";
 import { Icon, Image, Text } from "@softsurgery/mobile-ui";
-import { useApi } from "@/contexts/ApiContext";
+import { useApi } from "api-client/hooks";
 import { useQuery } from "@tanstack/react-query";
 import {
   DeviceDetailsSection,
   type DeviceDetailsData,
 } from "@/components/settings/privacy-security/devices/DeviceDetailsSection";
+import { useLayoutConfig } from "@softsurgery/contexts";
 
 const TRANSLATION_PREFIX = "screens.new-signin";
 
@@ -52,8 +51,8 @@ export const NewSignInPortal = ({
   macAddress,
   connectionId,
 }: NewSignInPortalProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const { t } = useTranslation("notifications");
-  const insets = useSafeAreaInsets();
   const api = useApi();
 
   const { data: fetchedDevice } = useQuery({
@@ -118,9 +117,11 @@ export const NewSignInPortal = ({
   };
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView classNames={safeAreaClassNames} className={className}>
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         title={t(`${TRANSLATION_PREFIX}.header`)}
         titleVariant="large"
         reverse
@@ -132,11 +133,11 @@ export const NewSignInPortal = ({
         ]}
       />
 
-      <StableScrollView className="bg-background">
+      <StableScrollView className="flex-1 rounded-b-xl">
         <View className="items-center px-6 pt-8 pb-8">
           <Image
             source={require("@/assets/images/new-signin.png")}
-            className="w-20 h-20 rounded-2xl shadow-md border border-border"
+            className="w-20 h-20 rounded-2xl bg-card shadow-md border border-border"
           />
 
           <Text variant="h4" className="text-center mt-4">

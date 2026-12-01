@@ -1,14 +1,13 @@
 import React from "react";
-import { View } from "react-native";
+import { View, Pressable } from "react-native";
 import { LegendList } from "@legendapp/list";
 import {
   StableSafeAreaView,
   ApplicationHeader,
-  StablePressable,
   Loader,
   AppHeaderBack,
 } from "@softsurgery/mobile-components";
-import { cn } from "@softsurgery/lib";
+import { cn, dateUtils } from "@softsurgery/lib";
 import { Map as MapIcon, ChevronRight, Calendar } from "lucide-react-native";
 import { router } from "expo-router";
 import { Text, Icon } from "@softsurgery/mobile-ui";
@@ -17,10 +16,10 @@ import {
   SessionType,
   type ResponseSessionDto,
 } from "api-client";
-import { toDateOnly, toTimeOnly } from "@/lib/date";
-import { useInfiniteUserSessions } from "@/hooks/content/sessions/useInfiniteUserSessions";
+import { useInfiniteUserSessions } from "api-client/hooks/content/sessions/useInfiniteUserSessions";
 import { SessionStarter } from "./SessionStarter";
 import { useTranslation } from "react-i18next";
+import { useLayoutConfig } from "@softsurgery/contexts";
 import { SessionStatusLegend } from "./SessionStatusLegend";
 
 interface SessionHistoryPortalProps {
@@ -30,6 +29,7 @@ interface SessionHistoryPortalProps {
 export const SessionHistoryPortal = ({
   className,
 }: SessionHistoryPortalProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const { t } = useTranslation("common");
 
   const {
@@ -47,8 +47,8 @@ export const SessionHistoryPortal = ({
     startDate: Date | undefined,
     endDate: Date | undefined,
   ) => {
-    const start = startDate ? toDateOnly(new Date(startDate)) : "N/A";
-    const end = endDate ? toDateOnly(new Date(endDate)) : "N/A";
+    const start = startDate ? dateUtils.toDateOnly(new Date(startDate)) : "N/A";
+    const end = endDate ? dateUtils.toDateOnly(new Date(endDate)) : "N/A";
 
     const isSameDay = start === end;
 
@@ -58,7 +58,7 @@ export const SessionHistoryPortal = ({
 
   const renderItem = React.useCallback(
     ({ item }: { item: ResponseSessionDto }) => (
-      <StablePressable
+      <Pressable
         className={cn(
           "p-4 my-1 rounded-lg",
           item.status === SessionStatus.ACTIVE &&
@@ -92,28 +92,28 @@ export const SessionHistoryPortal = ({
               </Text>
               <Text className="text-sm text-muted-foreground mt-0.5">
                 {item.plannedStart
-                  ? toTimeOnly(new Date(item.plannedStart))
+                  ? dateUtils.toTimeOnly(new Date(item.plannedStart))
                   : "N/A"}
                 {" → "}
                 {item.plannedEnd
-                  ? toTimeOnly(new Date(item.plannedEnd))
+                  ? dateUtils.toTimeOnly(new Date(item.plannedEnd))
                   : "N/A"}
               </Text>
             </View>
           </View>
           <Icon as={ChevronRight} size={20} />
         </View>
-      </StablePressable>
+      </Pressable>
     ),
     [],
   );
 
   return (
-    <StableSafeAreaView
-      className={cn("flex flex-1 flex-col bg-card", className)}
-    >
+    <StableSafeAreaView classNames={safeAreaClassNames} className={className}>
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         titleVariant="large"
         title={t("screens.sessions")}
         reverse
@@ -124,13 +124,13 @@ export const SessionHistoryPortal = ({
           },
         ]}
       />
-      <View className="flex-1">
+      <View className="flex-1 rounded-b-xl">
         {isSessionsPending ? (
           <View className="flex flex-col flex-1 justify-center items-center">
             <Loader />
           </View>
         ) : sessions.length !== 0 ? (
-          <View className="flex-1 bg-background">
+          <View className="flex-1">
             <SessionStatusLegend />
             <LegendList
               className="flex-1"

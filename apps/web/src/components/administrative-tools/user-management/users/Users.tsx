@@ -2,7 +2,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { useBreadcrumb } from "@softsurgery/contexts";
-import { useDebounce } from "@softsurgery/hooks/utils";
+import { useDebounce } from "@softsurgery/lib";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useUserColumns } from "./columns";
@@ -28,8 +28,8 @@ import { useDisapproveUserDialog } from "./modals/UserDisapproveDialog";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { DataTableConfig } from "@softsurgery/datatable-builder";
-import { useUploads } from "@/hooks/content/useUploads";
-import { useUpload } from "@/hooks/content/useUpload";
+import { useUploads } from "api-client/hooks/content/useUploads";
+import { useUpload } from "api-client/hooks/content/useUpload";
 import { useUserConnection } from "@/hooks/content/user/useUserConnection";
 
 interface UsersProps {

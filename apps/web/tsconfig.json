@@ -1,35 +1,58 @@
 {
+  "extends": "../../packages/softsurgery-abstractions/typescript-config/nextjs.json",
   "compilerOptions": {
-    "target": "ES2015",
-    "downlevelIteration": true,
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
-    "allowJs": true,
-    "skipLibCheck": true,
-    "strict": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "jsx": "react-jsx",
-    "incremental": true,
+    "baseUrl": ".",
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["./src/*"],
+      "api-client/hooks/context": [
+        "../../packages/api-client/src/hooks/context/ApiContext.tsx"
+      ],
+      "api-client/hooks/context/ApiContext": [
+        "../../packages/api-client/src/hooks/context/ApiContext.tsx"
+      ],
+      "api-client/hooks": ["../../packages/api-client/src/hooks/index.ts"],
+      "api-client/hooks/content/useRoles": [
+        "../../packages/api-client/src/hooks/user-based/useRoles.ts"
+      ],
+      "api-client/hooks/content/usePermissions": [
+        "../../packages/api-client/src/hooks/user-based/usePermissions.ts"
+      ],
+      "api-client/hooks/content/useUpload": [
+        "../../packages/api-client/src/hooks/content/useUpload.ts"
+      ],
+      "api-client/hooks/content/useUploads": [
+        "../../packages/api-client/src/hooks/content/useUploads.ts"
+      ],
+      "api-client/hooks/content/user/useUsers": [
+        "../../packages/api-client/src/hooks/user-based/useUsers.ts"
+      ],
+      "api-client/hooks/content/user/useEmailUser": [
+        "../../packages/api-client/src/hooks/user-based/useEmailUser.ts"
+      ],
+      "api-client/hooks/content/users/useIdentifiedUser": [
+        "../../packages/api-client/src/hooks/user-based/useIdentifiedUser.ts"
+      ],
+      "api-client/hooks/content/reference-types/useRefTypes": [
+        "../../packages/api-client/src/hooks/reference-types/useRefTypes.ts"
+      ],
+      "api-client/hooks/content/reference-types/useIndustriesTree": [
+        "../../packages/api-client/src/hooks/reference-types/useIndustriesTree.ts"
+      ],
+      "api-client/hooks/content/configurations/useConfigurations": [
+        "../../packages/api-client/src/hooks/content/configurations/useConfigurations.ts"
+      ],
+      "api-client/hooks/content/configuration/useApplicationLanguages": [
+        "../../packages/api-client/src/hooks/content/configuration/useApplicationLanguages.ts"
+      ],
+      "api-client/hooks/content/user/useFollowSystem": [
+        "../../packages/api-client/src/hooks/user-based/useFollowSystem.ts"
+      ],
+      "api-client/hooks/content/geolocation/useLiveGeolocationParamters": [
+        "../../packages/api-client/src/hooks/content/geolocation/useLiveGeolocationParamters.tsx"
+      ],
+      "api-client/hooks/*": ["../../packages/api-client/src/hooks/*"]
     }
   },
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx"
-  ],
-  "exclude": [
-    "node_modules"
-  ]
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules"]
 }

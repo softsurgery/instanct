@@ -13,8 +13,9 @@ import {
   StableSafeAreaView,
   AppHeaderBack,
 } from "@softsurgery/mobile-components";
-import { Text, Icon, Separator } from "@softsurgery/mobile-ui";
-import { useApi } from "@/contexts/ApiContext";
+import { useLayoutConfig } from "@softsurgery/contexts";
+import { Text, Icon } from "@softsurgery/mobile-ui";
+import { useApi } from "api-client/hooks";
 import type {
   ResponseUserDeviceDto,
   ResponseUserConnectionHistoryDto,
@@ -28,6 +29,8 @@ export type HistoryListItem =
       id: string;
       connection: ResponseUserConnectionHistoryDto;
       isLatest: boolean;
+      isFirst: boolean;
+      isLast: boolean;
     };
 
 interface DeviceConnectionsPortalProps {
@@ -37,6 +40,7 @@ interface DeviceConnectionsPortalProps {
 export const DeviceConnectionsPortal = ({
   className,
 }: DeviceConnectionsPortalProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
   const { t } = useTranslation("settings");
 
@@ -128,6 +132,8 @@ export const DeviceConnectionsPortal = ({
           id: connection.id ? String(connection.id) : `conn-${title}-${idx}`,
           connection,
           isLatest,
+          isFirst: idx === 0,
+          isLast: idx === items.length - 1,
         });
       });
     });
@@ -139,7 +145,7 @@ export const DeviceConnectionsPortal = ({
     ({ item }: { item: HistoryListItem }) => {
       if (item.type === "header") {
         return (
-          <Text className="mb-2.5 mt-2 px-4 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+          <Text className="mt-4 mb-2 px-4 text-sm font-semibold text-muted-foreground">
             {item.title}
           </Text>
         );
@@ -150,23 +156,12 @@ export const DeviceConnectionsPortal = ({
           connection={item.connection}
           device={device}
           isLatest={item.isLatest}
+          isFirst={item.isFirst}
+          isLast={item.isLast}
         />
       );
     },
     [device],
-  );
-
-  const renderSeparator = React.useCallback(
-    ({ leadingItem }: { leadingItem: HistoryListItem }) => {
-      if (leadingItem.type === "header") return null;
-      const leadingIndex = flattenedHistory.findIndex(
-        (x) => x.id === leadingItem.id,
-      );
-      const nextItem = flattenedHistory[leadingIndex + 1];
-      if (nextItem && nextItem.type === "header") return null;
-      return <Separator />;
-    },
-    [flattenedHistory],
   );
 
   const renderEmpty = React.useCallback(() => {
@@ -203,9 +198,14 @@ export const DeviceConnectionsPortal = ({
   }, [isLoading, t]);
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView
+      classNames={safeAreaClassNames}
+      className={cn(className)}
+    >
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         title={screenTitle}
         titleVariant="large"
         reverse
@@ -217,7 +217,7 @@ export const DeviceConnectionsPortal = ({
         ]}
       />
 
-      <View className="flex-1 bg-background">
+      <View className="flex-1 rounded-b-xl">
         <LegendList
           style={{ flex: 1 }}
           data={flattenedHistory}
@@ -226,7 +226,6 @@ export const DeviceConnectionsPortal = ({
           showsVerticalScrollIndicator={false}
           recycleItems={true}
           estimatedItemSize={65}
-          ItemSeparatorComponent={renderSeparator}
           ListEmptyComponent={renderEmpty}
           refreshControl={
             <RefreshControl

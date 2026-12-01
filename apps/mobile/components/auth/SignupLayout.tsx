@@ -1,5 +1,4 @@
 import { cn } from "@softsurgery/lib";
-import { useAuthStore } from "@/stores/useAuthStore";
 import { router } from "expo-router";
 import { View } from "react-native";
 import { FormBuilder } from "@softsurgery/mobile-form-builder";
@@ -13,37 +12,40 @@ import {
 } from "@softsurgery/mobile-components";
 import { useSignupDebugButton } from "./useSignupDebugButton";
 import React from "react";
-import {
-  useAuthValidation,
-  validateFirstName,
-  validateLastName,
-  validateEmail,
-  validateUsername,
-  validatePassword,
-  validateConfirmPassword,
-  validateIndustries,
-} from "@/hooks/useAuthValidation";
-import { useIndustries } from "@/hooks/content/reference-types/useIndustries";
-import { useUploadMutation } from "@/hooks/useUploadMutation";
+import { useApi, useIndustries, useUploadMutation } from "api-client/hooks";
+import { useAuthStore, useAuthValidation } from "api-client/hooks/auth";
 import { ServerErrorResponse, Upload } from "api-client";
 import { toast } from "sonner-native";
 import { useMutation } from "@tanstack/react-query";
-import { useApi } from "@/contexts/ApiContext";
+import { useLayoutConfig } from "@softsurgery/contexts";
 import { useTranslation } from "react-i18next";
-import { useLoader } from "@/contexts/LoaderContext";
+import {
+  useIsPickingPicture,
+  useScreenOrientation,
+} from "@softsurgery/mobile-hooks";
+import {
+  validateConfirmPassword,
+  validateEmail,
+  validateFirstName,
+  validateIndustries,
+  validateLastName,
+  validatePassword,
+  validateUsername,
+} from "api-client/hooks/auth/useAuthValidation";
 
 interface SignupLayoutProps {
   className?: string;
 }
 
 export const SignupLayout = ({ className }: SignupLayoutProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
+  const { isLandscape } = useScreenOrientation();
   const api = useApi();
-  const { t } = useTranslation("auth");
+  const { t, i18n } = useTranslation("auth");
   const authStore = useAuthStore();
-  const { industries } = useIndustries();
+  const resetAuthStore = useAuthStore((s) => s.reset);
+  const { industries } = useIndustries({ locale: i18n.language });
   const { DebugButton } = useSignupDebugButton({ store: authStore });
-  const { setLoading } = useLoader();
-  const [isPickingPicture, setIsPickingPicture] = React.useState(false);
 
   const {
     uploadFiles: uploadProfilePicture,
@@ -65,6 +67,10 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
 
   const { usernameValidation, emailValidation } = useAuthValidation();
 
+  const { onPickStart, onPickEnd } = useIsPickingPicture(
+    isProfilePictureUploadPending,
+  );
+
   const {
     signUpFormStructure,
     industriesFormStructure,
@@ -79,20 +85,15 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
     })),
     uploadPicture: uploadProfilePicture,
     isProfilePictureUploadPending,
-    onPickStart: () => setIsPickingPicture(true),
-    onPickEnd: () => setIsPickingPicture(false),
+    onPickStart,
+    onPickEnd,
   });
 
   React.useEffect(() => {
-    setLoading(isProfilePictureUploadPending || isPickingPicture);
-  }, [isProfilePictureUploadPending, isPickingPicture, setLoading]);
-
-  React.useEffect(() => {
     return () => {
-      setLoading(false);
-      authStore.reset();
+      resetAuthStore();
     };
-  }, [setLoading]);
+  }, [resetAuthStore]);
 
   const { mutate: signUp, isPending: isSignUpPending } = useMutation({
     mutationFn: async () => {
@@ -194,9 +195,11 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
     authStore.utilities.acceptedTerms;
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView classNames={safeAreaClassNames} className={className}>
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         titleVariant="large"
         reverse
         shortcuts={[
@@ -206,11 +209,12 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
           },
         ]}
       />
-      <View className="flex-1 bg-background">
-        <View className={cn("flex-1 px-2 bg-background", className)}>
+      <View className="flex-1 rounded-b-xl">
+        <View className={cn("flex-1", className)}>
           <Stepper
             classNames={{
-              controlsWrapper: "pb-8",
+              wrapper: "px-2",
+              controlsWrapper: isLandscape ? "pb-2" : "pb-8",
             }}
             steps={[
               {

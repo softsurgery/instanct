@@ -6,18 +6,25 @@ import {
   AppHeaderBack,
 } from "@softsurgery/mobile-components";
 import { useTranslation } from "react-i18next";
+import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface VerifyEmailPortalProps {
   className?: string;
 }
 
 export const VerifyEmailPortal = ({ className }: VerifyEmailPortalProps) => {
-  const { t } = useTranslation();
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
+  const { t } = useTranslation(["common", "screens"]);
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView
+      classNames={safeAreaClassNames}
+      className={cn(className)}
+    >
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
-        title={t("screens.verifyEmail", "Verify Email")}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
+        title={t("screens.verifyEmail")}
         titleVariant="large"
         reverse
         shortcuts={[
@@ -29,7 +36,7 @@ export const VerifyEmailPortal = ({ className }: VerifyEmailPortalProps) => {
       />
       <StableKeyboardAwareScrollView
         contentContainerClassName="px-4 py-4"
-        className="flex-1 bg-background"
+        className="flex-1 rounded-b-xl"
       ></StableKeyboardAwareScrollView>
     </StableSafeAreaView>
   );

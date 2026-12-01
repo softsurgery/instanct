@@ -2,291 +2,288 @@ import React from "react";
 import { useNotificationContext } from "@/contexts/NotificationsContext";
 import { cn } from "@softsurgery/lib";
 import { ResponseUserDto } from "api-client";
-import { LegendList } from "@legendapp/list";
 import { IconMessageChatbot } from "@tabler/icons-react-native";
 import { router } from "expo-router";
 import { ArrowDownNarrowWide, Bell, CalendarCog } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import {
-  Dimensions,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
+  LayoutChangeEvent,
+  StyleSheet,
   View,
 } from "react-native";
-import Animated from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { UserCard } from "./UserCard";
 import { Text } from "@softsurgery/mobile-ui";
 import { SessionCountdown } from "../session/SessionCountdown";
 import { SessionStarter } from "../session/SessionStarter";
-import { useLiveGeolocation } from "@/hooks/content/geolocation/useLiveGeolocation";
-import { useCurrentUser } from "@/hooks/content/users/useCurrentUser";
 import { useExploreFilterStore } from "@/stores/userExploreFilterStore";
 import {
   ApplicationHeader,
-  hslToHex,
-  useColorPalette,
   NotFound,
+  ShuffleCardList,
+  ShuffleCardRenderInfo,
   StableSafeAreaView,
   Loader,
 } from "@softsurgery/mobile-components";
 import { useChatContext } from "@/contexts/ChatContext";
-import { useObjectives } from "@/hooks/content/reference-types/useObjectives";
-import { useIndustries } from "@/hooks/content/reference-types/useIndustries";
 import { useActiveMapSessionContext } from "@/contexts/ActiveMapSessionContext";
-import { useMapStore } from "@/stores/useMapStore";
-import { useScrollableElement } from "@/hooks/useScrollableElement";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  hslToHex,
+  useColorPalette,
+  useScreenActive,
+  useScreenOrientation,
+} from "@softsurgery/mobile-hooks";
+import { useCurrentUser, useIndustries, useObjectives } from "api-client/hooks";
+import { useLiveGeolocation } from "api-client/hooks/geolocation";
+
+const EXPLORE_JOIN = ["user", "user.industries", "user.sessions"];
 
 interface ExplorePortalProps {
   className?: string;
 }
 
-const height = Dimensions.get("window").height;
+type Size = { width: number; height: number };
+
+const matchesAny = (targets: number[] | undefined, values: number[]) =>
+  !targets?.length || values.some((value) => targets.includes(value));
 
 export const ExplorePortal = ({ className }: ExplorePortalProps) => {
-  const insets = useSafeAreaInsets();
+  const isScreenActive = useScreenActive();
   const { palette } = useColorPalette();
-  const { t } = useTranslation("common");
+  const { t, i18n } = useTranslation("common");
   const { t: tExplore } = useTranslation("explore");
   const { currentUser } = useCurrentUser();
-  const userFilerStore = useExploreFilterStore();
-  const mapStore = useMapStore();
+  const { filters, dto } = useExploreFilterStore();
   const { count: notificationCount } = useNotificationContext();
   const { count: chatCount } = useChatContext();
-  const { activeSession, initialized } = useActiveMapSessionContext();
-  const [currentIndex, setCurrentIndex] = React.useState(0);
-  const { animatedHeaderStyle, handleScroll: handleHeaderScroll } =
-    useScrollableElement({
-      deltaThreshold: 100,
-      duration: 250,
-      checkScrollable: true,
-      collapseHeight: false,
-    });
+  const { activeSession } = useActiveMapSessionContext();
   const { users: liveUsers } = useLiveGeolocation({
-    enabled: true,
-    join: ["user", "user.industries", "user.sessions"],
+    enabled: Boolean(activeSession),
+    join: EXPLORE_JOIN,
+    subscribe: { users: true },
   });
-  const { isIndustriesSubTypePending } = useIndustries();
-  const { objectives, isObjectivesSubTypePending } = useObjectives();
+  useIndustries({ locale: i18n.language });
+  const { objectives } = useObjectives({ locale: i18n.language });
 
-  const { latitude, longitude } = mapStore?.location?.coords || {
-    latitude: 0,
-    longitude: 0,
-  };
+  const insets = useSafeAreaInsets();
+  const { isLandscape } = useScreenOrientation();
 
-  const filterCount = React.useMemo(() => {
-    return (
-      (userFilerStore.filters.industry?.length || 0) +
-      (userFilerStore.filters.objectives?.length || 0)
+  // The real size of the content area drives the card size and layout, so the
+  // cards always match the rendered frame in both portrait and landscape.
+  const [size, setSize] = React.useState<Size | null>(null);
+
+  const handleLayout = React.useCallback((e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    if (width <= 0 || height <= 0) return;
+    setSize((prev) =>
+      prev &&
+      Math.abs(prev.width - width) < 1 &&
+      Math.abs(prev.height - height) < 1
+        ? prev
+        : { width, height },
     );
-  }, [userFilerStore.filters]);
+  }, []);
 
-  const users = React.useMemo(() => {
-    const targetedIndustries = userFilerStore.dto.industry;
+  // In landscape, keep the cards clear of a notch on the left; the cards
+  // still bleed under the status bar at the top.
+  const cardsLeft = isLandscape ? insets.left : 0;
+  const cardSize = React.useMemo<Size | null>(
+    () =>
+      size
+        ? { width: Math.max(size.width - cardsLeft, 1), height: size.height }
+        : null,
+    [size, cardsLeft],
+  );
 
-    const industryFiltered = liveUsers.filter(
-      (user) =>
-        user.id !== currentUser?.id &&
-        (!targetedIndustries ||
-          targetedIndustries.length === 0 ||
-          user.industries?.some((industry) =>
-            targetedIndustries.includes(industry.id),
-          )),
-    );
+  const filterCount =
+    (filters.industry?.length ?? 0) + (filters.objectives?.length ?? 0);
 
-    const objectiveFiltered = industryFiltered.filter((user) => {
-      const targetedObjectives = userFilerStore.dto.objectives;
-
-      return (
-        !targetedObjectives ||
-        targetedObjectives.length === 0 ||
-        user.sessions?.some((session) =>
-          session.payload?.objectives?.some((objectiveId: number) =>
-            targetedObjectives.includes(objectiveId),
+  const users = React.useMemo(
+    () =>
+      liveUsers.filter(
+        (user) =>
+          user.id !== currentUser?.id &&
+          matchesAny(
+            dto.industry,
+            (user.industries ?? []).map((industry) => industry.id),
+          ) &&
+          matchesAny(
+            dto.objectives,
+            (user.sessions ?? []).flatMap(
+              (session) => session.payload?.objectives ?? [],
+            ),
           ),
-        )
-      );
-    });
+      ),
+    [liveUsers, currentUser?.id, dto],
+  );
 
-    return objectiveFiltered;
-  }, [liveUsers, currentUser, userFilerStore.dto]);
+  // Live updates replace the users array often; clamp instead of resetting so
+  // the pager does not jump back to the first card on every location tick.
+  const [currentIndex, setCurrentIndex] = React.useState(0);
+  const activeIndex = Math.min(currentIndex, Math.max(users.length - 1, 0));
+  const activeUserId = users[activeIndex]?.id;
 
-  const [prevUsers, setPrevUsers] = React.useState(users);
-  if (users !== prevUsers) {
-    setPrevUsers(users);
-    setCurrentIndex(0);
-  }
+  const framePaddingX = cardSize ? Math.round(cardSize.width * 0.04) : 14;
+  const framePaddingTop = 8;
+  const framePaddingBottom = cardSize
+    ? Math.max(Math.round(cardSize.height * 0.09), isLandscape ? 16 : 48)
+    : 48;
+  const cardBorderColor = hslToHex(palette.border, 0.8);
 
-  const handleNotificationsPress = React.useCallback(() => {
-    router.push("/main/notifications");
-  }, []);
-
-  const handleChatPress = React.useCallback(() => {
-    router.push("/main/chat");
-  }, []);
-
-  const handleHorizontalScroll = React.useCallback((event: any) => {
-    const contentOffsetX = event.nativeEvent.contentOffset.x;
-    const screenWidth = event.nativeEvent.layoutMeasurement.width;
-    const newIndex = Math.round(contentOffsetX / screenWidth);
-    setCurrentIndex(newIndex);
-  }, []);
-
-  React.useEffect(() => {
-    handleHeaderScroll({
-      nativeEvent: {
-        contentOffset: { y: 0, x: 0 },
-        contentSize: { height: 1, width: 1 },
-        layoutMeasurement: { height: 1, width: 1 },
-      },
-    } as NativeSyntheticEvent<NativeScrollEvent>);
-  }, [currentIndex, handleHeaderScroll]);
-
-  const renderItem = React.useCallback(
-    ({ item }: { item: ResponseUserDto }) => (
+  const renderCard = React.useCallback(
+    ({
+      item,
+      isActive,
+      cardWidth,
+      cardHeight,
+    }: ShuffleCardRenderInfo<ResponseUserDto>) => (
       <UserCard
         user={item}
         objectives={objectives}
-        onScroll={handleHeaderScroll}
+        cardWidth={cardWidth}
+        cardHeight={cardHeight}
+        isActive={isScreenActive && isActive}
       />
     ),
-    [objectives, handleHeaderScroll],
+    [objectives, isScreenActive],
   );
 
-  // useFocusEffect(
-  //   React.useCallback(() => {
-  //     return () => {
-  //       refetchSessions();
-  //     };
-  //   }, [refetchSessions]),
-  // );
+  const showCards = !!activeSession && users.length > 0;
+  const foreground = hslToHex(palette.foreground);
+  const titleColor = foreground;
+  const shortcutColor = foreground;
 
-  const color = React.useMemo(() => {
-    if (!activeSession) return hslToHex(palette.foreground);
-    if (activeSession && users.length === 0)
-      return hslToHex(palette.foreground);
-    return "white";
-  }, [activeSession, users, palette]);
+  const shortcuts = React.useMemo(
+    () => [
+      {
+        key: "end-session",
+        hidden: !activeSession,
+        icon: CalendarCog,
+        color: shortcutColor,
+        onPress: () => router.push("/main/sessions/manage"),
+      },
+      {
+        key: "filter",
+        hidden: !activeSession,
+        icon: ArrowDownNarrowWide,
+        color: shortcutColor,
+        badgeText: filterCount > 0 ? String(filterCount) : undefined,
+        onPress: () => router.push("/main/explore/users-filter"),
+      },
+      {
+        key: "notifications",
+        icon: Bell,
+        color: shortcutColor,
+        badgeText:
+          notificationCount > 0 ? String(notificationCount) : undefined,
+        onPress: () => router.push("/main/notifications"),
+      },
+      {
+        key: "chat",
+        icon: IconMessageChatbot,
+        color: shortcutColor,
+        badgeText: chatCount > 0 ? String(chatCount) : undefined,
+        onPress: () => router.push("/main/chat"),
+      },
+    ],
+    [activeSession, shortcutColor, filterCount, notificationCount, chatCount],
+  );
+
+  const renderEmptyState = () => {
+    if (!activeSession) {
+      return <SessionStarter className="px-4" isActive={isScreenActive} />;
+    }
+
+    return (
+      <View className="flex-1 items-center justify-center px-4">
+        {filterCount > 0 ? (
+          <NotFound message={tExplore("explore.noMatchFilters")} />
+        ) : (
+          <>
+            <Loader isPending={isScreenActive} />
+            <Text variant="large" className="text-center">
+              {tExplore("explore.nearbyPeopleShortly")}
+            </Text>
+          </>
+        )}
+      </View>
+    );
+  };
+
+  const renderCards = () => {
+    if (!cardSize) return null;
+
+    return (
+      <>
+        <ShuffleCardList
+          data={users}
+          extraData={isScreenActive ? activeUserId : null}
+          style={[StyleSheet.absoluteFill, { left: cardsLeft }]}
+          width={cardSize.width}
+          height={cardSize.height}
+          activeIndex={activeIndex}
+          onIndexChange={setCurrentIndex}
+          paddingHorizontal={framePaddingX}
+          paddingTop={framePaddingTop}
+          paddingBottom={framePaddingBottom}
+          borderColor={cardBorderColor}
+          keyExtractor={(item) => item.id.toString()}
+          renderCard={renderCard}
+        />
+        <View
+          pointerEvents="none"
+          className={cn(
+            "absolute left-0 right-0",
+            isLandscape ? "bottom-2 items-end pr-4" : "bottom-4 items-center",
+          )}
+        >
+          <View className="px-4 py-1.5 bg-background rounded-full border border-border">
+            <Text className="text-base font-bold">
+              {activeIndex + 1} / {users.length}
+            </Text>
+          </View>
+        </View>
+      </>
+    );
+  };
 
   return (
-    <StableSafeAreaView className={cn("flex-1", className)}>
-      <Animated.View
-        style={[
-          animatedHeaderStyle,
-          {
-            position: "absolute",
-            top: insets.top,
-            left: 0,
-            right: 0,
-            zIndex: 10,
-          },
-        ]}
+    <View className={cn("flex-1", className)}>
+      <View
+        style={{
+          paddingTop: insets.top,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        }}
       >
         <ApplicationHeader
           title={
-            <View
-              key="session-countdown"
-              className="flex flex-col items-center"
-            >
-              <Text variant={"h1"} style={{ color }}>
+            <View className="flex flex-col items-center">
+              <Text variant="h1" style={{ color: titleColor }}>
                 {t("screens.explore")}
               </Text>
               {activeSession && (
                 <SessionCountdown
                   session={activeSession}
-                  styles={{
-                    text: {
-                      color,
-                    },
-                  }}
+                  isActive={isScreenActive}
+                  styles={{ text: { color: titleColor } }}
                 />
               )}
             </View>
           }
-          classNames={{
-            wrapper: cn("z-10", activeSession ? "items-start" : ""),
-          }}
-          shortcuts={[
-            {
-              key: "end-session",
-              hidden: !activeSession,
-              icon: CalendarCog,
-              color,
-              onPress: () => router.push("/main/sessions/manage"),
-            },
-            {
-              key: "filter",
-              hidden: !activeSession,
-              color,
-              icon: ArrowDownNarrowWide,
-              badgeText: filterCount > 0 ? String(filterCount) : undefined,
-              onPress: () => router.push("/main/explore/users-filter"),
-            },
-            {
-              key: "notifications",
-              color,
-              icon: Bell,
-              badgeText:
-                notificationCount > 0 ? String(notificationCount) : undefined,
-              onPress: handleNotificationsPress,
-            },
-            {
-              key: "chat",
-              color,
-              icon: IconMessageChatbot,
-              badgeText: chatCount > 0 ? String(chatCount) : undefined,
-              onPress: handleChatPress,
-            },
-          ].filter(Boolean)}
+          classNames={{ wrapper: cn(activeSession && "items-start") }}
+          shortcuts={shortcuts}
         />
-      </Animated.View>
-      {activeSession ? (
-        users.length === 0 && filterCount === 0 ? (
-          <View className="flex flex-col flex-1 justify-center items-center px-4">
-            <Loader />
-            <Text variant={"large"} className="text-center">
-              {tExplore("explore.nearbyPeopleShortly")}
-            </Text>
-          </View>
-        ) : users.length === 0 && filterCount > 0 ? (
-          <View className="flex flex-col flex-1 justify-center items-center px-4">
-            <NotFound message={tExplore("explore.noMatchFilters")} />
-          </View>
+      </View>
+      <View className="flex-1" onLayout={handleLayout}>
+        {showCards ? (
+          renderCards()
         ) : (
-          <>
-            <LegendList
-              data={users}
-              style={{
-                flex: 1,
-                position: "absolute",
-                top: 0,
-                left: 0,
-                height: height,
-                width: "100%",
-              }}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              pagingEnabled
-              recycleItems={true}
-              bounces={false}
-              alwaysBounceVertical={false}
-              alwaysBounceHorizontal={false}
-              keyExtractor={(item) => item.id.toString()}
-              renderItem={renderItem}
-              onScroll={handleHorizontalScroll}
-            />
-            <View className="absolute bottom-4 right-1/2 translate-x-1/2 px-4 py-2 bg-background bg-opacity-70 rounded-full border border-border">
-              <View className="flex flex-row justify-between items-center">
-                <Text className="text-lg font-bold">
-                  {currentIndex + 1} / {users.length}
-                </Text>
-              </View>
-            </View>
-          </>
-        )
-      ) : (
-        <SessionStarter className="px-4" />
-      )}
-    </StableSafeAreaView>
+          <StableSafeAreaView edges={["bottom", "left", "right"]}>
+            {renderEmptyState()}
+          </StableSafeAreaView>
+        )}
+      </View>
+    </View>
   );
 };

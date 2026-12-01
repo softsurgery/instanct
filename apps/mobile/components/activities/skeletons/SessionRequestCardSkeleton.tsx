@@ -16,13 +16,11 @@ export const SessionRequestCardSkeleton = ({
       {Array.from({ length: count }).map((_, i) => (
         <View
           key={i}
-          className={cn("flex-row items-center gap-4 p-2", className)}
+          className={cn("flex-row items-center gap-3.5 p-3", className)}
         >
-          {/* Avatar with colored ring + direction badge */}
+          {/* Avatar + direction badge */}
           <View className="relative">
-            <View className="rounded-full p-[3px] bg-accent/40">
-              <Skeleton className="w-12 h-12 rounded-full" />
-            </View>
+            <Skeleton className="w-[60px] h-[60px] rounded-full" />
             <Skeleton className="absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-full border-2 border-card" />
           </View>
 

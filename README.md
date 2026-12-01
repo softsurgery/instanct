@@ -1,16 +1,15 @@
 # Instanct
 
-Monorepo for the Instanct web app, landing site, mobile app, and API. The product is a professional discovery and connection platform: profiles, nearby geolocation, chat, sessions, requests, and an admin surface for users, roles, and reference data. A separate `data-flow` app dumps MySQL and uploads the file to Google Drive.
+Monorepo for the Instanct web app, landing site, mobile app, and API. The product is a professional discovery and connection platform: profiles, nearby geolocation, chat, sessions, requests, and an admin surface for users, roles, and reference data.
 
-Clients talk to one NestJS API. Shared libraries live in the separate [softsurgery-abstractions](https://github.com/softsurgery/softsurgery-abstractions) repo and are checked out here as the `packages/` git submodule. `packages/nsa-*` holds the Nest abstractions (persistence, users, files, workflows). `@softsurgery/*` holds the UI and HTTP abstractions so the web and mobile apps describe forms, tables, and requests the same way.
+Clients talk to one NestJS API. Shared libraries from [softsurgery-abstractions](https://github.com/softsurgery/softsurgery-abstractions) live under `packages/softsurgery-abstractions/` (git submodule, Layout B). Instanct-owned workspace packages `packages/api-client` and `packages/i18n` sit alongside that submodule. Inside the submodule, `nsa-*` holds Nest abstractions and `@softsurgery/*` holds UI and HTTP abstractions for web and mobile.
 
-| App              | Package               | What it is                        | README                                           |
-| ---------------- | --------------------- | --------------------------------- | ------------------------------------------------ |
-| `apps/web`       | `instanct-ui`         | Next.js pages-router backoffice   | [apps/web/README.md](apps/web/README.md)         |
-| `apps/landing`   | `instanct-landing`    | Next.js app-router marketing site | [apps/landing/README.md](apps/landing/README.md) |
-| `apps/mobile`    | `instanct-mobile-app` | Expo Router client                | [apps/mobile/README.md](apps/mobile/README.md)   |
-| `apps/api`       | `instanct-api`        | NestJS + TypeORM + MySQL          | [apps/api/README.md](apps/api/README.md)         |
-| `apps/data-flow` | `instanct-data-flow`  | MySQL dump to Google Drive        | `apps/data-flow/.env.example`                    |
+| App            | Package               | What it is                        | README                                           |
+| -------------- | --------------------- | --------------------------------- | ------------------------------------------------ |
+| `apps/web`     | `instanct-ui`         | Next.js pages-router backoffice   | [apps/web/README.md](apps/web/README.md)         |
+| `apps/landing` | `instanct-landing`    | Next.js app-router marketing site | [apps/landing/README.md](apps/landing/README.md) |
+| `apps/mobile`  | `instanct-mobile-app` | Expo Router client                | [apps/mobile/README.md](apps/mobile/README.md)   |
+| `apps/api`     | `instanct-api`        | NestJS + TypeORM + MySQL          | [apps/api/README.md](apps/api/README.md)         |
 
 ```text
 /
@@ -18,15 +17,15 @@ Clients talk to one NestJS API. Shared libraries live in the separate [softsurge
 │   ├── web/          # backoffice: pages and portals
 │   ├── landing/      # marketing pages and CMS-backed content
 │   ├── mobile/       # Expo Router screens, resource modules, React Query hooks
-│   ├── data-flow/    # one-shot mysqldump upload
 │   └── api/
 │       └── src/
 │           ├── modules/    # users, requests, geolocation, system reports
 │           ├── routers/    # /  /admin  /public  /callback  /test
 │           └── seeders/
-├── packages/         # git submodule → softsurgery/softsurgery-abstractions
-│   ├── nsa-*/        # Nest shared abstractions (database, auth, storage, …)
-│   └── @softsurgery/*   # UI, HTTP, form, and table abstractions
+├── packages/
+│   ├── api-client/   # typed API client + React Query hooks (instanct)
+│   ├── i18n/         # shared translation resources (instanct)
+│   └── softsurgery-abstractions/   # git submodule (@softsurgery/*, nsa-*)
 ├── infra/nginx/      # reverse proxy in front of the apps
 ├── scripts/
 ├── package.json
@@ -35,7 +34,7 @@ Clients talk to one NestJS API. Shared libraries live in the separate [softsurge
 
 ## Clone
 
-`packages/` is a submodule. Clone with submodules, or init them after a plain clone:
+`packages/softsurgery-abstractions/` is a submodule. Clone with submodules, or init them after a plain clone:
 
 ```sh
 git clone --recurse-submodules git@github.com:softsurgery/instanct.git
@@ -43,16 +42,16 @@ git clone --recurse-submodules git@github.com:softsurgery/instanct.git
 git submodule update --init --recursive
 ```
 
-Edit shared packages in [softsurgery-abstractions](https://github.com/softsurgery/softsurgery-abstractions) (or inside the `packages/` working tree). Instanct pins a submodule commit; bump it when you want apps to pick up a new abstractions revision:
+Edit shared packages in [softsurgery-abstractions](https://github.com/softsurgery/softsurgery-abstractions) (or inside `packages/softsurgery-abstractions/`). Instanct pins a submodule commit; bump it when you want apps to pick up a new abstractions revision:
 
 ```sh
-cd packages && git pull origin main && cd ..
-git add packages && git commit -m "chore: bump softsurgery-abstractions"
+cd packages/softsurgery-abstractions && git pull origin main && cd ../..
+git add packages/softsurgery-abstractions && git commit -m "chore: bump softsurgery-abstractions"
 ```
 
 ## Package manager
 
-The workspace uses **pnpm** (`apps/*`, `packages/*`) with Turbo. App dependencies on `@softsurgery/*` stay `workspace:*`. Install from the repository root:
+The workspace uses **pnpm** with Turbo. Abstractions (`@softsurgery/*`, `nsa-*`) live under `packages/softsurgery-abstractions/`; host-only packages are `packages/api-client` and `packages/i18n`. App dependencies on abstractions use `workspace:*`. Install from the repository root:
 
 ```sh
 pnpm install
@@ -62,15 +61,13 @@ Do not use npm or Yarn. The root `packageManager` field pins `pnpm@11.25.0`. Nod
 
 ## Scripts
 
-`pnpm dev` runs the `dev` script of every app under `apps/`, including `data-flow`, which dumps the database and exits. Prefer a filtered script:
+`pnpm dev` runs the `dev` script of every app under `apps/` and every package under `packages/` (including `softsurgery-abstractions`). Prefer a filtered script when you only need one surface:
 
 ```sh
 pnpm dev:web         # Next.js on :3007
 pnpm dev:landing     # Next.js on :3008
 pnpm dev:mobile      # Expo dev client
 pnpm dev:api         # Nest watch mode
-pnpm dev:data-flow   # watch the dump job
-pnpm data-flow       # build and run one dump
 pnpm build
 pnpm lint
 pnpm check-types        # syncs shared dependencies, then checks types
@@ -170,7 +167,7 @@ New API features sit on these bases. Controllers stay thin: they validate a DTO,
 
 ### Repository and CRUD service
 
-`DatabaseAbstractRepository<T>` (`packages/nsa-database/src/repositories/database.repository.ts`) is the persistence port. A concrete repository only supplies the TypeORM `Repository<T>` and the optional transaction host. The base class implements find, save, upsert, soft delete, restore, bulk delete, query-builder access, and relation discovery.
+`DatabaseAbstractRepository<T>` (`packages/softsurgery-abstractions/nsa-database/src/repositories/database.repository.ts`) is the persistence port. A concrete repository only supplies the TypeORM `Repository<T>` and the optional transaction host. The base class implements find, save, upsert, soft delete, restore, bulk delete, query-builder access, and relation discovery.
 
 `AbstractCrudService<T>` sits on that repository. It turns an `IQueryObject` into TypeORM find options, then exposes `findOneById`, `findAll`, `findAllPaginated`, `save`, `update`, and `delete`. Pagination returns `PageDto` plus `PageMetaDto`. Education, experience, conversations, notifications, sessions, geolocation, and content pages extend this class and add behavior on top.
 
@@ -268,17 +265,18 @@ Runtime settings use the same shape. `ConfigurationNamespaceEntity` groups `Conf
 | `@softsurgery/nsa-chat`, `@softsurgery/nsa-sessions`, `@softsurgery/nsa-notifications`                                                  | Conversations, sessions, live alerts                                                           |
 | `@softsurgery/nsa-content`, `@softsurgery/nsa-templates`, `@softsurgery/nsa-configurations`, `@softsurgery/nsa-reference-types`         | CMS pages, layouts, settings, lookup trees                                                     |
 | `@softsurgery/nsa-workflows`, `@softsurgery/nsa-mail`, `@softsurgery/nsa-logger`, `@softsurgery/nsa-sentry`, `@softsurgery/nsa-helpers` | Status machines, mail, request logs, error reporting, shared helpers and runtime binding slots |
-| `api-client`                                                                                                               | Axios instance and one resource object per API area                                            |
+| `api-client`                                                                                                                            | Axios instance and one resource object per API area                                            |
 | `@softsurgery/form-builder`                                                                                                             | Declarative web forms                                                                          |
 | `@softsurgery/mobile-form-builder`                                                                                                      | The same form model for React Native                                                           |
 | `@softsurgery/datatable-builder`                                                                                                        | Server-driven admin tables                                                                     |
 | `@softsurgery/ui` / `@softsurgery/components`                                                                                           | Web primitives (Radix, editor, toasts) and composites                                          |
 | `@softsurgery/mobile-ui` / `@softsurgery/mobile-components`                                                                             | Native primitives and composites                                                               |
+| `@softsurgery/mobile-monitor`                                                                                                           | Floating CPU, GPU, and memory monitor overlay (`__DEV__` or Admin)                             |
 | `@softsurgery/template`                                                                                                                 | Template list, editor, and preview for the backoffice                                          |
 | `@softsurgery/hooks`                                                                                                                    | Persisted auth and preference stores, shared hooks                                             |
 | `@softsurgery/contexts`                                                                                                                 | Breadcrumb, intro, footer, theme, and `AppProvider`                                            |
 | `@softsurgery/lib`                                                                                                                      | `cn`, centralized socket management, nested stores, legal HTML cleanup                         |
-| `i18n`                                                                                                                     | Shared `en` / `fr` config. Landing copies live here                                            |
+| `i18n`                                                                                                                                  | Shared `en` / `fr` config. Landing copies live here                                            |
 | `@repo/eslint-config`, `@repo/typescript-config`                                                                                        | Tooling                                                                                        |
 
 ### API client

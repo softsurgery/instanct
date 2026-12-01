@@ -1,61 +1,37 @@
 import React from "react";
 import { cn } from "@softsurgery/lib";
-import { hslToHex, useColorPalette } from "@softsurgery/mobile-components";
+import {
+  hslToHex,
+  useColorPalette,
+  useScreenOrientation,
+} from "@softsurgery/mobile-hooks";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { MapPinOff } from "lucide-react-native";
+import { Map } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Image, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
-  withRepeat,
   withTiming,
 } from "react-native-reanimated";
+import { RadarRing } from "@softsurgery/mobile-components";
 import { Icon } from "@softsurgery/mobile-ui";
 
 interface MapLockedOverlayProps {
   className?: string;
   onStartSession?: () => void;
   blurRadius?: number;
+  isActive?: boolean;
 }
-
-/** A single sonar ring that expands and fades, forever. */
-const RadarRing = ({ delay, color }: { delay: number; color: string }) => {
-  const p = useSharedValue(0);
-
-  React.useEffect(() => {
-    p.value = withDelay(
-      delay,
-      withRepeat(
-        withTiming(1, {
-          duration: 2800,
-          easing: Easing.out(Easing.ease),
-        }),
-        -1,
-        false,
-      ),
-    );
-  }, [delay, p]);
-
-  const style = useAnimatedStyle(() => ({
-    transform: [{ scale: 0.55 + p.value * 1.25 }],
-    opacity: (1 - p.value) * 0.25,
-  }));
-
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[
-        StyleSheet.absoluteFill,
-        { borderRadius: 999, borderWidth: 1.5, borderColor: color },
-        style,
-      ]}
-    />
-  );
-};
 
 /** Staggered fade + rise on mount. */
 const useReveal = (delay: number) => {
@@ -75,7 +51,9 @@ const useReveal = (delay: number) => {
 export const MapLockedOverlay = ({
   className,
   blurRadius = 5,
+  isActive = true,
 }: MapLockedOverlayProps) => {
+  const { isLandscape } = useScreenOrientation();
   const { t } = useTranslation("common");
   const { palette, colorScheme } = useColorPalette();
 
@@ -86,38 +64,36 @@ export const MapLockedOverlay = ({
   const iconReveal = useReveal(0);
   const textReveal = useReveal(140);
 
-  // soft glow behind the lock
-  const glow = useSharedValue(0);
-  React.useEffect(() => {
-    glow.value = withRepeat(
-      withTiming(1, {
-        duration: 2000,
-        easing: Easing.inOut(Easing.ease),
-      }),
-      -1,
-      true,
-    );
-  }, [glow]);
-  const glowStyle = useAnimatedStyle(() => ({
-    opacity: 0.35 + glow.value * 0.4,
-    transform: [{ scale: 1 + glow.value * 0.12 }],
-  }));
-
   return (
     <View className={cn("flex-1 overflow-hidden bg-muted", className)}>
       <Image
         source={require("@/assets/images/map-lock.jpg")}
         resizeMode="cover"
-        blurRadius={blurRadius}
+        blurRadius={Platform.OS === "ios" ? Math.max(blurRadius, 14) : blurRadius}
         style={StyleSheet.absoluteFill}
       />
-      {/* Frost + scrim + bottom atmosphere */}
-      <BlurView
-        intensity={colorScheme === "dark" ? 24 : 36}
-        tint={colorScheme === "dark" ? "dark" : "light"}
-        experimentalBlurMethod="dimezisBlurView"
-        style={StyleSheet.absoluteFill}
-      />
+      {/* Frost + scrim + bottom atmosphere (avoid real-time GPU BlurView on iOS under animated RadarRing) */}
+      {Platform.OS === "ios" ? (
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              backgroundColor:
+                colorScheme === "dark"
+                  ? "rgba(0, 0, 0, 0.35)"
+                  : "rgba(255, 255, 255, 0.35)",
+            },
+          ]}
+        />
+      ) : (
+        <BlurView
+          intensity={colorScheme === "dark" ? 24 : 36}
+          tint={colorScheme === "dark" ? "dark" : "light"}
+          experimentalBlurMethod="dimezisBlurView"
+          style={StyleSheet.absoluteFill}
+        />
+      )}
       <View className="absolute inset-0 bg-background/25" />
       <LinearGradient
         colors={[`${bg}00`, `${bg}99`]}
@@ -126,34 +102,56 @@ export const MapLockedOverlay = ({
       />
 
       {/* Content */}
-      <View className="flex-1 items-center justify-center px-8">
-        <View className="w-full max-w-sm items-center">
+      <View
+        className={cn(
+          "flex-1 items-center justify-center px-8",
+          isLandscape ? "pt-10" : "",
+        )}
+      >
+        <View
+          className={cn(
+            "w-full items-center",
+            isLandscape
+              ? "max-w-xl flex-row justify-center gap-8"
+              : "max-w-sm flex-col",
+          )}
+        >
           {/* Radar + lock */}
           <Animated.View
             style={iconReveal}
-            className="mb-8 h-32 w-32 items-center justify-center"
+            className={cn(
+              "items-center justify-center",
+              isLandscape ? "h-24 w-24" : "mb-8 h-32 w-32",
+            )}
           >
-            <RadarRing delay={0} color={primary} />
-            <RadarRing delay={950} color={primary} />
-            <RadarRing delay={1900} color={primary} />
-
-            <Animated.View
-              pointerEvents="none"
-              style={[glowStyle, { position: "absolute", top: 16, left: 16 }]}
-              className="h-24 w-24"
-            />
+            <RadarRing delay={0} color={primary} isActive={isActive} />
+            <RadarRing delay={950} color={primary} isActive={isActive} />
+            <RadarRing delay={1900} color={primary} isActive={isActive} />
 
             <View className="h-16 w-16 items-center justify-center">
-              <Icon as={MapPinOff} size={32} />
+              <Icon as={Map} size={isLandscape ? 28 : 32} />
             </View>
           </Animated.View>
 
           {/* Copy */}
-          <Animated.View style={textReveal} className="items-center">
-            <Text className="text-center text-2xl font-bold tracking-tight text-foreground">
+          <Animated.View
+            style={textReveal}
+            className={cn(isLandscape ? "flex-1 items-start" : "items-center")}
+          >
+            <Text
+              className={cn(
+                "text-2xl font-bold tracking-tight text-foreground",
+                isLandscape ? "text-left" : "text-center",
+              )}
+            >
               {t("screens.map.locked.title")}
             </Text>
-            <Text className="mt-2.5 text-center text-sm leading-5 text-muted-foreground">
+            <Text
+              className={cn(
+                "mt-2.5 text-sm leading-5 text-muted-foreground",
+                isLandscape ? "text-left" : "text-center",
+              )}
+            >
               {t("screens.map.locked.description")}
             </Text>
           </Animated.View>

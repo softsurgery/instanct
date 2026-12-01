@@ -1,0 +1,65 @@
+{
+  "name": "api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./hooks": "./src/hooks/index.ts",
+    "./hooks/auth": "./src/hooks/auth/index.ts",
+    "./hooks/context": "./src/hooks/context/index.ts",
+    "./hooks/geolocation": "./src/hooks/geolocation/index.ts",
+    "./hooks/*": "./src/hooks/*.ts",
+    "./hooks/*/*": "./src/hooks/*/*.ts",
+    "./hooks/*/*/*": "./src/hooks/*/*/*.ts",
+    "./hooks/*/*/*/*": "./src/hooks/*/*/*/*.ts",
+    "./hooks/stores/*": "./src/hooks/stores/*.ts",
+    "./*": [
+      "./src/*.tsx",
+      "./src/*.ts",
+      "./src/*/index.ts",
+      "./src/*/index.tsx",
+      "./src/*"
+    ]
+  },
+  "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json",
+    "dev": "tsc --noEmit --pretty false -p tsconfig.json && node -e \"console.log(require('./package.json').name + ': typecheck ok')\"",
+    "check-types": "tsc --noEmit -p tsconfig.json",
+    "clean": "rm -rf node_modules .next dist build .turbo"
+  },
+  "dependencies": {
+    "@softsurgery/contexts": "workspace:*",
+    "@softsurgery/form-builder": "workspace:*",
+    "@softsurgery/hooks": "workspace:*",
+    "@softsurgery/lib": "workspace:*",
+    "@softsurgery/map-materials": "workspace:*",
+    "@softsurgery/notification-materials": "workspace:*",
+    "axios": "^1.12.2"
+  },
+  "peerDependencies": {
+    "@react-native-async-storage/async-storage": "*",
+    "@tanstack/react-query": "^5.56.2",
+    "expo-apple-authentication": "*",
+    "expo-auth-session": "*",
+    "expo-application": "*",
+    "expo-constants": "*",
+    "expo-image-picker": "*",
+    "expo-document-picker": "*",
+    "expo-location": "*",
+    "expo-router": "*",
+    "expo-web-browser": "*",
+    "lodash": "*",
+    "react": "19.3.0",
+    "react-i18next": "^15.0.2",
+    "react-native": "*",
+    "sonner-native": "*"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "^5.56.2",
+    "@types/react": "19.3.0",
+    "lodash": "^4.17.21"
+  }
+}

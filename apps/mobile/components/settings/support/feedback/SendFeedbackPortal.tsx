@@ -1,6 +1,6 @@
 import React from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useApi } from "@/contexts/ApiContext";
+import { useApi } from "api-client/hooks";
 import { View } from "react-native";
 import { Loader2 } from "lucide-react-native";
 import { Text, Button, Icon } from "@softsurgery/mobile-ui";
@@ -18,7 +18,7 @@ import {
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSendFeedbackStore } from "@/stores/useFeedbackStore";
-import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
+import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import {
   ServerErrorResponse,
   ResponseUserDeviceDto,
@@ -29,16 +29,19 @@ import * as Haptics from "expo-haptics";
 
 import { useCurrentDeviceMac } from "@/hooks/useCurrentDeviceMac";
 import { getCurrentDevice } from "@/lib/device";
+import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface SendFeedbackPortalProps {
   className?: string;
 }
 
 export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
   const { t } = useTranslation("settings");
   const isKeyboardVisible = useKeyboardVisible();
   const sendFeedbackStore = useSendFeedbackStore();
+  const resetSendFeedbackStore = useSendFeedbackStore((s) => s.reset);
   const currentMacAddress = useCurrentDeviceMac();
 
   const { data: devices = [] } = useQuery<ResponseUserDeviceDto[]>({
@@ -53,9 +56,9 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
 
   React.useEffect(() => {
     return () => {
-      sendFeedbackStore.reset();
+      resetSendFeedbackStore();
     };
-  }, []);
+  }, [resetSendFeedbackStore]);
 
   const { feedbackFormStructure } = useSendFeedbackFormStructure({
     store: sendFeedbackStore,
@@ -95,9 +98,14 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
   };
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView
+      classNames={safeAreaClassNames}
+      className={cn(className)}
+    >
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         title={t("settings.support.screens.send-feedback.title")}
         titleVariant="large"
         reverse
@@ -108,7 +116,7 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
           },
         ]}
       />
-      <StableKeyboardAwareScrollView className="flex-1 bg-background">
+      <StableKeyboardAwareScrollView className="flex-1 rounded-b-xl">
         <View className="p-4">
           <Text className="text-sm text-muted-foreground leading-relaxed">
             {t("settings.support.screens.send-feedback.description")}
@@ -119,7 +127,7 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
       {!isKeyboardVisible && (
         <BottomButtonWrapper>
           <Button
-            size="lg"
+            size="sm"
             className="rounded-xl"
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -134,7 +142,7 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
                   size={18}
                   className="text-primary-foreground animate-spin"
                 />
-                <Text className="text-primary-foreground font-semibold">
+                <Text className="text-primary-foreground text-md font-bold">
                   {t(
                     "settings.support.screens.send-feedback.forms.actions.submit-feedback-pending",
                   )}

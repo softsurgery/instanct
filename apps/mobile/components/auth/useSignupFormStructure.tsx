@@ -1,5 +1,4 @@
-import { AuthStore } from "@/stores/useAuthStore";
-import { type UploadFilesMutate } from "@/hooks/useUploadMutation";
+import { type UploadFilesMutate } from "api-client/hooks";
 import {
   Field,
   FieldVariant,
@@ -13,14 +12,15 @@ import {
 } from "@softsurgery/mobile-form-builder";
 import { cn, identifyUserAvatar } from "@softsurgery/lib";
 import { useTranslation } from "react-i18next";
+import type { AuthStore } from "api-client/hooks/auth";
 import {
+  validateConfirmPassword,
+  validateEmail,
   validateFirstName,
   validateLastName,
-  validateEmail,
-  validateUsername,
   validatePassword,
-  validateConfirmPassword,
-} from "@/hooks/useAuthValidation";
+  validateUsername,
+} from "api-client/hooks/auth/useAuthValidation";
 
 interface useSignUpFormStructureProps {
   store: AuthStore;

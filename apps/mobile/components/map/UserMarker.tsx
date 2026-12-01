@@ -1,50 +1,69 @@
-import { useIdentifiedUser } from "@/hooks/content/users/useIdentifiedUser";
-import { usePulseAnimation } from "@/hooks/usePulseAnimation";
+import { useIdentifiedUser } from "api-client/hooks";
+import { usePulseAnimation } from "@softsurgery/mobile-hooks";
 import { identifyUserAvatar } from "@/lib/user";
 import { cn } from "@softsurgery/lib";
 import { useMapStore } from "@/stores/useMapStore";
 import React from "react";
-import { Animated, View } from "react-native";
+import { Animated, Platform, View } from "react-native";
 import { Text } from "@softsurgery/mobile-ui";
-import { useServerImages } from "@/hooks/content/useServerImages";
+import { useRNServerImages } from "@softsurgery/mobile-hooks";
+
+const MARKER_AVATAR_SIZE = { width: 40, height: 40 };
 
 interface UserMarkerProps {
   className?: string;
   userId: string;
   isOnline?: boolean;
   isCurrentUser?: boolean;
+  animatePulse?: boolean;
+  pulseScale?: Animated.Value;
+  pulseOpacity?: Animated.Value;
 }
 
-export const UserMarker = ({
+export const UserMarker = React.memo(function UserMarker({
   className,
   userId,
   isOnline,
   isCurrentUser = false,
-}: UserMarkerProps) => {
-  const width = 40;
-  const height = 40;
+  animatePulse = true,
+  pulseScale: sharedPulseScale,
+  pulseOpacity: sharedPulseOpacity,
+}: UserMarkerProps) {
+  const { width, height } = MARKER_AVATAR_SIZE;
   const activeBackgroundColor = "rgba(34,197,94,0.8)";
+  const isAndroid = Platform.OS === "android";
 
-  const mapStore = useMapStore();
-  const { user } = useIdentifiedUser({ id: userId });
-
-  React.useEffect(() => {
-    if (user) mapStore.addUser(user);
-  }, [user]);
+  const showUsernames = useMapStore((s) => s.settings.showUsernames);
+  const storeUser = useMapStore(
+    React.useCallback((s) => s.usersById[userId] ?? null, [userId]),
+  );
+  const { user: fetchedUser } = useIdentifiedUser({
+    id: userId,
+    enabled: !storeUser && Boolean(userId),
+  });
+  const user = storeUser ?? fetchedUser;
 
   const fallback = React.useMemo(() => identifyUserAvatar(user), [user]);
+  const imageIds = React.useMemo(() => [user?.pictureId], [user?.pictureId]);
+  const imageFallbacks = React.useMemo(() => [fallback], [fallback]);
 
-  const { jsxArray: profilePictures } = useServerImages({
-    ids: [user?.pictureId],
-    fallbacks: [fallback],
+  const { jsxArray: profilePictures } = useRNServerImages({
+    ids: imageIds,
+    fallbacks: imageFallbacks,
     className: "rounded-full",
     wrapperClassName: "bg-foreground/25",
     fallbackClassName: "text-xs",
-    size: { width, height },
+    imageOptions: MARKER_AVATAR_SIZE,
   });
 
-  //pulse animation
-  const { scale, opacity } = usePulseAnimation({ active: isOnline });
+  // Pulse animation (iOS only — Android renders markers as static ViewShot bitmaps).
+  // Prefer shared driver values from MapRenderer to avoid running N concurrent Animated.loop drivers.
+  const hasSharedPulse = Boolean(sharedPulseScale && sharedPulseOpacity);
+  const localPulse = usePulseAnimation({
+    active: Boolean(isOnline) && !isAndroid && animatePulse && !hasSharedPulse,
+  });
+  const scale = sharedPulseScale ?? localPulse.scale;
+  const opacity = sharedPulseOpacity ?? localPulse.opacity;
 
   const onlinePulseBlock = React.useMemo(() => {
     return (
@@ -60,7 +79,7 @@ export const UserMarker = ({
         }}
       />
     );
-  }, []);
+  }, [width, height, scale, opacity]);
 
   return (
     <View
@@ -68,8 +87,8 @@ export const UserMarker = ({
       pointerEvents="none"
     >
       <View>
-        {/* Online pulsing highlight */}
-        {isOnline ? onlinePulseBlock : null}
+        {/* Online pulsing highlight (iOS only; Android uses AnimatedMarker in MapRenderer) */}
+        {isOnline && !isAndroid && animatePulse ? onlinePulseBlock : null}
         {/* Avatar */}
         <View
           style={{
@@ -86,11 +105,11 @@ export const UserMarker = ({
       </View>
 
       {/* Username */}
-      {mapStore.settings.showUsernames && (
+      {showUsernames && (
         <Text className="mt-1 text-xs font-extrabold bg-background/50 p-1 rounded-lg text-center">
           {!isCurrentUser ? user?.username : "You"}
         </Text>
       )}
     </View>
   );
-};
+});

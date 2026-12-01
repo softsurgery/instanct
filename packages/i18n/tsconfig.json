@@ -1,0 +1,13 @@
+{
+  "extends": "../softsurgery-abstractions/typescript-config/web-library.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "baseUrl": ".",
+    "paths": {
+      "i18n/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*"]
+}

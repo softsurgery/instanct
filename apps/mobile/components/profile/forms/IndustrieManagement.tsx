@@ -2,9 +2,9 @@ import React from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useApi } from "@/contexts/ApiContext";
-import { useIndustries } from "@/hooks/content/reference-types/useIndustries";
-import { useUserIndustries } from "@/hooks/content/users/useUserIndustries";
+import { useApi } from "api-client/hooks";
+import { useIndustries } from "api-client/hooks";
+import { useUserIndustries } from "api-client/hooks";
 import { cn } from "@softsurgery/lib";
 import {
   StableSafeAreaView,
@@ -16,7 +16,7 @@ import {
 import { Text, Icon, Button } from "@softsurgery/mobile-ui";
 import { Loader2 } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
-import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
+import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { toast } from "sonner-native";
 import {
   FormBuilder,
@@ -25,6 +25,7 @@ import {
   MultiSelectFieldProps,
 } from "@softsurgery/mobile-form-builder";
 import { useTranslation } from "react-i18next";
+import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface IndustriesManagementProps {
   className?: string;
@@ -33,13 +34,16 @@ interface IndustriesManagementProps {
 export const IndustriesManagement = ({
   className,
 }: IndustriesManagementProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
-  const { t } = useTranslation("menu");
+  const { t, i18n } = useTranslation("menu");
   const isKeyboardVisible = useKeyboardVisible();
   const router = useRouter();
   const { userId } = useLocalSearchParams<{ userId: string }>();
   const queryClient = useQueryClient();
-  const { industries, isIndustriesSubTypePending } = useIndustries();
+  const { industries, isIndustriesSubTypePending } = useIndustries({
+    locale: i18n.language,
+  });
   const { userIndustries, isUserIndustriesPending } = useUserIndustries({
     userId,
     enabled: !!userId,
@@ -126,9 +130,14 @@ export const IndustriesManagement = ({
   };
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView
+      classNames={safeAreaClassNames}
+      className={cn(className)}
+    >
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2 bg-transparent" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         title={t("menu.industries.title")}
         titleVariant="large"
         reverse
@@ -139,20 +148,20 @@ export const IndustriesManagement = ({
           },
         ]}
       />
-      <View className="flex-1 bg-background">
+      <View className="flex-1 rounded-b-xl">
         <View className="px-5 pt-4 pb-2">
           <Text className="text-sm text-muted-foreground leading-relaxed">
             {t("menu.industries.description")}
           </Text>
         </View>
-        <StableKeyboardAwareScrollView className="flex-1 bg-background">
+        <StableKeyboardAwareScrollView className="flex-1">
           <FormBuilder structure={strurcture} className="mt-4 px-2" />
         </StableKeyboardAwareScrollView>
       </View>
       {!isKeyboardVisible && (
         <BottomButtonWrapper>
           <Button
-            size="lg"
+            size="sm"
             className="rounded-xl"
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

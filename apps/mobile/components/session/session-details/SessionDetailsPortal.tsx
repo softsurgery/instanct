@@ -6,13 +6,12 @@ import {
   AppHeaderBack,
 } from "@softsurgery/mobile-components";
 import { Text } from "@softsurgery/mobile-ui";
-import { cn } from "@softsurgery/lib";
 import { MapSessionPayload, ResponseSessionDto } from "api-client";
-import { router, useLocalSearchParams } from "expo-router";
-import { ArrowLeft } from "lucide-react-native";
+import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { SessionDetailsContent } from "./SessionDetailsContent";
 import { useTranslation } from "react-i18next";
+import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface SessionDetailsPortalProps {
   className?: string;
@@ -21,6 +20,7 @@ interface SessionDetailsPortalProps {
 export const SessionDetailsPortal = ({
   className,
 }: SessionDetailsPortalProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const { t } = useTranslation("common");
 
   const { session: sessionParam } = useLocalSearchParams<{
@@ -41,7 +41,7 @@ export const SessionDetailsPortal = ({
 
   const EmptyState = () => (
     <View className="px-4 mt-4">
-      <View className="rounded-2xl border border-destructive/60 bg-destructive/5 shadow-sm overflow-hidden">
+      <View className="rounded-2xl border border-destructive/60 bg-destructive/5 overflow-hidden">
         <View className="p-4">
           <Text className="text-lg font-semibold">Session not found</Text>
           <Text className="text-sm text-muted-foreground mt-1">
@@ -53,9 +53,11 @@ export const SessionDetailsPortal = ({
   );
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView classNames={safeAreaClassNames} className={className}>
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         title={t("screens.sessionDetails")}
         titleVariant="large"
         reverse
@@ -67,7 +69,7 @@ export const SessionDetailsPortal = ({
         ]}
       />
 
-      <StableScrollView className="flex-1 bg-background">
+      <StableScrollView className="flex-1 rounded-b-xl">
         {!session ? (
           <EmptyState />
         ) : (

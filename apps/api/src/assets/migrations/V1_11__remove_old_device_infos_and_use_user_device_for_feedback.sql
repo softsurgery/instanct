@@ -1,13 +1,13 @@
 -- Migration: V1_11__remove_old_device_infos_and_use_user_device_for_feedback.sql
 
--- Drop foreign key to device-infos from feedback if it exists
+-- Drop existing foreign key on deviceId from feedback if it exists (e.g. legacy device-infos or mismatched column type)
 SET @fk_name = (
     SELECT CONSTRAINT_NAME
     FROM information_schema.KEY_COLUMN_USAGE
     WHERE TABLE_SCHEMA = DATABASE()
       AND TABLE_NAME = 'feedback'
       AND COLUMN_NAME = 'deviceId'
-      AND REFERENCED_TABLE_NAME = 'device-infos'
+      AND REFERENCED_TABLE_NAME IS NOT NULL
     LIMIT 1
 );
 
@@ -57,7 +57,10 @@ EXECUTE stmt_add_col;
 DEALLOCATE PREPARE stmt_add_col;
 
 ALTER TABLE `feedback` MODIFY COLUMN `deviceId` varchar(36) DEFAULT NULL;
-UPDATE `feedback` SET `deviceId` = NULL;
+UPDATE `feedback`
+SET `deviceId` = NULL
+WHERE `deviceId` IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `user_devices` ud WHERE ud.`id` = `feedback`.`deviceId`);
 
 -- Add foreign key to user_devices for feedback
 SET @new_fk_name = (

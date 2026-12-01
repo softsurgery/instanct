@@ -9,9 +9,8 @@ import * as Haptics from "expo-haptics";
 import { Keyboard, Pressable, View } from "react-native";
 import { cn } from "@softsurgery/lib";
 import { Eye, Camera } from "lucide-react-native";
-import { useUploadMutation } from "@/hooks/useUploadMutation";
+import { useApi, useUploadMutation } from "api-client/hooks";
 import { type ReactNativeUploadFile } from "@/lib/upload";
-import { useApi } from "@/contexts/ApiContext";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { useTranslation } from "react-i18next";
@@ -22,11 +21,13 @@ import {
   UpdateUserCoverDto,
   ServerErrorResponse,
 } from "api-client";
-import { useLoader } from "@/contexts/LoaderContext";
-import { useServerImages } from "@/hooks/content/useServerImages";
+import {
+  useIsPickingPicture,
+  useRNServerImages,
+} from "@softsurgery/mobile-hooks";
 import { Image, ImageSource } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useLuminance } from "@/hooks/useLuminance";
+import { useLuminance, useScreenOrientation } from "@softsurgery/mobile-hooks";
 
 interface ProfileCoverProps {
   user: ResponseUserDto;
@@ -41,22 +42,21 @@ export const ProfileCover = ({
   onRefresh,
   coverExtra,
 }: ProfileCoverProps) => {
+  const { isLandscape } = useScreenOrientation();
   const api = useApi();
   const { t } = useTranslation("menu");
   const queryClient = useQueryClient();
-  const [isPickingCover, setIsPickingCover] = React.useState(false);
-  const { setLoading } = useLoader();
 
   const sheetRef = useRef<ActionSheetRef>(null);
   const previewRef = useRef<PhotoPreviewRef>(null);
 
   const isCurrentUser = currentUser?.id === user?.id;
 
-  const { uploads: coverUploads } = useServerImages({
+  const { uploads: coverUploads } = useRNServerImages({
     ids: [user?.coverId],
     fallbacks: [""],
     wrapperClassName: "",
-    size: { width: 100, height: 100 },
+    imageOptions: { width: 1280, height: 720, quality: 90 },
   });
   const coverSource = coverUploads?.[0];
 
@@ -101,18 +101,14 @@ export const ProfileCover = ({
       },
     });
 
-  React.useEffect(() => {
-    setLoading(isCoverUploadPending || isUpdateCoverPending || isPickingCover);
-  }, [isCoverUploadPending, isUpdateCoverPending, isPickingCover, setLoading]);
-
-  React.useEffect(() => {
-    return () => setLoading(false);
-  }, [setLoading]);
+  const { onPickStart, onPickEnd } = useIsPickingPicture(
+    isCoverUploadPending || isUpdateCoverPending,
+  );
 
   const handlePickCover = async () => {
     if (!isCurrentUser) return;
 
-    setIsPickingCover(true);
+    onPickStart();
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
@@ -134,7 +130,7 @@ export const ProfileCover = ({
         files: [fileLike],
       });
     } finally {
-      setIsPickingCover(false);
+      onPickEnd();
     }
   };
 
@@ -158,7 +154,8 @@ export const ProfileCover = ({
     <>
       <Pressable
         className={cn(
-          "relative w-full h-56 overflow-hidden items-center justify-center",
+          "relative w-full overflow-hidden items-center justify-center",
+          isLandscape ? "h-40" : "h-56",
           !coverSource ? "bg-primary/25" : "",
           "active:opacity-85",
         )}
@@ -200,7 +197,10 @@ export const ProfileCover = ({
 
       <PhotoPreview
         ref={previewRef}
-        source={coverSource as ImageSource | undefined}
+        uploadId={user?.coverId}
+        source={
+          user?.coverId ? undefined : (coverSource as ImageSource | undefined)
+        }
       />
 
       <ThreeDotsActionSheet

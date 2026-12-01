@@ -11,6 +11,7 @@ export interface SettingRowProps {
   rightIcon?: LucideIcon;
   rightComponent?: React.ReactNode;
   disabled?: boolean;
+  destructive?: boolean;
   Component?: React.ComponentType;
   className?: string;
   onPress?: () => void;
@@ -24,6 +25,7 @@ export const SettingRow = ({
   rightIcon,
   rightComponent,
   disabled = false,
+  destructive = false,
   Component,
   onPress,
 }: SettingRowProps) => {
@@ -54,15 +56,31 @@ export const SettingRow = ({
       {/* Left side */}
       <View className="flex flex-row items-center gap-3 flex-1">
         {leftIcon ? (
-          <Icon as={leftIcon} size={20} className="text-foreground" />
+          <Icon
+            as={leftIcon}
+            size={20}
+            className={destructive ? "text-destructive" : "text-foreground"}
+          />
         ) : null}
         {title || description ? (
           <View className="flex-1">
             {title ? (
-              <Text className="font-semibold text-base">{title}</Text>
+              <Text
+                className={cn(
+                  "font-semibold text-base",
+                  destructive && "text-destructive",
+                )}
+              >
+                {title}
+              </Text>
             ) : null}
             {description ? (
-              <Text className="text-xs text-muted-foreground">
+              <Text
+                className={cn(
+                  "text-xs",
+                  destructive ? "text-destructive" : "text-muted-foreground",
+                )}
+              >
                 {description}
               </Text>
             ) : null}
@@ -75,7 +93,13 @@ export const SettingRow = ({
         <View className="flex flex-row items-center gap-2">
           {rightComponent}
           {rightIcon ? (
-            <Icon as={rightIcon} size={18} className="text-muted-foreground" />
+            <Icon
+              as={rightIcon}
+              size={18}
+              className={
+                destructive ? "text-destructive" : "text-muted-foreground"
+              }
+            />
           ) : null}
         </View>
       ) : null}

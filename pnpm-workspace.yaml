@@ -1,6 +1,16 @@
 packages:
   - "apps/*"
   - "packages/*"
+  - "packages/softsurgery-abstractions/*"
+  # Generated trees. Next standalone output lives at `.next/standalone/**`
+  # and contains its own package.json files.
+  - "!**/node_modules/**"
+  - "!**/.next/**"
+  - "!**/.next/standalone/**"
+  - "!**/dist/**"
+  - "!**/build/**"
+  - "!**/.expo/**"
+  - "!**/.turbo/**"
 
 nodeLinker: hoisted
 
@@ -20,9 +30,9 @@ overrides:
   react-native-worklets: "0.13.0"
   react: "19.3.0"
   react-dom: "19.3.0"
-  react-native: "0.88.0"
-  "@react-native/virtualized-lists": "0.88.0"
-  expo: "58.0.17"
+  react-native: "0.88.1"
+  "@react-native/virtualized-lists": "0.88.1"
+  expo: "58.1.0"
   typescript: "5.9.3"
   nativewind: "4.2.7"
   react-native-reanimated: "4.7.1"
@@ -30,13 +40,36 @@ overrides:
   "@types/react": "19.3.0"
   "@types/react-dom": "19.2.5"
   # Optional peer on web packages otherwise auto-resolves to latest stable RN (0.87.x).
-  "react-i18next>react-native": "0.88.0"
-  "next-i18next>react-native": "0.88.0"
+  "react-i18next>react-native": "0.88.1"
+  "next-i18next>react-native": "0.88.1"
   "socket.io": "4.8.1"
   "socket.io-client": "4.8.1"
+  typeorm: "0.3.31"
   # @types/mjml@4.18+ / 5.4 depend on unpublished @types/mjml-core ranges; deploy --legacy ignores the lockfile.
   "@types/mjml": "4.7.4"
   "@types/mjml-core": "5.1.0"
+  expo-apple-authentication: "58.0.3"
+  expo-auth-session: "58.0.20"
+  expo-constants: "58.0.16"
+  expo-crypto: "58.0.9"
+  expo-document-picker: "58.0.5"
+  expo-file-system: "58.0.15"
+  expo-glass-effect: "58.0.6"
+  expo-haptics: "58.0.8"
+  expo-image: "58.0.19"
+  expo-linear-gradient: "58.0.4"
+  expo-linking: "58.0.17"
+  expo-localization: "58.0.5"
+  expo-location: "58.0.23"
+  expo-notifications: "58.1.10"
+  expo-router: "58.0.33"
+  expo-server: "58.1.0"
+  expo-video: "58.0.14"
+  expo-web-browser: "58.1.0"
+  react-native-gesture-handler: "3.3.0"
+  react-native-maps: "1.29.11"
+  react-native-safe-area-context: "5.11.1"
+  react-native-webview: "14.0.1"
 
 peerDependencyRules:
   allowedVersions:
@@ -49,7 +82,7 @@ peerDependencyRules:
 packageExtensions:
   react-i18next:
     peerDependencies:
-      react-native: "0.88.0"
+      react-native: "0.88.1"
     peerDependenciesMeta:
       react-native:
         optional: true
@@ -65,7 +98,15 @@ allowBuilds:
   core-js: false
 
 minimumReleaseAgeExclude:
-  - '@expo/*'
-  - 'expo*'
-  - 'babel-preset-expo*'
+  - "@expo/*"
+  - "expo*"
+  - "babel-preset-expo*"
 
+patchedDependencies:
+  expo-dev-launcher: patches/expo-dev-launcher.patch
+  react-native-actions-sheet: patches/react-native-actions-sheet.patch
+  react-native-css-interop: patches/react-native-css-interop.patch
+
+# deploy --legacy re-resolves one app. This patch is mobile-only, so the API
+# production tree does not apply it and otherwise fails with ERR_PNPM_UNUSED_PATCH.
+allowUnusedPatches: true

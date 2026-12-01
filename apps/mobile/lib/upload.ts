@@ -2,7 +2,7 @@ import type { AxiosInstance } from "axios";
 import { File as ExpoFile, UploadType } from "expo-file-system";
 import { Platform } from "react-native";
 import type { Upload } from "api-client";
-import { useAuthPersistStore } from "@/hooks/useAuthPersistStore";
+import { useAuthPersistStore } from "@softsurgery/hooks/stores";
 
 export type ReactNativeUploadFile = {
   uri: string;
@@ -150,6 +150,10 @@ export function createMobileUpload(http: AxiosInstance) {
         filename: file.name,
       },
       headers: getUploadHeaders(),
+      // Use foreground URLSession on iOS: expo-file-system's default "background"
+      // session lazily invokes @MainActor-isolated ExpoAppDelegateSubscriberRepository
+      // from a background queue, triggering a dispatch_assert_queue SIGTRAP.
+      sessionType: "foreground",
       onProgress: ({ bytesSent, totalBytes }) => {
         tracker.reportBytes(bytesSent, totalBytes);
       },

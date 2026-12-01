@@ -1,8 +1,4 @@
-import {
-  hslToHex,
-  SeeMoreText,
-  useColorPalette,
-} from "@softsurgery/mobile-components";
+import { SeeMoreText } from "@softsurgery/mobile-components";
 import { Text, Icon } from "@softsurgery/mobile-ui";
 import { THEME } from "@/lib/theme";
 import { cn } from "@softsurgery/lib";
@@ -25,6 +21,7 @@ import {
   ScrollView,
   View,
 } from "react-native";
+import { hslToHex, useColorPalette } from "@softsurgery/mobile-hooks";
 
 interface AboutTabProps {
   className?: string;
@@ -45,7 +42,7 @@ const SectionHeader = ({
 }) => (
   <View className="mb-4 flex-row items-center gap-2.5">
     <Icon as={icon} size={24} color={color} />
-    <Text className="text-xl font-semibold text-foreground">{title}</Text>
+    <Text className="text-base font-semibold text-foreground">{title}</Text>
   </View>
 );
 
@@ -106,12 +103,14 @@ export const AboutTab = ({
 
   return (
     <ScrollView
-      className={cn(className)}
+      className={cn("flex-1", className)}
+      style={{ flex: 1 }}
       onScroll={onScroll}
       scrollEventThrottle={16}
       contentContainerStyle={{
         paddingTop: 24,
         paddingBottom: 36,
+        flexGrow: 1,
       }}
       refreshControl={
         <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} />
@@ -127,7 +126,7 @@ export const AboutTab = ({
             color={primary}
           />
 
-          {user?.bio ? (
+          {user?.bio?.trim() ? (
             <SeeMoreText
               textClassname="text-sm leading-7 text-foreground"
               numberOfLines={4}
@@ -135,9 +134,11 @@ export const AboutTab = ({
               {user.bio.trim()}
             </SeeMoreText>
           ) : (
-            <Text className="text-sm leading-6 text-muted-foreground">
-              {t("menu.tabs.about.empty")}
-            </Text>
+            <View className="items-center rounded-2xl border border-dashed border-border py-6">
+              <Text className="text-sm italic text-muted-foreground">
+                {t("menu.tabs.about.empty")}
+              </Text>
+            </View>
           )}
         </View>
 

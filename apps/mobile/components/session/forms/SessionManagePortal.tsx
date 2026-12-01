@@ -3,19 +3,19 @@ import { cn } from "@softsurgery/lib";
 import { View } from "react-native";
 import { Text, Button } from "@softsurgery/mobile-ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
+import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { useSessionStore } from "@/stores/useSessionStore";
 import { toast } from "sonner-native";
 import { ServerErrorResponse } from "api-client";
 import { router } from "expo-router";
-import { useObjectives } from "@/hooks/content/reference-types/useObjectives";
+import { useObjectives } from "api-client/hooks";
 import { useSessionManagementFormStructure } from "./useSessionManagementFormStructure";
 import {
   mapToSelectOptions,
   FormBuilder,
 } from "@softsurgery/mobile-form-builder";
 import { updateSessionSchema } from "@/types/validations/session.validation";
-import { zodErrorsToNested } from "@/lib/object";
+import { objectUtils } from "@softsurgery/lib";
 import {
   StableSafeAreaView,
   ApplicationHeader,
@@ -24,12 +24,13 @@ import {
   BottomButtonWrapper,
   AppHeaderBack,
 } from "@softsurgery/mobile-components";
-import { useApi } from "@/contexts/ApiContext";
-import { useActiveSessions } from "@/hooks/content/sessions/useActiveSessions";
+import { useApi } from "api-client/hooks";
+import { useActiveSessions } from "api-client/hooks/content/sessions/useActiveSessions";
 import { ActionSheetRef } from "react-native-actions-sheet";
 import { EndSessionActionSheet } from "../EndSessionActionSheet";
 
 import { useTranslation } from "react-i18next";
+import { useLayoutConfig } from "@softsurgery/contexts";
 interface SessionManagePortalProps {
   className?: string;
 }
@@ -37,8 +38,9 @@ interface SessionManagePortalProps {
 export const SessionManagePortal = ({
   className,
 }: SessionManagePortalProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
-  const { t } = useTranslation("explore");
+  const { t, i18n } = useTranslation("explore");
   const { mapSession, refetchSessions, isSessionsPending } =
     useActiveSessions();
   const endSessionSheetRef = React.useRef<ActionSheetRef>(null);
@@ -49,10 +51,12 @@ export const SessionManagePortal = ({
   const queryClient = useQueryClient();
   const isKeyboardVisible = useKeyboardVisible();
   const sessionStore = useSessionStore();
+  const setSessionStore = useSessionStore((s) => s.set);
+  const resetSessionStore = useSessionStore((s) => s.reset);
 
   React.useEffect(() => {
     if (mapSession) {
-      sessionStore.set("updateDto", {
+      setSessionStore("updateDto", {
         payload: mapSession.payload,
         plannedEnd: mapSession.plannedEnd
           ? new Date(mapSession.plannedEnd)
@@ -60,9 +64,9 @@ export const SessionManagePortal = ({
       });
     }
     return () => {
-      sessionStore.reset();
+      resetSessionStore();
     };
-  }, [mapSession]);
+  }, [mapSession, setSessionStore, resetSessionStore]);
 
   const { mutate: endSession, isPending: isEndingSessionPending } = useMutation(
     {
@@ -107,7 +111,9 @@ export const SessionManagePortal = ({
     },
   });
 
-  const { objectives, isObjectivesSubTypePending } = useObjectives();
+  const { objectives, isObjectivesSubTypePending } = useObjectives({
+    locale: i18n.language,
+  });
 
   const { structure } = useSessionManagementFormStructure({
     store: sessionStore,
@@ -133,7 +139,7 @@ export const SessionManagePortal = ({
   const handleSessionEdit = () => {
     const result = updateSessionSchema.safeParse(sessionStore.updateDto);
     if (!result.success) {
-      sessionStore.set("errors", zodErrorsToNested(result.error));
+      sessionStore.set("errors", objectUtils.zodErrorsToNested(result.error));
     } else {
       updateSession();
     }
@@ -157,9 +163,14 @@ export const SessionManagePortal = ({
   const isPending = isEndingSessionPending || isUpdatingSession;
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView
+      classNames={safeAreaClassNames}
+      className={cn(className)}
+    >
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         title={t("session.manage.title")}
         titleVariant="large"
         reverse
@@ -171,10 +182,10 @@ export const SessionManagePortal = ({
         ]}
       />
       {isSessionsPending || isObjectivesSubTypePending ? (
-        <Loader className="flex flex-1 justify-center items-center bg-background" />
+        <Loader className="flex flex-1 justify-center items-center rounded-b-xl" />
       ) : (
         <>
-          <StableKeyboardAwareScrollView className="flex-1 bg-background">
+          <StableKeyboardAwareScrollView className="flex-1 rounded-b-xl">
             <View className="p-4">
               <Text className="text-sm text-muted-foreground leading-relaxed">
                 {t("session.manage.description")}
@@ -191,11 +202,11 @@ export const SessionManagePortal = ({
         )} */}
           </StableKeyboardAwareScrollView>
           {!isKeyboardVisible && (
-            <BottomButtonWrapper>
+            <BottomButtonWrapper orientation="horizontal">
               <Button
-                size="lg"
-                variant="outline"
-                className="rounded-xl"
+                size="sm"
+                variant="destructive-outline"
+                className="rounded-xl flex-1"
                 onPress={() => {
                   onEndSessionPress(mapSession?.id!);
                 }}
@@ -208,8 +219,8 @@ export const SessionManagePortal = ({
                 </Text>
               </Button>
               <Button
-                size="lg"
-                className="rounded-xl"
+                size="sm"
+                className="rounded-xl flex-1"
                 onPress={() => handleSessionEdit()}
                 disabled={isPending}
               >

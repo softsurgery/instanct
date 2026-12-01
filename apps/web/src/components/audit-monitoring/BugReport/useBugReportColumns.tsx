@@ -8,7 +8,6 @@ import {
 import { ResponseBugDto, ResponseUserDeviceDto } from "api-client";
 import { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
-import { useTranslation } from "react-i18next";
 import { identifyUser } from "@softsurgery/lib";
 import { Badge, Button } from "@softsurgery/ui";
 import { DataTableRowActions } from "@softsurgery/datatable-builder";
@@ -17,7 +16,6 @@ export const useBugReportColumns = (
   context: DataTableConfig<ResponseBugDto>,
   onDeviceClick?: (device: ResponseUserDeviceDto) => void,
 ): ColumnDef<ResponseBugDto>[] => {
-  const { t } = useTranslation("common");
   return [
     {
       accessorKey: "id",
@@ -59,9 +57,14 @@ export const useBugReportColumns = (
           context={context}
         />
       ),
-      cell: ({ row }) => <span>{row.original.title}</span>,
+      cell: ({ row }) => (
+        <div className="wrap-break-word whitespace-normal min-w-[200px]">
+          {row.original.title}
+        </div>
+      ),
       enableSorting: true,
       enableHiding: true,
+      size: 200,
     },
     {
       accessorKey: "status",
@@ -103,13 +106,13 @@ export const useBugReportColumns = (
         />
       ),
       cell: ({ row }) => (
-        <div className="text-muted-foreground wrap-break-word whitespace-normal">
+        <div className="text-muted-foreground wrap-break-word whitespace-normal min-w-[350px]">
           {row.original.description}
         </div>
       ),
       enableSorting: false,
       enableHiding: true,
-      size: 200,
+      size: 350,
     },
     {
       accessorKey: "user",

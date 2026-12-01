@@ -1,7 +1,7 @@
 import React from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react-native";
-import { useApi } from "@/contexts/ApiContext";
+import { useApi } from "api-client/hooks";
 import { Button, Text, Icon } from "@softsurgery/mobile-ui";
 import { View } from "react-native";
 import { useBugReportFormStructure } from "./useBugReportFormStructure";
@@ -18,7 +18,7 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { createBugSchema } from "@/types/validations/system-reports.validation";
 import { useReportBugStore } from "@/stores/useReportBugStore";
-import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
+import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { useCurrentDeviceMac } from "@/hooks/useCurrentDeviceMac";
 import { toast } from "sonner-native";
 import {
@@ -28,16 +28,19 @@ import {
 } from "api-client";
 import * as Haptics from "expo-haptics";
 import { getCurrentDevice } from "@/lib/device";
+import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface BugReportPortalProps {
   className?: string;
 }
 
 export const BugReportPortal = ({ className }: BugReportPortalProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
   const { t } = useTranslation("settings");
   const isKeyboardVisible = useKeyboardVisible();
   const bugStore = useReportBugStore();
+  const resetBugStore = useReportBugStore((s) => s.reset);
   const currentMacAddress = useCurrentDeviceMac();
 
   const { data: devices = [] } = useQuery<ResponseUserDeviceDto[]>({
@@ -52,9 +55,9 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
 
   React.useEffect(() => {
     return () => {
-      bugStore.reset();
+      resetBugStore();
     };
-  }, []);
+  }, [resetBugStore]);
 
   const { bugFormStructure } = useBugReportFormStructure({ store: bugStore });
 
@@ -91,9 +94,14 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
   };
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView
+      classNames={safeAreaClassNames}
+      className={cn(className)}
+    >
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         title={t("settings.support.screens.report-bug.forms.title")}
         titleVariant="large"
         reverse
@@ -104,7 +112,7 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
           },
         ]}
       />
-      <StableKeyboardAwareScrollView className="flex-1 bg-background">
+      <StableKeyboardAwareScrollView className="flex-1 rounded-b-xl">
         <View className="p-4">
           <Text className="text-sm text-muted-foreground leading-relaxed">
             {t("settings.support.screens.report-bug.forms.description")}
@@ -115,7 +123,7 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
       {!isKeyboardVisible && (
         <BottomButtonWrapper>
           <Button
-            size="lg"
+            size="sm"
             className="rounded-xl"
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -130,7 +138,7 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
                   size={18}
                   className="text-primary-foreground animate-spin"
                 />
-                <Text className="text-primary-foreground font-semibold">
+                <Text className="text-primary-foreground text-md font-bold">
                   {t(
                     "settings.support.screens.report-bug.forms.actions.submit-bug-pending",
                   )}

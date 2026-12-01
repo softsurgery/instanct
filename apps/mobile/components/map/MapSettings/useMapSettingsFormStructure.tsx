@@ -39,6 +39,7 @@ export const useMapSettingsFormStructure = ({
     id: "radius",
     label: t("map-settings.discovery-range.search-radius"),
     variant: FieldVariant.SLIDER,
+    fieldClassName: "p-1 px-4 mt-1",
     props: {
       value: mapStore.draftSettings.radius,
       minimumValue: mapStore.parameters.rangeMin,
@@ -62,6 +63,8 @@ export const useMapSettingsFormStructure = ({
       "map-settings.display-preferences.show-usernames.description",
     ),
     variant: FieldVariant.SWITCH,
+    className: "scale-125",
+    fieldClassName: "p-1 px-4 mt-1",
     props: {
       checked: mapStore.draftSettings.showUsernames,
       editable: !isPending,

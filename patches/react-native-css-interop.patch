@@ -1,0 +1,26 @@
+--- a/dist/runtime/native/native-interop.js
++++ b/dist/runtime/native/native-interop.js
+@@ -158,11 +158,22 @@
+             ...memoOutput.containers,
+         };
+     }, [inheritedContainers, memoOutput.containers]);
++    sharedState.states = states;
+     (0, react_1.useEffect)(() => {
+         return () => {
+-            for (const state of states) {
++            let cancelAnimation;
++            for (const state of sharedState.states || states) {
+                 (0, observable_1.cleanupEffect)(state.declarationTracking.effect);
+                 (0, observable_1.cleanupEffect)(state.styleTracking.effect);
++                if (state.sharedValues?.size) {
++                    if (!cancelAnimation) {
++                        cancelAnimation = require("react-native-reanimated").cancelAnimation;
++                    }
++                    for (const sharedValue of state.sharedValues.values()) {
++                        cancelAnimation(sharedValue);
++                    }
++                    state.sharedValues.clear();
++                }
+             }
+         };
+     }, []);

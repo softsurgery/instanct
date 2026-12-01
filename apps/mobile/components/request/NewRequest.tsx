@@ -5,27 +5,28 @@ import {
   StableKeyboardAwareScrollView,
   Loader,
   BottomButtonWrapper,
+  AppHeaderBack,
 } from "@softsurgery/mobile-components";
 import { Button, Text } from "@softsurgery/mobile-ui";
-import { X } from "lucide-react-native";
 import { View } from "react-native";
 import { router } from "expo-router";
-import { useIdentifiedUser } from "@/hooks/content/users/useIdentifiedUser";
+import { useIdentifiedUser } from "api-client/hooks";
 import { identifyUser, identifyUserAvatar } from "@/lib/user";
-import { useServerImages } from "@/hooks/content/useServerImages";
+import { useRNServerImages } from "@softsurgery/mobile-hooks";
 import { cn } from "@softsurgery/lib";
 import { FormBuilder } from "@softsurgery/mobile-form-builder";
 import { useCreateNewRequestFormStructure } from "./forms/useCreateRequestFormStructure";
 import { useRequestStore } from "@/stores/useRequestStore";
-import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
+import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useApi } from "@/contexts/ApiContext";
+import { useApi } from "api-client/hooks";
 import { toast } from "sonner-native";
 import { ServerErrorResponse } from "api-client";
 import { CreateRequestDtoSchema } from "@/types/validations/request.validation";
-import { zodErrorsToNested } from "@/lib/object";
+import { objectUtils } from "@softsurgery/lib";
 import { useMapStore } from "@/stores/useMapStore";
 import { useTranslation } from "react-i18next";
+import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface NewRequestProps {
   className?: string;
@@ -33,46 +34,51 @@ interface NewRequestProps {
 }
 
 export const NewRequest = ({ className, id }: NewRequestProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
   const { t } = useTranslation("explore");
   const queryClient = useQueryClient();
   const isKeyboardVisible = useKeyboardVisible();
   const requestStore = useRequestStore();
   const { user, isUserPending } = useIdentifiedUser({ id });
-  const mapStore = useMapStore();
+  const coords = useMapStore((s) => s.location?.coords);
 
-  const { latitude, longitude } = mapStore?.location?.coords || {
+  const { latitude, longitude } = coords || {
     latitude: 0,
     longitude: 0,
   };
 
+  const initialLocationSet = useRequestStore((s) => s.flags.initialLocationSet);
+  const setNestedRequestStore = useRequestStore((s) => s.setNested);
+  const resetRequestStore = useRequestStore((s) => s.reset);
+
   React.useEffect(() => {
-    if (latitude && longitude && !requestStore.flags.initialLocationSet) {
-      requestStore.setNested("flags.location", { latitude, longitude });
-      requestStore.setNested("createDto.latitude", latitude);
-      requestStore.setNested("createDto.longitude", longitude);
-      requestStore.setNested("flags.initialLocationSet", true);
+    if (latitude && longitude && !initialLocationSet) {
+      setNestedRequestStore("flags.location", { latitude, longitude });
+      setNestedRequestStore("createDto.latitude", latitude);
+      setNestedRequestStore("createDto.longitude", longitude);
+      setNestedRequestStore("flags.initialLocationSet", true);
     }
-  }, [latitude, longitude]);
+  }, [latitude, longitude, initialLocationSet, setNestedRequestStore]);
 
   React.useEffect(() => {
     if (user) {
-      requestStore.setNested("createDto.receiverIds", [id]);
+      setNestedRequestStore("createDto.receiverIds", [id]);
     }
     return () => {
-      requestStore.reset();
+      resetRequestStore();
     };
-  }, [id, user]);
+  }, [id, user, setNestedRequestStore, resetRequestStore]);
 
   const identity = React.useMemo(() => identifyUser(user), [user]);
   const fallback = React.useMemo(() => identifyUserAvatar(user), [user]);
 
-  const { jsxArray: profilePictures } = useServerImages({
+  const { jsxArray: profilePictures } = useRNServerImages({
     ids: [user?.pictureId],
     fallbacks: [fallback],
     wrapperClassName:
       "border border-border bg-background rounded-full shadow-md",
-    size: { width: 70, height: 70 },
+    imageOptions: { width: 70, height: 70 },
   });
 
   const { mutate: sendRequest, isPending: isSendingRequestPending } =
@@ -112,33 +118,37 @@ export const NewRequest = ({ className, id }: NewRequestProps) => {
     ).safeParse(payload);
 
     if (!result.success) {
-      requestStore.set("errors", zodErrorsToNested(result.error));
+      requestStore.set("errors", objectUtils.zodErrorsToNested(result.error));
       return;
     }
     sendRequest(result.data);
   };
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView
+      classNames={safeAreaClassNames}
+      className={cn(className)}
+    >
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         title={t("request.newRequest.title")}
         titleVariant="large"
         reverse
         shortcuts={[
           {
             key: "back",
-            icon: X,
-            onPress: () => router.back(),
+            render: <AppHeaderBack />,
           },
         ]}
       />
 
       {isUserPending ? (
-        <Loader className="flex flex-1 h-full items-center justify-center" />
+        <Loader className="flex flex-1 h-full items-center justify-center rounded-b-xl" />
       ) : (
         <React.Fragment>
-          <StableKeyboardAwareScrollView className="flex-1 bg-background">
+          <StableKeyboardAwareScrollView className="flex-1 rounded-b-xl">
             <Text className="text-lg font-semibold text-foreground mx-4 mt-4">
               {t("request.newRequest.partner")}
             </Text>
@@ -163,7 +173,7 @@ export const NewRequest = ({ className, id }: NewRequestProps) => {
           {!isKeyboardVisible && (
             <BottomButtonWrapper>
               <Button
-                size="lg"
+                size="sm"
                 variant="default"
                 className="rounded-xl"
                 onPress={() => handleSubmit()}

@@ -1,4 +1,4 @@
-import { useApi } from "@/contexts/ApiContext";
+import { useApi } from "api-client/hooks";
 import {
   ApplicationHeader,
   StableKeyboardAwareScrollView,
@@ -8,21 +8,18 @@ import {
 } from "@softsurgery/mobile-components";
 import { FormBuilder } from "@softsurgery/mobile-form-builder";
 import { Button, Text } from "@softsurgery/mobile-ui";
-import { cn } from "@softsurgery/lib";
 import { useUserStore } from "@/stores/useUserStore";
-import {
-  ServerErrorResponse,
-  UpdateExperienceDto,
-} from "api-client";
+import { ServerErrorResponse, UpdateExperienceDto } from "api-client";
 import { updateExperienceSchema } from "@/types/validations/experience.validation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useUpdateExperienceFormStructure } from "./useUpdateExperienceFormStructure";
 import { View } from "react-native";
-import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
+import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { toast } from "sonner-native";
 import React from "react";
+import { useLayoutConfig } from "@softsurgery/contexts";
 import { ActionSheetRef } from "react-native-actions-sheet";
 import { DeleteExperienceActionSheet } from "./DeleteExperienceActionSheet";
 
@@ -31,6 +28,7 @@ interface UpdateExperienceProps {
 }
 
 export const UpdateExperience = ({ className }: UpdateExperienceProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
   const { t } = useTranslation("common");
   const { t: tMenu } = useTranslation("menu");
@@ -134,9 +132,11 @@ export const UpdateExperience = ({ className }: UpdateExperienceProps) => {
   }, []);
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView classNames={safeAreaClassNames} className={className}>
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         title={t("screens.experience")}
         titleVariant="large"
         reverse
@@ -147,7 +147,7 @@ export const UpdateExperience = ({ className }: UpdateExperienceProps) => {
           },
         ]}
       />
-      <StableKeyboardAwareScrollView className="flex-1 bg-background">
+      <StableKeyboardAwareScrollView className="flex-1 rounded-b-xl">
         <View className="p-4">
           <Text className="text-sm text-muted-foreground leading-relaxed">
             {tMenu("experience.form.description")}
@@ -157,10 +157,10 @@ export const UpdateExperience = ({ className }: UpdateExperienceProps) => {
       </StableKeyboardAwareScrollView>
 
       {!isKeyboardVisible && (
-        <BottomButtonWrapper>
+        <BottomButtonWrapper orientation="horizontal">
           <Button
             size="sm"
-            className="rounded-xl"
+            className="rounded-xl flex-1"
             disabled={isPending || isDeletePending}
             onPress={handleUpdateSubmit}
           >
@@ -171,7 +171,7 @@ export const UpdateExperience = ({ className }: UpdateExperienceProps) => {
           <Button
             size="sm"
             variant="destructive-outline"
-            className="rounded-xl"
+            className="rounded-xl flex-1"
             disabled={isPending || isDeletePending}
             onPress={onDeleteExperiencePress}
           >

@@ -12,35 +12,41 @@ import {
 import { router } from "expo-router";
 import { View } from "react-native";
 import { useExploreFilterFormStructure } from "./useExploreFilterFormStructure";
-import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
+import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { Button, Text } from "@softsurgery/mobile-ui";
-import { useObjectives } from "@/hooks/content/reference-types/useObjectives";
-import { useIndustries } from "@/hooks/content/reference-types/useIndustries";
+import { useIndustries, useObjectives } from "api-client/hooks";
 import { useExploreFilterStore } from "@/stores/userExploreFilterStore";
 import { useTranslation } from "react-i18next";
-import { cn } from "@softsurgery/lib";
 import React from "react";
 import { toast } from "sonner-native";
+import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface UserFilterPortalProps {
   className?: string;
 }
 
 export const UserFilterPortal = ({ className }: UserFilterPortalProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const isKeyboardVisible = useKeyboardVisible();
   const exploreFilterStore = useExploreFilterStore();
+  const setFilterStore = useExploreFilterStore((s) => s.set);
+  const resetFilterDto = useExploreFilterStore((s) => s.resetDto);
 
   React.useEffect(() => {
-    exploreFilterStore.set("dto", structuredClone(exploreFilterStore.filters));
+    setFilterStore("dto", structuredClone(useExploreFilterStore.getState().filters));
     return () => {
-      exploreFilterStore.resetDto();
+      resetFilterDto();
     };
-  }, []);
+  }, [setFilterStore, resetFilterDto]);
 
-  const { t } = useTranslation("explore");
+  const { t, i18n } = useTranslation("explore");
 
-  const { objectives, isObjectivesSubTypePending } = useObjectives();
-  const { industries, isIndustriesSubTypePending } = useIndustries();
+  const { objectives, isObjectivesSubTypePending } = useObjectives({
+    locale: i18n.language,
+  });
+  const { industries, isIndustriesSubTypePending } = useIndustries({
+    locale: i18n.language,
+  });
 
   const handleApplyFilters = () => {
     exploreFilterStore.apply();
@@ -70,9 +76,11 @@ export const UserFilterPortal = ({ className }: UserFilterPortalProps) => {
   });
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView classNames={safeAreaClassNames} className={className}>
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         title={t("explore.filter.title")}
         titleVariant="large"
         reverse
@@ -83,8 +91,8 @@ export const UserFilterPortal = ({ className }: UserFilterPortalProps) => {
           },
         ]}
       />
-      <View className="flex-1 bg-background">
-        <StableKeyboardAwareScrollView className="flex-1 bg-background">
+      <View className="flex-1 rounded-b-xl">
+        <StableKeyboardAwareScrollView className="flex-1">
           <View className="px-5 pt-4 pb-2">
             <Text className="text-sm text-muted-foreground leading-relaxed">
               {t("explore.filter.filtersDescription")}
@@ -94,18 +102,22 @@ export const UserFilterPortal = ({ className }: UserFilterPortalProps) => {
         </StableKeyboardAwareScrollView>
       </View>
       {!isKeyboardVisible && (
-        <BottomButtonWrapper>
+        <BottomButtonWrapper orientation="horizontal">
           <Button
-            size="lg"
+            size="sm"
             variant="outline"
-            className="rounded-xl"
+            className="rounded-xl flex-1"
             onPress={handleResetFilters}
           >
             <Text className="text-md font-bold">
               {t("explore.filter.actions.removeFilters")}
             </Text>
           </Button>
-          <Button size="lg" className="rounded-xl" onPress={handleApplyFilters}>
+          <Button
+            size="sm"
+            className="rounded-xl flex-1"
+            onPress={handleApplyFilters}
+          >
             <Text className="text-md font-bold">
               {t("explore.filter.actions.saveFilters")}
             </Text>

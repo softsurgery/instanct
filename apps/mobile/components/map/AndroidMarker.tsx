@@ -1,10 +1,13 @@
 import React from "react";
-import { Platform, View } from "react-native";
+import { Animated, Platform, View } from "react-native";
+import { File as ExpoFile } from "expo-file-system";
 import ViewShot, { ViewShotRef } from "react-native-view-shot";
+import type { PulsePoint } from "@softsurgery/mobile-hooks";
 
 interface MarkerCaptureLayerProps {
   items: {
     id: string;
+    captureKey?: string;
     content: React.ReactNode;
   }[];
   onCapture: (id: string, uri: string) => void;
@@ -30,7 +33,12 @@ export const MarkerCaptureLayer = ({
       collapsable={false}
     >
       {items.map((item) => (
-        <MarkerCaptureItem key={item.id} id={item.id} onCapture={onCapture}>
+        <MarkerCaptureItem
+          key={item.id}
+          id={item.id}
+          captureKey={item.captureKey}
+          onCapture={onCapture}
+        >
           {item.content}
         </MarkerCaptureItem>
       ))}
@@ -40,52 +48,140 @@ export const MarkerCaptureLayer = ({
 
 interface MarkerCaptureItemProps {
   id: string;
+  captureKey?: string;
   children: React.ReactNode;
   onCapture: (id: string, uri: string) => void;
 }
 
-const MarkerCaptureItem = ({
-  id,
-  children,
-  onCapture,
-}: MarkerCaptureItemProps) => {
-  const viewShotRef = React.useRef<ViewShotRef>(null);
-  const captureTimeout = React.useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
+const MarkerCaptureItem = React.memo(
+  function MarkerCaptureItem({
+    id,
+    captureKey,
+    children,
+    onCapture,
+  }: MarkerCaptureItemProps) {
+    const viewShotRef = React.useRef<ViewShotRef>(null);
+    const captureTimeout = React.useRef<ReturnType<typeof setTimeout> | null>(
+      null,
+    );
+    const lastUriRef = React.useRef<string | null>(null);
 
-  const capture = React.useCallback(() => {
-    if (captureTimeout.current) clearTimeout(captureTimeout.current);
-    captureTimeout.current = setTimeout(async () => {
+    const deleteFileQuietly = React.useCallback((uri: string | null) => {
+      if (!uri) return;
       try {
-        if (viewShotRef.current) {
-          const uri = await (viewShotRef.current as any).capture();
-          onCapture(id, uri);
-        }
+        new ExpoFile(uri).delete();
       } catch {
-        // View may not be laid out yet, will retry
+        // Ignore cleanup errors for already-removed tmpfiles
       }
-    }, 150);
-  }, [id, onCapture]);
+    }, []);
 
-  // Re-capture when children change (online status, loaded images, etc.)
-  React.useEffect(() => {
-    capture();
-    // Second capture to catch async-loaded images (e.g. profile pictures)
-    const delayedCapture = setTimeout(capture, 1200);
-    return () => {
+    const capture = React.useCallback(() => {
       if (captureTimeout.current) clearTimeout(captureTimeout.current);
-      clearTimeout(delayedCapture);
-    };
-  }, [children, capture]);
+      captureTimeout.current = setTimeout(async () => {
+        try {
+          if (viewShotRef.current) {
+            const uri = await (viewShotRef.current as any).capture();
+            if (lastUriRef.current && lastUriRef.current !== uri) {
+              deleteFileQuietly(lastUriRef.current);
+            }
+            lastUriRef.current = uri;
+            onCapture(id, uri);
+          }
+        } catch {
+          // View may not be laid out yet, will retry
+        }
+      }, 150);
+    }, [id, onCapture, deleteFileQuietly]);
+
+    React.useEffect(() => {
+      return () => {
+        deleteFileQuietly(lastUriRef.current);
+        lastUriRef.current = null;
+      };
+    }, [deleteFileQuietly]);
+
+    // Re-capture only when marker visual state (captureKey) changes, not on every parent render
+    React.useEffect(() => {
+      capture();
+      // Second capture to catch async-loaded images (e.g. profile pictures)
+      const delayedCapture = setTimeout(capture, 1200);
+      return () => {
+        if (captureTimeout.current) clearTimeout(captureTimeout.current);
+        clearTimeout(delayedCapture);
+      };
+    }, [captureKey, capture]);
+
+    return (
+      <ViewShot
+        ref={viewShotRef}
+        options={{ format: "png", result: "tmpfile" }}
+        onLayout={capture}
+      >
+        {children}
+      </ViewShot>
+    );
+  },
+  (prev, next) =>
+    prev.id === next.id &&
+    prev.captureKey === next.captureKey &&
+    prev.onCapture === next.onCapture,
+);
+
+interface AndroidPulseOverlayProps {
+  points: PulsePoint[];
+  scale: Animated.Value;
+  opacity: Animated.Value;
+  visible: boolean;
+  size?: number;
+  yOffset?: number;
+}
+
+/**
+ * Renders native-driver 60fps pulse rings in screen-space over MapView on Android,
+ * avoiding Google Maps' laggy Marker bitmap re-rasterization.
+ */
+export const AndroidPulseOverlay = ({
+  points,
+  scale,
+  opacity,
+  visible,
+  size = 40,
+  yOffset = 0,
+}: AndroidPulseOverlayProps) => {
+  if (Platform.OS !== "android" || !visible || points.length === 0) {
+    return null;
+  }
 
   return (
-    <ViewShot
-      ref={viewShotRef}
-      options={{ format: "png", result: "tmpfile" }}
-      onLayout={capture}
+    <View
+      pointerEvents="none"
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        overflow: "hidden",
+      }}
     >
-      {children}
-    </ViewShot>
+      {points.map((pt) => (
+        <Animated.View
+          key={pt.id}
+          style={{
+            position: "absolute",
+            left: pt.x - size / 2,
+            top: pt.y + yOffset - size / 2,
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            borderWidth: 2.5,
+            borderColor: "rgba(34, 197, 94, 0.85)",
+            backgroundColor: "rgba(34, 197, 94, 0.15)",
+            transform: [{ scale }],
+            opacity,
+          }}
+        />
+      ))}
+    </View>
   );
 };

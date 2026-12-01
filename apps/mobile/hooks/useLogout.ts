@@ -1,45 +1,36 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useAuthPersistStore } from "./useAuthPersistStore";
+import { useAuthPersistStore } from "@softsurgery/hooks/stores";
 import { useMapStore } from "@/stores/useMapStore";
 import { useUserStore } from "@/stores/useUserStore";
-import { useAuthStore } from "@/stores/useAuthStore";
 import { useSessionStore } from "@/stores/useSessionStore";
 import { useRequestStore } from "@/stores/useRequestStore";
 import { useExploreFilterStore } from "@/stores/userExploreFilterStore";
 import { useReportBugStore } from "@/stores/useReportBugStore";
 import { useSendFeedbackStore } from "@/stores/useFeedbackStore";
-import { useChatPendingStore } from "@/stores/useChatPendingStore";
+import { useChatPendingStore } from "api-client/hooks/stores/useChatPendingStore";
 import { disconnectAllSockets } from "@softsurgery/lib";
 import { router } from "expo-router";
+import { useAuthStore } from "api-client/hooks/auth";
 
 export const useLogout = () => {
   const queryClient = useQueryClient();
-  const authPersistStore = useAuthPersistStore();
-  const mapStore = useMapStore();
-  const userStore = useUserStore();
-  const authStore = useAuthStore();
-  const sessionStore = useSessionStore();
-  const requestStore = useRequestStore();
-  const exploreFilterStore = useExploreFilterStore();
-  const reportBugStore = useReportBugStore();
-  const sendFeedbackStore = useSendFeedbackStore();
 
   const logout = () => {
     // 1. Clear query cache
     queryClient.clear();
 
     // 2. Clear persist auth token
-    authPersistStore.logout?.();
+    useAuthPersistStore.getState().logout?.();
 
-    // 3. Reset all zustand stores
-    mapStore.reset();
-    userStore.reset();
-    authStore.reset();
-    sessionStore.reset();
-    requestStore.reset();
-    exploreFilterStore.reset();
-    reportBugStore.reset();
-    sendFeedbackStore.reset();
+    // 3. Reset all zustand stores without subscribing components to every store
+    useMapStore.getState().reset();
+    useUserStore.getState().reset();
+    useAuthStore.getState().reset();
+    useSessionStore.getState().reset();
+    useRequestStore.getState().reset();
+    useExploreFilterStore.getState().reset();
+    useReportBugStore.getState().reset();
+    useSendFeedbackStore.getState().reset();
     useChatPendingStore.getState().reset();
 
     // 4. Disconnect all sockets

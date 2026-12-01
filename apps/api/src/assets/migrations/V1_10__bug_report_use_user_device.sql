@@ -1,13 +1,13 @@
 -- Migration: V1_10__bug_report_use_user_device.sql
 
--- Drop foreign key to device-infos if it exists
+-- Drop existing foreign key on deviceId if it exists (e.g. legacy device-infos or mismatched column type)
 SET @fk_name = (
     SELECT CONSTRAINT_NAME
     FROM information_schema.KEY_COLUMN_USAGE
     WHERE TABLE_SCHEMA = DATABASE()
       AND TABLE_NAME = 'bugs'
       AND COLUMN_NAME = 'deviceId'
-      AND REFERENCED_TABLE_NAME = 'device-infos'
+      AND REFERENCED_TABLE_NAME IS NOT NULL
     LIMIT 1
 );
 
@@ -58,7 +58,10 @@ EXECUTE stmt_add_col;
 DEALLOCATE PREPARE stmt_add_col;
 
 ALTER TABLE `bugs` MODIFY COLUMN `deviceId` varchar(36) DEFAULT NULL;
-UPDATE `bugs` SET `deviceId` = NULL;
+UPDATE `bugs`
+SET `deviceId` = NULL
+WHERE `deviceId` IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `user_devices` ud WHERE ud.`id` = `bugs`.`deviceId`);
 
 -- Add foreign key to user_devices
 SET @new_fk_name = (

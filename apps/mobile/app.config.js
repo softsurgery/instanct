@@ -1,6 +1,7 @@
 const { version } = require("./package.json");
 
-const APP_ICON = "./assets/images/icon.png";
+const APP_ICON = "./assets/images/logo.png";
+const SPLASH_IMAGE = "./assets/images/splash-icon.png";
 
 export default ({ config }) => ({
   ...config,
@@ -9,10 +10,17 @@ export default ({ config }) => ({
   slug: "instanct-mobile-app",
   version,
 
-  orientation: "portrait",
+  orientation: "default",
   icon: APP_ICON,
+  primaryColor: "#0B3A75",
+  backgroundColor: "#ffffff",
   scheme: "com.instanct.instanctma",
   userInterfaceStyle: "automatic",
+  splash: {
+    image: SPLASH_IMAGE,
+    resizeMode: "contain",
+    backgroundColor: "#ffffff",
+  },
   assetBundlePatterns: ["**/*"],
   newArchEnabled: true,
 
@@ -20,6 +28,7 @@ export default ({ config }) => ({
     ...config.ios,
 
     supportsTablet: true,
+    requireFullScreen: true,
     bundleIdentifier: "com.instanct.instanctma",
     icon: APP_ICON,
     version,
@@ -38,14 +47,14 @@ export default ({ config }) => ({
       UIBackgroundModes: [
         ...new Set([
           ...(config.ios?.infoPlist?.UIBackgroundModes ?? []),
-          "processing",
           "remote-notification",
         ]),
       ],
 
       NSAppTransportSecurity: {
         ...config.ios?.infoPlist?.NSAppTransportSecurity,
-        NSAllowsArbitraryLoads: true,
+        NSAllowsArbitraryLoads: process.env.EXPO_PUBLIC_MODE === "development",
+        NSAllowsLocalNetworking: true,
       },
     },
   },
@@ -69,10 +78,16 @@ export default ({ config }) => ({
     },
 
     softwareKeyboardLayoutMode: "pan",
-    edgeToEdgeEnabled: true,
     predictiveBackGestureEnabled: false,
     package: "com.instanct.instanctma",
+    googleServicesFile: "../../env/google-services.json",
     versionCode: 1,
+  },
+
+  web: {
+    ...config.web,
+    bundler: "metro",
+    favicon: "./assets/images/favicon.png",
   },
 
   plugins: [
@@ -87,6 +102,12 @@ export default ({ config }) => ({
     "expo-status-bar",
     "expo-sharing",
     "expo-secure-store",
+    [
+      "expo-screen-orientation",
+      {
+        initialOrientation: "DEFAULT",
+      },
+    ],
 
     [
       "expo-notifications",
@@ -95,8 +116,6 @@ export default ({ config }) => ({
         color: "#0B3A75",
       },
     ],
-    "expo-task-manager",
-    "expo-background-task",
 
     [
       "expo-image-picker",
@@ -125,12 +144,13 @@ export default ({ config }) => ({
     [
       "expo-splash-screen",
       {
-        image: "./assets/images/logo.png",
+        image: SPLASH_IMAGE,
         imageWidth: 200,
         resizeMode: "contain",
         backgroundColor: "#ffffff",
         dark: {
-          backgroundColor: "#000000",
+          image: SPLASH_IMAGE,
+          backgroundColor: "#171717",
         },
       },
     ],
@@ -146,6 +166,7 @@ export default ({ config }) => ({
     "expo-video",
     "expo-apple-authentication",
     "./plugins/withAppleGeneralSettings",
+    "@softsurgery/mobile-lib/plugins/withAndroidEdgeToEdge",
   ],
 
   experiments: {
@@ -155,5 +176,6 @@ export default ({ config }) => ({
 
   extra: {
     router: {},
-  },
+    eas: { projectId: "aaee4983-0da0-46f6-91d8-44bd838cc6ed" }
+  }
 });

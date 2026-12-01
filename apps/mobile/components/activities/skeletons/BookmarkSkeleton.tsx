@@ -18,11 +18,9 @@ export const BookmarkSkeleton = ({
           key={i}
           className={cn("flex-row items-center gap-3.5 p-3", className)}
         >
-          {/* Avatar with ring + bookmark badge */}
+          {/* Avatar + bookmark badge */}
           <View className="relative">
-            <View className="rounded-full p-[3px] bg-accent/40">
-              <Skeleton className="w-14 h-14 rounded-full" />
-            </View>
+            <Skeleton className="w-[60px] h-[60px] rounded-full" />
             <Skeleton className="absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-full border-2 border-card" />
           </View>
 

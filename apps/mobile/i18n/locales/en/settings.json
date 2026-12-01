@@ -57,6 +57,8 @@
           "actions": {
             "update-profile": "Update Profile",
             "update-profile-pending": "Updating...",
+            "view-picture": "View Picture",
+            "edit-picture": "Edit Picture",
             "remove-picture": "Remove Picture"
           },
           "toasts": {
@@ -98,6 +100,12 @@
                   }
                 }
               },
+              "verify-email": {
+                "title": "Verify Email",
+                "description": "Verify your email address to secure your account",
+                "success": "Your email has been verified successfully",
+                "backToMenu": "Go back to explore menu"
+              },
               "change-password": {
                 "title": "Change Password",
                 "description": "Update your password and keep your account protected",
@@ -132,6 +140,9 @@
                 "emptyDescription": "Devices you sign in from will appear here.",
                 "thisDevice": "This Device",
                 "lastSignIn": "Last active",
+                "map": {
+                  "title": "Device Location"
+                },
                 "details": {
                   "title": "Device Details",
                   "os": "Operating System",
@@ -344,7 +355,9 @@
       "description": "Sign out or remove your account",
       "actions": {
         "sign-out": "Sign Out",
-        "remove-account": "Remove Account"
+        "sign-out-description": "Sign out of your account on this device",
+        "remove-account": "Remove Account",
+        "remove-account-description": "Permanently delete your account and all associated data"
       },
       "version": "Version {{version}}",
       "deleteAlert": {

@@ -1,7 +1,6 @@
-import { useApi } from "@/contexts/ApiContext";
+import { useApi } from "api-client/hooks";
 import { Button, Text } from "@softsurgery/mobile-ui";
 import { cn } from "@softsurgery/lib";
-import { useAuthStore } from "@/stores/useAuthStore";
 import { ServerErrorResponse } from "api-client";
 import { requestSignInDtoSchema } from "@/types/validations/auth.validation";
 import { useMutation } from "@tanstack/react-query";
@@ -20,15 +19,19 @@ import { useSignInFormStructure } from "./useSigninFormStructure";
 import { SSOButtons } from "./SSOButtons";
 import { toast } from "sonner-native";
 import { useTranslation } from "react-i18next";
+import { useLayoutConfig } from "@softsurgery/contexts";
+import { useAuthStore } from "api-client/hooks/auth";
 
 interface SigninProps {
   className?: string;
 }
 
 export const SigninLayout = ({ className }: SigninProps) => {
+  const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
   const { t } = useTranslation("auth");
   const authStore = useAuthStore();
+  const resetAuthStore = useAuthStore((s) => s.reset);
 
   const { mutate: SignIn, isPending: isSignInPending } = useMutation({
     mutationFn: async () => api.clientAuth.signIn(authStore.signInRequest),
@@ -50,9 +53,9 @@ export const SigninLayout = ({ className }: SigninProps) => {
 
   React.useEffect(() => {
     return () => {
-      authStore.reset();
+      resetAuthStore();
     };
-  }, []);
+  }, [resetAuthStore]);
 
   const onSignInPress = () => {
     authStore.resetErrors();
@@ -63,9 +66,11 @@ export const SigninLayout = ({ className }: SigninProps) => {
   };
 
   return (
-    <StableSafeAreaView className={cn("flex-1 bg-card", className)}>
+    <StableSafeAreaView classNames={safeAreaClassNames} className={className}>
       <ApplicationHeader
-        classNames={{ wrapper: "border-b border-border pb-2" }}
+        classNames={{
+          wrapper: applicationHeaderClassNames.wrapper,
+        }}
         titleVariant="large"
         reverse
         shortcuts={[
@@ -75,11 +80,11 @@ export const SigninLayout = ({ className }: SigninProps) => {
           },
         ]}
       />
-      <View className="flex-1 bg-background">
-        <StableKeyboardAwareScrollView className="flex-1 bg-background">
+      <View className="flex-1 rounded-b-xl">
+        <StableKeyboardAwareScrollView className="flex-1">
           <View
             className={cn(
-              "flex flex-col flex-1 justify-centers gap-5 p-4 bg-background",
+              "flex flex-col flex-1 justify-centers gap-5 p-4",
               className,
             )}
           >

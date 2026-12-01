@@ -18,7 +18,9 @@ import {
   FileText,
   FileCode2,
   Bug,
+  MessageCircle,
   MessageSquare,
+  Map as MapIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -47,6 +49,11 @@ const data = {
       title: "Dashboard",
       url: "/dashboard",
       icon: Home,
+    },
+    {
+      title: "Chat",
+      url: "/chat",
+      icon: MessageCircle,
     },
     {
       title: "User Management",
@@ -120,6 +127,11 @@ const data = {
       ],
     },
 
+    {
+      title: "Map Manager",
+      url: "/map-manager",
+      icon: MapIcon,
+    },
     {
       title: "Settings",
       url: "/settings",

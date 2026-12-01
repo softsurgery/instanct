@@ -1,56 +1,48 @@
 import React from "react";
-import { Text, Icon } from "@softsurgery/mobile-ui";
-import { useCurrentUser } from "@/hooks/content/users/useCurrentUser";
-import { useEducations } from "@/hooks/content/users/useEducations";
-import { useExperiences } from "@/hooks/content/users/useExperiences";
-import { useIdentifiedUser } from "@/hooks/content/users/useIdentifiedUser";
+import { Text } from "@softsurgery/mobile-ui";
 import { identifyUser } from "@/lib/user";
 import { cn } from "@softsurgery/lib";
 import { createClientStore, useUserStore } from "@/stores/useUserStore";
 import {
   ResponseEducationDto,
   ResponseExperienceDto,
-  ResponseRefParamDto,
   ServerErrorResponse,
 } from "api-client";
-import { router, useFocusEffect, useNavigation } from "expo-router";
+import { router, useNavigation } from "expo-router";
 import { toUpdateExperienceDto } from "./experience/toUpdateExperienceDto";
 import { toUpdateEducationDto } from "./education/toUpdateEducationDto";
-import { View, Pressable, useWindowDimensions } from "react-native";
+import { View, ScrollView, useWindowDimensions } from "react-native";
 import { ProfileStat } from "./ProfileStat";
-import { useUserIndustries } from "@/hooks/content/users/useUserIndustries";
-import { useIndustries } from "@/hooks/content/reference-types/useIndustries";
+import {
+  useCurrentUser,
+  useEducations,
+  useExperiences,
+  useIdentifiedUser,
+  useIndustries,
+  useUserIndustries,
+} from "api-client/hooks";
 import { TabView, TabBar } from "react-native-tab-view";
 import { AboutTab } from "./sections/AboutTab";
 import { CareerTab } from "./sections/CareerTab";
-import { RenderSection } from "./sections/RenderSection";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { ProfileCover } from "./ProfileCover";
 import { toast } from "sonner-native";
-import { useApi } from "@/contexts/ApiContext";
+import { useApi } from "api-client/hooks";
 import { useMutation } from "@tanstack/react-query";
-import { Mail } from "lucide-react-native";
 import { BaseProfileSkeleton } from "./BaseProfileSkeleton";
-import { ExperienceInstance } from "./experience/ExperienceInstance";
-import { EducationInstance } from "./education/EducationInstance";
-import { hslToHex, useColorPalette } from "@softsurgery/mobile-components";
-import { useScrollableElement } from "@/hooks/useScrollableElement";
+import {
+  hslToHex,
+  useColorPalette,
+  useScreenOrientation,
+} from "@softsurgery/mobile-hooks";
+import { useScrollableElement } from "@softsurgery/mobile-hooks";
 import Animated, {
   useAnimatedStyle,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import { useLoader } from "@/contexts/LoaderContext";
-
-interface ProfileSection<T = unknown> {
-  key: string;
-  title: string;
-  data: T[];
-  editable: boolean;
-  color?: string;
-  renderItem: (item: any) => React.ReactNode;
-}
+import { useLoader } from "@softsurgery/contexts";
 
 interface InspectBaseProfileProps {
   className?: string;
@@ -64,38 +56,46 @@ export const InspectBaseProfile = ({
   coverExtra,
 }: InspectBaseProfileProps) => {
   const api = useApi();
-  const { animatedHeaderStyle, handleScroll, onLayout, showHeader } =
-    useScrollableElement({
-      deltaThreshold: 0,
-      duration: 400,
-      checkScrollable: true,
-    });
+  const {
+    animatedHeaderStyle,
+    handleScroll,
+    onLayout,
+    showHeader,
+    headerHeight,
+    reset: resetHeader,
+  } = useScrollableElement({
+    deltaThreshold: 12,
+    landscapeDeltaThreshold: 12,
+    duration: 300,
+    checkScrollable: false,
+    collapseHeight: false,
+  });
   const insets = useSafeAreaInsets();
   const { palette } = useColorPalette();
-  const { t } = useTranslation("menu");
+  const { t, i18n } = useTranslation("menu");
   const navigation = useNavigation();
   const { setLoading } = useLoader();
 
   const storeRef = React.useRef(createClientStore());
 
-  const userStore = useUserStore();
+  const setUserStore = useUserStore((s) => s.set);
 
   // user side-effects
   const { currentUser, refetchCurrentUser } = useCurrentUser();
   const { user, isUserPending, refetchUser } = useIdentifiedUser({ id });
   React.useEffect(() => {
-    if (user) userStore?.set("response", user);
+    if (user) setUserStore("response", user);
     navigation.setOptions({
       title: user?.username,
     });
-  }, [user]);
+  }, [user, setUserStore, navigation]);
 
   // experience side-effects
   const { experiences, isExperiencesPending, refetchExperiences } =
     useExperiences({ id, enabled: !!user });
   React.useEffect(() => {
-    if (experiences) userStore?.set("experiences", experiences);
-  }, [experiences]);
+    if (experiences) setUserStore("experiences", experiences);
+  }, [experiences, setUserStore]);
 
   // education side-effects
   const { educations, isEducationsPending, refetchEducations } = useEducations({
@@ -103,8 +103,8 @@ export const InspectBaseProfile = ({
     enabled: !!user,
   });
   React.useEffect(() => {
-    if (educations) userStore?.set("educations", educations);
-  }, [educations]);
+    if (educations) setUserStore("educations", educations);
+  }, [educations, setUserStore]);
 
   // industries side-effects
   const { userIndustries, isUserIndustriesPending, refetchUserIndustries } =
@@ -112,6 +112,7 @@ export const InspectBaseProfile = ({
 
   const { industries, isIndustriesSubTypePending } = useIndustries({
     enabled: !!user,
+    locale: i18n.language,
   });
 
   const identity = React.useMemo(() => identifyUser(user), [user]);
@@ -143,7 +144,18 @@ export const InspectBaseProfile = ({
       storeRef.current = null as any;
       setLoading(false);
     };
-  }, []);
+  }, [setLoading]);
+
+  const emailVerification = React.useMemo(
+    () => ({
+      currentUser,
+      user,
+      id,
+      sendVerifyEmail: () => sendVerifyEmail(),
+      isSendVerifyEmailPending,
+    }),
+    [currentUser, user, id, sendVerifyEmail, isSendVerifyEmailPending],
+  );
 
   const onRefresh = React.useCallback(async () => {
     await Promise.allSettled([
@@ -153,7 +165,13 @@ export const InspectBaseProfile = ({
       refetchEducations(),
       refetchUserIndustries(),
     ]);
-  }, []);
+  }, [
+    refetchUser,
+    refetchCurrentUser,
+    refetchExperiences,
+    refetchEducations,
+    refetchUserIndustries,
+  ]);
 
   const refreshing =
     isUserPending ||
@@ -162,94 +180,40 @@ export const InspectBaseProfile = ({
     isIndustriesSubTypePending ||
     isUserIndustriesPending;
 
-  useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        onRefresh();
-      };
-    }, [onRefresh]),
-  );
-
   const handleEditExperience = React.useCallback(
     (experience: ResponseExperienceDto) => {
-      userStore?.set("responseExperience", experience);
-      userStore?.set("updateExperienceDto", toUpdateExperienceDto(experience));
-      userStore?.set("present", experience.endDate == null);
-      userStore?.set("experienceErrors", {});
+      setUserStore("responseExperience", experience);
+      setUserStore("updateExperienceDto", toUpdateExperienceDto(experience));
+      setUserStore("present", experience.endDate == null);
+      setUserStore("experienceErrors", {});
       router.push("/main/profile/update-experience");
     },
-    [userStore],
+    [setUserStore],
   );
 
   const handleEditEducation = React.useCallback(
     (education: ResponseEducationDto) => {
-      userStore?.set("responseEducation", education);
-      userStore?.set("updateEducationDto", toUpdateEducationDto(education));
-      userStore?.set("educationErrors", {});
+      setUserStore("responseEducation", education);
+      setUserStore("updateEducationDto", toUpdateEducationDto(education));
+      setUserStore("educationErrors", {});
       router.push("/main/profile/update-education");
     },
-    [userStore],
+    [setUserStore],
   );
 
-  // ---------------------------------------------------------------
-  //  PROFILE SECTIONS CONFIG
-  // ---------------------------------------------------------------
-  const profileSections: ProfileSection[] = React.useMemo(
-    () => [
-      {
-        key: "experience",
-        title: t("menu.tabs.career.experience.title"),
-        data: experiences as unknown[],
-        editable: currentUser?.id === user?.id,
-        renderItem: (experience: ResponseExperienceDto) => (
-          <ExperienceInstance
-            experience={experience}
-            editable={currentUser?.id === user?.id}
-            onEdit={() => handleEditExperience(experience)}
-          />
-        ),
-      },
-      {
-        key: "education",
-        title: t("menu.tabs.career.education.title"),
-        data: educations as unknown[],
-        editable: currentUser?.id === user?.id,
-        renderItem: (education: ResponseEducationDto) => (
-          <EducationInstance
-            education={education}
-            editable={currentUser?.id === user?.id}
-            onEdit={() => handleEditEducation(education)}
-          />
-        ),
-      },
-      {
-        key: "industries",
-        title: t("menu.tabs.career.industries.title"),
-        data: industries.filter((industry) =>
-          userIndustries?.some((id) => id === industry.id),
-        ) as unknown[],
-        editable: currentUser?.id === user?.id,
-        renderItem: (industry: ResponseRefParamDto) => (
-          <View className="rounded-full border border-border px-3 py-1.5">
-            <Text className="text-[13px] font-semibold">{industry.label}</Text>
-          </View>
-        ),
-      },
-    ],
-    [
-      experiences,
-      educations,
-      industries,
-      userIndustries,
-      currentUser?.id,
-      user?.id,
-      handleEditExperience,
-      handleEditEducation,
-      t,
-    ],
+  const selectedIndustries = React.useMemo(
+    () =>
+      industries.filter((industry) =>
+        userIndustries?.some((industryId) => industryId === industry.id),
+      ),
+    [industries, userIndustries],
   );
 
-  const layout = useWindowDimensions();
+  const editable = currentUser?.id === user?.id;
+
+  const { width: screenWidth } = useWindowDimensions();
+  const { isLandscape } = useScreenOrientation();
+  const leftPaneWidth = Math.min(Math.round(screenWidth * 0.42), 500);
   const [tabIndex, setTabIndex] = React.useState(0);
   const routes = React.useMemo(
     () => [
@@ -291,32 +255,67 @@ export const InspectBaseProfile = ({
               user={user}
               onRefresh={onRefresh}
               refreshing={refreshing}
-              onScroll={handleScroll}
+              onScroll={isLandscape ? undefined : handleScroll}
             />
           );
         case "career":
           return (
             <CareerTab
-              profileSections={profileSections}
-              renderSection={RenderSection}
+              className="flex-1"
+              experiences={experiences}
+              educations={educations}
+              industries={selectedIndustries}
+              editable={editable}
               userId={id}
+              onEditExperience={handleEditExperience}
+              onEditEducation={handleEditEducation}
               onRefresh={onRefresh}
               refreshing={refreshing}
-              onScroll={handleScroll}
+              onScroll={isLandscape ? undefined : handleScroll}
             />
           );
         default:
           return null;
       }
     },
-    [user, onRefresh, refreshing, handleScroll, profileSections, id],
+    [
+      user,
+      onRefresh,
+      refreshing,
+      isLandscape,
+      handleScroll,
+      experiences,
+      educations,
+      selectedIndustries,
+      editable,
+      id,
+      handleEditExperience,
+      handleEditEducation,
+    ],
   );
 
   const animatedTabsStyle = useAnimatedStyle(() => {
+    if (isLandscape) {
+      return {
+        paddingTop: insets.top,
+        marginBottom: 0,
+        transform: [{ translateY: 0 }],
+      };
+    }
+    // Layout stays constant (header height reserved as padding); only
+    // transforms animate, so scrolling never feeds back into layout.
+    const h = headerHeight.value > 0 ? headerHeight.value : 0;
+    const hiddenShift = Math.max(h - insets.top, 0);
     return {
-      paddingTop: withTiming(showHeader.value ? 0 : insets.top, {
-        duration: 400,
-      }),
+      paddingTop: h,
+      marginBottom: -hiddenShift,
+      transform: [
+        {
+          translateY: withTiming(showHeader.value ? 0 : -hiddenShift, {
+            duration: 300,
+          }),
+        },
+      ],
     };
   });
 
@@ -324,103 +323,168 @@ export const InspectBaseProfile = ({
     return <BaseProfileSkeleton className={className} />;
   }
 
-  return (
-    <View className={cn("bg-background flex-1", className)}>
-      <Animated.View style={animatedHeaderStyle}>
-        <View onLayout={onLayout}>
-          {/* Cover */}
-          <ProfileCover
-            user={user}
-            currentUser={currentUser}
-            onRefresh={onRefresh}
-            coverExtra={coverExtra}
-          />
-          {/* Header */}
-          <View className="-mt-12 px-5 z-50">
-            <View className="flex-row items-end justify-between">
-              <ProfileAvatar
-                user={user}
-                currentUser={currentUser}
-                onRefresh={onRefresh}
-              />
-              {currentUser?.id === id && <ProfileStat />}
-            </View>
-
-            {/* Identity */}
-            <View className="mt-3">
-              <Text className="text-2xl font-bold text-foreground">
-                {identity}
-              </Text>
-              {id && (
-                <View className="flex-col items-start justify-between gap-2">
-                  <View className="flex flex-row items-center gap-2">
-                    <Text className="text-sm text-muted-foreground">
-                      @{user?.username}
-                    </Text>
-                    {!!user?.email &&
-                      !user?.emailVerified &&
-                      currentUser?.id === id && (
-                        <Text className="text-xs text-yellow-600 font-bold">
-                          ({t("menu.unverifiedEmail")})
-                        </Text>
-                      )}
-                  </View>
-                  {currentUser?.id === id &&
-                    user?.email &&
-                    !user.emailVerified && (
-                      <Pressable
-                        onPress={() => sendVerifyEmail()}
-                        disabled={isSendVerifyEmailPending}
-                        className="flex-row items-center gap-1.5 rounded-xl border border-border px-3.5 py-2 active:opacity-80 bg-yellow-700"
-                      >
-                        <Icon
-                          as={Mail}
-                          size={16}
-                          color={palette.primaryForeground}
-                        />
-                        <Text className="text-md font-semibold text-primary-foreground">
-                          {t("menu.actions.verifyEmail")}
-                        </Text>
-                      </Pressable>
-                    )}
-                </View>
-              )}
-            </View>
-          </View>
-        </View>
-      </Animated.View>
-      {/* Tabs */}
-      <Animated.View
-        className={cn("flex-1", !user?.emailVerified ? "mt-2" : "")}
-        style={animatedTabsStyle}
-      >
-        <TabView
-          navigationState={{ index: tabIndex, routes }}
-          renderScene={renderScene}
-          onIndexChange={setTabIndex}
-          initialLayout={{ width: layout.width }}
-          swipeEnabled={true}
-          renderTabBar={(props) => (
-            <TabBar
-              {...props}
-              scrollEnabled={false}
-              options={tabOptions}
-              indicatorStyle={{
-                backgroundColor: hslToHex(palette.primary),
-                height: 2,
-              }}
-              style={{
-                backgroundColor: "transparent",
-                elevation: 0,
-                shadowOpacity: 0,
-              }}
-              activeColor={hslToHex(palette.foreground)}
-              inactiveColor={hslToHex(palette.mutedForeground)}
-              pressColor="transparent"
-            />
-          )}
+  const profileHeaderInfo = (
+    <View
+      className="z-50"
+      style={{
+        marginTop: isLandscape ? -40 : -48,
+        paddingRight: isLandscape ? 16 : 20,
+        paddingLeft: isLandscape ? Math.max(insets.left, 16) : 20,
+      }}
+    >
+      <View className={"flex-row items-end justify-between"}>
+        <ProfileAvatar
+          user={user}
+          currentUser={currentUser}
+          onRefresh={onRefresh}
+          size={isLandscape ? 76 : 100}
         />
-      </Animated.View>
+        {currentUser?.id === id && !isLandscape && (
+          <ProfileStat emailVerification={emailVerification} />
+        )}
+      </View>
+
+      {/* Identity */}
+      <View style={{ marginTop: isLandscape ? 8 : 12 }}>
+        <Text
+          className="text-2xl font-bold text-foreground"
+          style={isLandscape ? { fontSize: 18, lineHeight: 26 } : undefined}
+          numberOfLines={1}
+        >
+          {identity}
+        </Text>
+        {id && (
+          <View className="flex-col items-start justify-between gap-2">
+            <View className="flex flex-row items-center flex-wrap gap-2">
+              <Text className="text-sm text-muted-foreground">
+                @{user?.username}
+              </Text>
+              {!!user?.email &&
+                !user?.emailVerified &&
+                currentUser?.id === id && (
+                  <Text className="text-xs text-yellow-600 font-bold">
+                    ({t("menu.unverifiedEmail")})
+                  </Text>
+                )}
+            </View>
+            {isLandscape && (
+              <ProfileStat emailVerification={emailVerification} />
+            )}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+
+  const tabViewElement = (
+    <TabView
+      style={{ flex: 1 }}
+      navigationState={{ index: tabIndex, routes }}
+      renderScene={renderScene}
+      onIndexChange={(index) => {
+        setTabIndex(index);
+        resetHeader();
+      }}
+      initialLayout={{
+        width: isLandscape ? screenWidth - leftPaneWidth : screenWidth,
+      }}
+      swipeEnabled={true}
+      renderTabBar={(props) => (
+        <TabBar
+          key={isLandscape ? "landscape" : "portrait"}
+          {...props}
+          scrollEnabled={false}
+          options={tabOptions}
+          tabStyle={{
+            flex: 1,
+            paddingVertical: isLandscape ? 4 : 8,
+          }}
+          indicatorStyle={{
+            backgroundColor: hslToHex(palette.primary),
+            height: 2,
+          }}
+          style={{
+            backgroundColor: "transparent",
+            elevation: 0,
+            shadowOpacity: 0,
+          }}
+          activeColor={hslToHex(palette.foreground)}
+          inactiveColor={hslToHex(palette.mutedForeground)}
+          pressColor="transparent"
+        />
+      )}
+    />
+  );
+
+  return (
+    <View
+      className={cn("flex-1", className)}
+      style={{ flexDirection: isLandscape ? "row" : "column" }}
+    >
+      {isLandscape ? (
+        <View
+          className="border-r border-border/40"
+          style={{ width: leftPaneWidth }}
+        >
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 16 }}
+          >
+            <ProfileCover
+              user={user}
+              currentUser={currentUser}
+              onRefresh={onRefresh}
+              coverExtra={coverExtra}
+            />
+            {profileHeaderInfo}
+          </ScrollView>
+        </View>
+      ) : (
+        <Animated.View
+          style={[
+            animatedHeaderStyle,
+            { position: "absolute", top: 0, left: 0, right: 0, zIndex: 20 },
+          ]}
+        >
+          <View onLayout={onLayout}>
+            {/* Cover */}
+            <ProfileCover
+              user={user}
+              currentUser={currentUser}
+              onRefresh={onRefresh}
+              coverExtra={coverExtra}
+            />
+            {/* Header */}
+            {profileHeaderInfo}
+          </View>
+        </Animated.View>
+      )}
+
+      {/* Tabs */}
+      {isLandscape ? (
+        <View
+          key="landscape-tabs"
+          className="flex-1"
+          style={{
+            flex: 1,
+            paddingTop: insets.top,
+            paddingRight: insets.right,
+          }}
+        >
+          {tabViewElement}
+        </View>
+      ) : (
+        <Animated.View
+          key="portrait-tabs"
+          className="flex-1"
+          style={[
+            animatedTabsStyle,
+            !user?.emailVerified ? { marginTop: 8 } : undefined,
+          ]}
+        >
+          {tabViewElement}
+        </Animated.View>
+      )}
     </View>
   );
 };

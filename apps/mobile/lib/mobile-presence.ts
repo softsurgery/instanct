@@ -30,25 +30,3 @@ export async function connectMobilePresence(
 
   return socket;
 }
-
-/**
- * Waits briefly for the presence socket to connect (best-effort).
- */
-export async function waitForPresenceConnection(
-  socket: Socket,
-  timeoutMs = 8_000,
-): Promise<void> {
-  if (socket.connected) return;
-
-  await new Promise<void>((resolve) => {
-    const onConnect = () => {
-      socket.off("connect", onConnect);
-      resolve();
-    };
-    socket.on("connect", onConnect);
-    setTimeout(() => {
-      socket.off("connect", onConnect);
-      resolve();
-    }, timeoutMs);
-  });
-}
