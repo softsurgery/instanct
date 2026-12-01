@@ -55,8 +55,8 @@ import { UserBlockEntity } from './entities/user-block.entity';
 import { MailModule } from '@softsurgery/nsa-mail/mail.module';
 import { CustomAuthService } from './services/custom-auth.service';
 import { UserPresenceService } from '@softsurgery/nsa-um/services/user-presence.service';
-import { UserPresenceGateway } from './gateways/user-presence.gateway';
-import { AdminPresenceGateway } from './gateways/admin-presence.gateway';
+import { UserPresenceGateway } from '@softsurgery/nsa-um/gateways/user-presence.gateway';
+import { AdminPresenceGateway } from '@softsurgery/nsa-um/gateways/admin-presence.gateway';
 
 @Global()
 @Module({
