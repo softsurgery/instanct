@@ -47,6 +47,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { ApiProvider } from "@/contexts/ApiContext";
 import { LoaderOverlay } from "@softsurgery/contexts/LoaderOverlay";
 import { usePreferencePersistStore } from "@softsurgery/hooks";
+import { useWebThemeSync } from "@softsurgery/mobile-hooks";
 import { useVersionPersistStore } from "@/stores/useVersionPersistStore";
 import { ForceUpdateGate } from "@/components/version/ForceUpdateGate";
 import { AppMonitorOverlay } from "@/components/monitor/AppMonitorOverlay";
@@ -73,6 +74,7 @@ const ANDROID_EDGE_TO_EDGE_NATIVE = isAndroidEdgeToEdgeNativelyEnabled();
 
 function RootLayoutContent() {
   const { colorScheme, palette } = useColorPalette();
+  useWebThemeSync(colorScheme);
 
   React.useEffect(() => {
     void SystemUI.setBackgroundColorAsync(hslToHex(palette.background)).catch(
