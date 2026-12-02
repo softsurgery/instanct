@@ -1,20 +1,13 @@
 import React from "react";
 import { useRouter } from "next/router";
-import { useBreadcrumb, useIntro } from "@softsurgery/contexts";
+import { useBreadcrumb, useIntro, useUI } from "@softsurgery/contexts";
 import { useConfigurations } from "api-client/hooks/content/configurations/useConfigurations";
 import { cn } from "@/lib/utils";
-import { DataTable, DataTableConfig } from "@softsurgery/datatable-builder";
+import { NavTab } from "@softsurgery/components";
 import { useTranslation } from "react-i18next";
-import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { api } from "@/lib/api";
-import { Download } from "lucide-react";
-import {
-  ResponseConfigurationNamespaceDto,
-  ServerErrorResponse,
-} from "@/types";
-import { useConfigurationColumns } from "./useConfigurationColumns";
-import { useConfigurationDeleteDialog } from "./ConfigurationDeleteDialog";
+import { Loader2 } from "lucide-react";
+import _ from "lodash";
 import { ImportExportActions } from "../ImportExportActions";
 import {
   buildConfigurationExport,
@@ -23,6 +16,7 @@ import {
   applyConfigurationImport,
 } from "./configurationTransfer";
 import { useConfigStore } from "@/hooks/stores/userConfigStore";
+import { ConfigurationNamespaceEditor } from "./ConfigurationNamespaceEditor";
 
 interface ConfigurationPortalProps {
   className?: string;
@@ -35,19 +29,63 @@ export const ConfigurationPortal = ({
   const { t, ready } = useTranslation("content-management");
   const { setRoutes, clearRoutes } = useBreadcrumb();
   const { setIntro, clearIntro, setFloating, clearFloating } = useIntro();
+  const {
+    setEnableMainOverflow,
+    clearEnableMainOverflow,
+    setEnableContainer,
+    clearEnableContainer,
+  } = useUI();
   const { configurations, isConfigurationsPending, refetchConfigurations } =
     useConfigurations({ global: true });
 
-  const [selectedNamespaceForDelete, setSelectedNamespaceForDelete] =
-    React.useState<ResponseConfigurationNamespaceDto | null>(null);
+  const sortedNamespaces = React.useMemo(() => {
+    if (!configurations) return [];
+    return [...configurations].sort((a, b) =>
+      (a.name || "").localeCompare(b.name || ""),
+    );
+  }, [configurations]);
 
-  const [searchTerm, setSearchTerm] = React.useState("");
-  const [page, setPage] = React.useState(1);
-  const [size, setSize] = React.useState(10);
-  const [sortDetails, setSortDetails] = React.useState({
-    order: true,
-    sortKey: "name",
-  });
+  const queryTab =
+    typeof router.query.tab === "string" ? router.query.tab : undefined;
+
+  const activeNamespace = React.useMemo(() => {
+    if (!sortedNamespaces.length) return null;
+    if (queryTab) {
+      const matched = sortedNamespaces.find(
+        (n) => n.id === queryTab || n.name === queryTab,
+      );
+      if (matched) return matched;
+    }
+    return sortedNamespaces[0];
+  }, [queryTab, sortedNamespaces]);
+
+  const handleTabChange = React.useCallback(
+    (namespaceId: string) => {
+      router.replace(
+        {
+          pathname: router.pathname,
+          query: { ...router.query, tab: namespaceId },
+        },
+        undefined,
+        { shallow: true },
+      );
+    },
+    [router],
+  );
+
+  React.useEffect(() => {
+    setEnableMainOverflow?.(true);
+    setEnableContainer?.(true);
+    return () => {
+      clearEnableMainOverflow?.();
+      clearEnableContainer?.();
+    };
+  }, [
+    clearEnableContainer,
+    clearEnableMainOverflow,
+    setEnableContainer,
+    setEnableMainOverflow,
+  ]);
 
   React.useEffect(() => {
     setRoutes?.([
@@ -153,145 +191,50 @@ export const ConfigurationPortal = ({
     t,
   ]);
 
-  const { mutate: deleteNamespace, isPending: isDeletionPending } = useMutation(
-    {
-      mutationFn: (id: string) => api.admin.configuration.deleteNamespace(id),
-      onSuccess: () => {
-        toast.success(
-          t(
-            "configuration.messages.deleteSuccess",
-            "Configuration deleted successfully.",
-          ),
-        );
-        refetchConfigurations();
-        setSelectedNamespaceForDelete(null);
-        closeDeleteConfigurationDialog();
-      },
-      onError: (error: ServerErrorResponse) => {
-        toast.error(
-          error.response?.data?.message ||
-            t(
-              "configuration.messages.deleteError",
-              "Failed to delete configuration.",
-            ),
-        );
-      },
-    },
-  );
+  if (isConfigurationsPending) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <span className="ml-2">
+          {t(
+            "configuration.loading.configurations",
+            "Loading configuration...",
+          )}
+        </span>
+      </div>
+    );
+  }
 
-  const {
-    deleteConfigurationDialog,
-    openDeleteConfigurationDialog,
-    closeDeleteConfigurationDialog,
-  } = useConfigurationDeleteDialog({
-    representation: selectedNamespaceForDelete?.name,
-    deleteConfiguration: () => {
-      if (selectedNamespaceForDelete?.id) {
-        deleteNamespace(selectedNamespaceForDelete.id);
-      }
-    },
-    isDeletionPending,
-    resetConfiguration: () => setSelectedNamespaceForDelete(null),
-  });
-
-  // Filtered and sorted namespaces
-  const filteredNamespaces = React.useMemo(() => {
-    if (!configurations) return [];
-    let list = [...configurations];
-    if (searchTerm.trim()) {
-      const q = searchTerm.toLowerCase();
-      list = list.filter(
-        (n) =>
-          n.name?.toLowerCase().includes(q) ||
-          n.description?.toLowerCase().includes(q) ||
-          n.params?.some(
-            (p) =>
-              p.name?.toLowerCase().includes(q) ||
-              p.value?.toLowerCase().includes(q),
-          ),
-      );
-    }
-    list.sort((a, b) => {
-      const fieldA = (
-        a[sortDetails.sortKey as keyof ResponseConfigurationNamespaceDto] || ""
-      ).toString();
-      const fieldB = (
-        b[sortDetails.sortKey as keyof ResponseConfigurationNamespaceDto] || ""
-      ).toString();
-      return sortDetails.order
-        ? fieldA.localeCompare(fieldB)
-        : fieldB.localeCompare(fieldA);
-    });
-    return list;
-  }, [configurations, searchTerm, sortDetails]);
-
-  // Paginated namespaces
-  const paginatedNamespaces = React.useMemo(() => {
-    const start = (page - 1) * size;
-    return filteredNamespaces.slice(start, start + size);
-  }, [filteredNamespaces, page, size]);
-
-  const totalNamespacePages = Math.ceil(filteredNamespaces.length / size) || 1;
-
-  // Namespace Table Context
-  const namespaceContext: DataTableConfig<ResponseConfigurationNamespaceDto> = {
-    singularName: t("configuration.singularName", "Configuration"),
-    pluralName: t("configuration.pluralName", "Configurations"),
-    createCallback: () =>
-      router.push("/content-management/configuration/create"),
-    updateCallback: (entity: ResponseConfigurationNamespaceDto) =>
-      router.push(`/content-management/configuration/${entity.id}`),
-    deleteCallback: (entity: ResponseConfigurationNamespaceDto) => {
-      setSelectedNamespaceForDelete(entity);
-      openDeleteConfigurationDialog();
-    },
-    additionalActions: {
-      1: [
-        {
-          actionCallback: (entity: ResponseConfigurationNamespaceDto) => {
-            const payload = buildConfigurationExport(
-              [entity],
-              useConfigStore.getState().updateDtos,
-            );
-            downloadConfigurationExport(payload);
-            toast.success(`Exported ${entity.name} configuration`);
-          },
-          actionLabel: "Export",
-          actionIcon: <Download className="h-4 w-4" />,
-          isActionVisible: () => true,
-        },
-      ],
-    },
-    searchTerm,
-    setSearchTerm: (term) => {
-      setSearchTerm(term);
-      setPage(1);
-    },
-    page,
-    totalPageCount: totalNamespacePages,
-    setPage,
-    size,
-    setSize,
-    order: sortDetails.order,
-    sortKey: sortDetails.sortKey,
-    setSortDetails: (order: boolean, sortKey: string) =>
-      setSortDetails({ order, sortKey }),
-  };
-
-  const namespaceColumns = useConfigurationColumns(namespaceContext);
+  if (!sortedNamespaces.length || !activeNamespace) {
+    return (
+      <div
+        className={cn(
+          "mt-4 flex flex-col items-center justify-center py-16",
+          className,
+        )}
+      >
+        <p className="text-sm text-muted-foreground">
+          {t("configuration.empty", "No configuration namespaces found.")}
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className={cn("flex flex-col flex-1 overflow-hidden", className)}>
-      <DataTable
-        className="flex flex-col flex-1 overflow-hidden p-1"
-        containerClassName="overflow-auto"
-        columns={namespaceColumns}
-        data={paginatedNamespaces}
-        context={namespaceContext}
-        isPending={isConfigurationsPending}
+    <div className={cn("mt-4 flex flex-col gap-6 w-full", className)}>
+      <NavTab
+        activeHref={activeNamespace.id}
+        onSelect={(item) => handleTabChange(item.href)}
+        items={sortedNamespaces.map((ns) => ({
+          href: ns.id,
+          title: _.startCase(ns.name || ns.id),
+        }))}
       />
 
-      {deleteConfigurationDialog}
+      <ConfigurationNamespaceEditor
+        namespace={activeNamespace}
+        onUpdated={refetchConfigurations}
+      />
     </div>
   );
 };
