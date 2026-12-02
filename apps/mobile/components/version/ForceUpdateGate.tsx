@@ -4,27 +4,20 @@ import {
   Linking,
   BackHandler,
   StyleSheet,
-  ActivityIndicator,
   ScrollView,
 } from "react-native";
+import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { Button, Icon, Text } from "@softsurgery/mobile-ui";
-import { Download, AlertCircle, RefreshCw } from "lucide-react-native";
+import { Button, Card, Icon, Text } from "@softsurgery/mobile-ui";
+import { AlertCircle, Download } from "lucide-react-native";
 import { useAppVersionCheck } from "api-client/hooks/useAppVersionCheck";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export const ForceUpdateGate = () => {
   const { t } = useTranslation("settings");
   const insets = useSafeAreaInsets();
-  const {
-    hasConfirmedMandatoryUpdate,
-    installedVersion,
-    requiredMinVersion,
-    storeUrl,
-    refetchPolicy,
-  } = useAppVersionCheck();
+  const { hasConfirmedMandatoryUpdate, storeUrl } = useAppVersionCheck();
 
-  const [isRetrying, setIsRetrying] = React.useState(false);
   const [openUrlError, setOpenUrlError] = React.useState<string | null>(null);
 
   const isStoreConfigured = React.useMemo(() => {
@@ -113,16 +106,6 @@ export const ForceUpdateGate = () => {
     }
   };
 
-  const handleRetry = async () => {
-    setIsRetrying(true);
-    setOpenUrlError(null);
-    try {
-      await refetchPolicy();
-    } finally {
-      setIsRetrying(false);
-    }
-  };
-
   return (
     <View
       style={[
@@ -130,135 +113,103 @@ export const ForceUpdateGate = () => {
         {
           paddingTop: insets.top + 16,
           paddingBottom: insets.bottom + 16,
-          paddingLeft: insets.left + 24,
-          paddingRight: insets.right + 24,
+          paddingLeft: insets.left + 20,
+          paddingRight: insets.right + 20,
           zIndex: 999999,
           elevation: 999999,
         },
       ]}
-      className="bg-background"
+      className="bg-background/95"
     >
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          justifyContent: "space-between",
+          justifyContent: "center",
           alignItems: "center",
           paddingVertical: 16,
         }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="flex-1 justify-center items-center max-w-sm w-full">
-          {/* Hero Icon */}
-          <View className="w-20 h-20 rounded-full bg-primary/10 items-center justify-center mb-6">
-            <Icon as={Download} size={40} className="text-primary" />
-          </View>
+        <Card className="w-full max-w-sm rounded-3xl border border-border/80 bg-card p-6 shadow-lg">
+          <View className="items-center">
+            {/* Instanct Logo */}
+            <Image
+              source={require("~/assets/images/logo.png")}
+              style={{ width: 60, height: 60 }}
+              contentFit="contain"
+            />
 
-          {/* Title & Description */}
-          <Text variant="h2" className="text-center font-bold mb-3">
-            {t("settings.updateGate.title", "Update Required")}
-          </Text>
-
-          <Text
-            variant="muted"
-            className="text-center text-sm leading-relaxed mb-6"
-          >
-            {t(
-              "settings.updateGate.description",
-              "A newer version of Instanct is required to continue. Please update to the latest version to access the app.",
-            )}
-          </Text>
-
-          {/* Version Badges */}
-          <View className="flex flex-row items-center gap-2 bg-muted/60 py-2 px-4 rounded-full mb-6">
-            <Text className="text-xs font-mono text-muted-foreground">
-              {t("settings.updateGate.installedVersion", {
-                version: installedVersion,
-                defaultValue: `Installed: v${installedVersion}`,
-              })}
+            {/* Title & Description */}
+            <Text className="text-lg mb-2 text-center font-bold mt-4">
+              {t("settings.updateGate.title", "Update Required")}
             </Text>
-            {requiredMinVersion ? (
-              <>
-                <Text className="text-xs text-muted-foreground">•</Text>
-                <Text className="text-xs font-mono font-semibold text-primary">
-                  {t("settings.updateGate.requiredVersion", {
-                    version: requiredMinVersion,
-                    defaultValue: `Required: v${requiredMinVersion}`,
-                  })}
+
+            <Text
+              variant="muted"
+              className="mb-5 text-center text-sm leading-relaxed"
+            >
+              {t(
+                "settings.updateGate.description",
+                "A newer version of Instanct is required to continue. Please update to the latest version to access the app.",
+              )}
+            </Text>
+
+            {/* Notice if store URL is not configured yet */}
+            {!isStoreConfigured ? (
+              <View className="mb-4 w-full flex-row items-start gap-2.5 rounded-2xl border border-border bg-muted/70 p-3.5">
+                <Icon
+                  as={AlertCircle}
+                  size={18}
+                  className="mt-0.5 shrink-0 text-muted-foreground"
+                />
+                <Text className="flex-1 text-xs leading-snug text-muted-foreground">
+                  {t(
+                    "settings.updateGate.urlNotConfigured",
+                    "The update link for your platform is not available yet. Please check back shortly or contact support.",
+                  )}
                 </Text>
-              </>
+              </View>
+            ) : null}
+
+            {/* Error notification if store URL fails to open at runtime */}
+            {openUrlError ? (
+              <View className="mb-4 w-full flex-row items-start gap-2.5 rounded-2xl border border-destructive/20 bg-destructive/10 p-3.5">
+                <Icon
+                  as={AlertCircle}
+                  size={18}
+                  className="mt-0.5 shrink-0 text-destructive"
+                />
+                <Text className="flex-1 text-xs leading-snug text-destructive">
+                  {openUrlError}
+                </Text>
+              </View>
             ) : null}
           </View>
 
-          {/* Notice if store URL is not configured yet */}
-          {!isStoreConfigured ? (
-            <View className="flex flex-row items-start gap-2 bg-muted/80 p-3 rounded-lg border border-border mb-4 w-full">
+          {/* Action Button */}
+          <View>
+            <Button
+              size="lg"
+              className="h-12 w-full flex-row items-center justify-center gap-2 rounded-2xl"
+              onPress={handleOpenStore}
+              disabled={!isStoreConfigured}
+            >
               <Icon
-                as={AlertCircle}
+                as={Download}
                 size={18}
-                className="text-muted-foreground mt-0.5 shrink-0"
+                className="text-primary-foreground"
               />
-              <Text className="text-xs text-muted-foreground flex-1 leading-snug">
-                {t(
-                  "settings.updateGate.urlNotConfigured",
-                  "The update link for your platform is not available yet. Please check back shortly or contact support.",
-                )}
+              <Text className="text-base font-bold text-primary-foreground">
+                {isStoreConfigured
+                  ? t("settings.updateGate.updateButton", "Update Now")
+                  : t(
+                      "settings.updateGate.linkUnavailable",
+                      "Update Link Unavailable",
+                    )}
               </Text>
-            </View>
-          ) : null}
-
-          {/* Error notification if store URL fails to open at runtime */}
-          {openUrlError ? (
-            <View className="flex flex-row items-start gap-2 bg-destructive/10 p-3 rounded-lg border border-destructive/20 mb-4 w-full">
-              <Icon
-                as={AlertCircle}
-                size={18}
-                className="text-destructive mt-0.5 shrink-0"
-              />
-              <Text className="text-xs text-destructive flex-1 leading-snug">
-                {openUrlError}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-
-        {/* Action Buttons */}
-        <View className="w-full max-w-sm flex flex-col gap-3 mt-4">
-          <Button
-            size="lg"
-            className="w-full flex flex-row items-center justify-center gap-2 rounded-xl"
-            onPress={handleOpenStore}
-            disabled={!isStoreConfigured}
-          >
-            <Icon as={Download} size={18} color="white" />
-            <Text className="text-md font-bold text-primary-foreground">
-              {isStoreConfigured
-                ? t("settings.updateGate.updateButton", "Update Now")
-                : t(
-                    "settings.updateGate.linkUnavailable",
-                    "Update Link Unavailable",
-                  )}
-            </Text>
-          </Button>
-
-          <Button
-            variant="outline"
-            size="lg"
-            className="w-full flex flex-row items-center justify-center gap-2 rounded-xl"
-            onPress={handleRetry}
-            disabled={isRetrying}
-          >
-            {isRetrying ? (
-              <ActivityIndicator size="small" />
-            ) : (
-              <Icon as={RefreshCw} size={16} />
-            )}
-            <Text className="text-md font-semibold">
-              {isRetrying
-                ? t("settings.updateGate.checking", "Checking version...")
-                : t("settings.updateGate.retryButton", "Check Again")}
-            </Text>
-          </Button>
-        </View>
+            </Button>
+          </View>
+        </Card>
       </ScrollView>
     </View>
   );
