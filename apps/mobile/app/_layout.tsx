@@ -31,6 +31,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { enableScreens } from "react-native-screens";
 import "../global.css";
 import i18n from "../i18n";
 import { I18nextProvider } from "react-i18next";
@@ -71,6 +72,10 @@ function isAndroidEdgeToEdgeNativelyEnabled(): boolean {
 }
 
 const ANDROID_EDGE_TO_EDGE_NATIVE = isAndroidEdgeToEdgeNativelyEnabled();
+
+if (Platform.OS === "web") {
+  enableScreens(true);
+}
 
 function RootLayoutContent() {
   const { colorScheme, palette } = useColorPalette();
