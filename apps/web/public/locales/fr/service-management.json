@@ -1,8 +1,7 @@
 {
   "breadcrumbs": {
     "serviceManagement": "Gestion des services",
-    "map": "Carte",
-    "versionControl": "Contrôle de version"
+    "map": "Carte"
   },
   "map": {
     "tabs": {
@@ -39,53 +38,6 @@
       "disconnectError": "Échec de la déconnexion de l'utilisateur",
       "locationUpdated": "Position de l'utilisateur mise à jour sur la carte",
       "locationError": "Échec de la mise à jour de la position de l'utilisateur"
-    }
-  },
-  "versionControl": {
-    "page": {
-      "title": "Contrôle de version",
-      "description": "Gérer les versions minimales supportées de l'application mobile et les liens de mise à jour."
-    },
-    "platforms": {
-      "ios": {
-        "title": "iOS",
-        "description": "Version minimale de l'Apple App Store et lien de mise à jour."
-      },
-      "android": {
-        "title": "Android",
-        "description": "Version minimale du Google Play Store et lien de mise à jour."
-      }
-    },
-    "badges": {
-      "minVersion": "Min v{{version}}",
-      "noMinimum": "Aucun minimum"
-    },
-    "fields": {
-      "minVersionLabel": "Version minimale supportée",
-      "minVersionPlaceholder": "1.0.0",
-      "minVersionHint": "Format Semver (X.Y.Z). Laissez vide pour désactiver les mises à jour forcées.",
-      "storeUrlLabel": "URL du Store",
-      "storeUrlHint": "Schémas autorisés : https://, itms-apps://, market://"
-    },
-    "validation": {
-      "invalidSemver": "Doit être une version semver valide (ex. 1.0.0) ou vide.",
-      "invalidStoreUrl": "Doit commencer par https://, itms-apps:// ou market://.",
-      "fixErrors": "Veuillez corriger les erreurs de validation avant d'enregistrer"
-    },
-    "warnings": {
-      "missingParams": "Les paramètres de configuration pour {{platform}} sont manquants dans l'espace de noms application."
-    },
-    "actions": {
-      "reset": "Réinitialiser",
-      "saveChanges": "Enregistrer",
-      "saving": "Enregistrement..."
-    },
-    "messages": {
-      "resetInfo": "Paramètres de version réinitialisés aux valeurs enregistrées",
-      "missingParamsError": "Les paramètres de configuration de version sont introuvables dans l'espace de noms application",
-      "saving": "Enregistrement des paramètres de version...",
-      "updateSuccess": "Paramètres de version mis à jour avec succès",
-      "updateError": "Échec de la mise à jour des paramètres de version"
     }
   }
 }

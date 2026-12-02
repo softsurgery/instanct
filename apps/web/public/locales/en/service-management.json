@@ -1,8 +1,7 @@
 {
   "breadcrumbs": {
     "serviceManagement": "Service Management",
-    "map": "Map",
-    "versionControl": "Version Control"
+    "map": "Map"
   },
   "map": {
     "tabs": {
@@ -39,53 +38,6 @@
       "disconnectError": "Failed to disconnect user",
       "locationUpdated": "User position updated on map",
       "locationError": "Failed to update user position"
-    }
-  },
-  "versionControl": {
-    "page": {
-      "title": "Version Control",
-      "description": "Manage minimum supported mobile app versions and store update links."
-    },
-    "platforms": {
-      "ios": {
-        "title": "iOS",
-        "description": "Apple App Store minimum version and update link."
-      },
-      "android": {
-        "title": "Android",
-        "description": "Google Play Store minimum version and update link."
-      }
-    },
-    "badges": {
-      "minVersion": "Min v{{version}}",
-      "noMinimum": "No minimum"
-    },
-    "fields": {
-      "minVersionLabel": "Minimum Supported Version",
-      "minVersionPlaceholder": "1.0.0",
-      "minVersionHint": "Semver format (X.Y.Z). Leave blank to disable forced updates.",
-      "storeUrlLabel": "Store URL",
-      "storeUrlHint": "Allowed schemes: https://, itms-apps://, market://"
-    },
-    "validation": {
-      "invalidSemver": "Must be a valid semver version (e.g. 1.0.0) or empty.",
-      "invalidStoreUrl": "Must start with https://, itms-apps://, or market://.",
-      "fixErrors": "Please fix validation errors before saving"
-    },
-    "warnings": {
-      "missingParams": "Configuration parameters for {{platform}} are missing in the application namespace."
-    },
-    "actions": {
-      "reset": "Reset",
-      "saveChanges": "Save Changes",
-      "saving": "Saving..."
-    },
-    "messages": {
-      "resetInfo": "Version settings reset to saved values",
-      "missingParamsError": "Version configuration parameters were not found in the application namespace",
-      "saving": "Saving version settings...",
-      "updateSuccess": "Version settings updated successfully",
-      "updateError": "Failed to update version settings"
     }
   }
 }
