@@ -59,7 +59,7 @@ export const SSOButtons = ({
         >
           <IconSlot>
             <Image
-              className="w-6 h-6"
+              style={{ width: 24, height: 24 }}
               source={
                 colorScheme === "dark"
                   ? require("~/assets/images/apple-dark.png")
@@ -83,7 +83,7 @@ export const SSOButtons = ({
       >
         <IconSlot>
           <Image
-            className="w-6 h-6"
+            style={{ width: 24, height: 24 }}
             source={require("~/assets/images/google.png")}
           />
         </IconSlot>
@@ -102,7 +102,7 @@ export const SSOButtons = ({
       >
         <IconSlot>
           <Image
-            className="w-6 h-6"
+            style={{ width: 24, height: 24 }}
             source={require("~/assets/images/linkedIn.png")}
           />
         </IconSlot>
