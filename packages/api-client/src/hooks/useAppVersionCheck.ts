@@ -1,5 +1,6 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
+import type { AppVersionPolicyDto } from "../types/configuration";
 import { useApi } from "./context/ApiContext";
 import { useVersionPersistStore } from "./stores/useVersionPersistStore";
 import { getAppVersionInfo } from "./lib/app-version";
@@ -16,7 +17,15 @@ export interface UseAppVersionCheckReturn {
 
 export function useAppVersionCheck(): UseAppVersionCheckReturn {
   const api = useApi();
-  const versionStore = useVersionPersistStore();
+  const isReady = useVersionPersistStore((s) => s.isReady);
+  const hasConfirmedMandatoryUpdate = useVersionPersistStore(
+    (s) => s.hasConfirmedMandatoryUpdate,
+  );
+  const confirmedMinVersion = useVersionPersistStore(
+    (s) => s.confirmedMinVersion,
+  );
+  const confirmedStoreUrl = useVersionPersistStore((s) => s.confirmedStoreUrl);
+
   const { installedVersion, platform } = React.useMemo(
     () => getAppVersionInfo(),
     [],
@@ -26,14 +35,14 @@ export function useAppVersionCheck(): UseAppVersionCheckReturn {
 
   // Cold launch bootstrap: evaluate local state (promotes pending updates, recovers updated apps)
   React.useEffect(() => {
-    if (versionStore.isReady && !hasBootstrappedColdLaunch.current) {
-      versionStore.bootstrapColdLaunch(installedVersion);
+    if (isReady && !hasBootstrappedColdLaunch.current) {
+      useVersionPersistStore.getState().bootstrapColdLaunch(installedVersion);
     }
-  }, [versionStore.isReady, installedVersion]);
+  }, [isReady, installedVersion]);
 
   const {
     data: policy,
-    isFetching,
+    dataUpdatedAt,
     isFetched,
     refetch,
   } = useQuery({
@@ -42,118 +51,67 @@ export function useAppVersionCheck(): UseAppVersionCheckReturn {
       try {
         const response = await api.appVersion.getPolicy();
         return response;
-      } catch (error) {
+      } catch {
         // Network outage or API failure: do not invent a lockout
         return null;
       }
     },
     staleTime: 1000 * 60 * 15, // 15 minutes
     retry: 2,
-    enabled: versionStore.isReady,
+    enabled: isReady,
   });
 
-  // Mark cold launch bootstrap complete once the initial network query attempt has settled
+  const evaluatePolicy = React.useCallback(
+    (nextPolicy: AppVersionPolicyDto | null | undefined) => {
+      if (!nextPolicy) return;
+
+      const store = useVersionPersistStore.getState();
+      store.setCachedPolicy(nextPolicy);
+
+      const platformPolicy =
+        platform === "ios"
+          ? nextPolicy.ios
+          : platform === "android"
+            ? nextPolicy.android
+            : null;
+
+      if (!platformPolicy || !platformPolicy.minVersion) {
+        store.clearMandatoryUpdate();
+        return;
+      }
+
+      const { minVersion, storeUrl } = platformPolicy;
+      if (isVersionOutdated(installedVersion, minVersion)) {
+        store.confirmMandatoryUpdate(minVersion, storeUrl);
+      } else {
+        store.clearMandatoryUpdate();
+      }
+    },
+    [installedVersion, platform],
+  );
+
+  // Evaluate policy on initial fetch and whenever the query is invalidated/refetched
   React.useEffect(() => {
-    if (isFetched && !hasBootstrappedColdLaunch.current) {
-      if (!policy) {
-        // Offline / failure on startup: close the cold launch window so subsequent reconnects do not disrupt session
-        hasBootstrappedColdLaunch.current = true;
-      }
-    }
-  }, [isFetched, policy]);
+    if (!isReady || !isFetched) return;
 
-  // Evaluate policy whenever it resolves
-  React.useEffect(() => {
-    if (!versionStore.isReady || !policy) return;
-
-    // Cache the policy response
-    versionStore.setCachedPolicy(policy);
-
-    // Resolve target platform policy
-    const platformPolicy =
-      platform === "ios"
-        ? policy.ios
-        : platform === "android"
-          ? policy.android
-          : null;
-
-    if (!platformPolicy || !platformPolicy.minVersion) {
-      return;
-    }
-
-    const { minVersion, storeUrl } = platformPolicy;
-    const isOutdated = isVersionOutdated(installedVersion, minVersion);
-
-    if (versionStore.hasConfirmedMandatoryUpdate) {
-      // User is currently at the update gate.
-      // Refresh policy or unlock if now supported
-      if (isOutdated) {
-        versionStore.confirmMandatoryUpdate(minVersion, storeUrl);
-      } else {
-        versionStore.clearMandatoryUpdate();
-      }
-      hasBootstrappedColdLaunch.current = true;
-    } else if (!hasBootstrappedColdLaunch.current) {
-      // COLD LAUNCH: Enforce policy immediately before main app interface is used
-      hasBootstrappedColdLaunch.current = true;
-
-      if (isOutdated) {
-        versionStore.confirmMandatoryUpdate(minVersion, storeUrl);
-      } else {
-        // App is up to date (or user updated through store and relaunched): unlock immediately
-        versionStore.clearMandatoryUpdate();
-      }
-    } else {
-      // ACTIVE SESSION: Policy changed while the user was already using the app.
-      // CRITICAL REQUIREMENT: Do NOT interrupt the current session!
-      // Stage the mandatory update for the NEXT cold launch only.
-      if (isOutdated) {
-        versionStore.stageMandatoryUpdateForNextLaunch(minVersion, storeUrl);
-      } else {
-        versionStore.clearMandatoryUpdate();
-      }
-    }
-  }, [
-    policy,
-    versionStore.isReady,
-    versionStore.hasConfirmedMandatoryUpdate,
-    installedVersion,
-    platform,
-  ]);
+    hasBootstrappedColdLaunch.current = true;
+    evaluatePolicy(policy);
+  }, [policy, dataUpdatedAt, isFetched, isReady, evaluatePolicy]);
 
   const handleManualRefetch = React.useCallback(async () => {
     const result = await refetch();
-    if (result.data) {
-      const platformPolicy =
-        platform === "ios"
-          ? result.data.ios
-          : platform === "android"
-            ? result.data.android
-            : null;
+    evaluatePolicy(result.data);
+  }, [refetch, evaluatePolicy]);
 
-      if (platformPolicy?.minVersion) {
-        const isOutdated = isVersionOutdated(
-          installedVersion,
-          platformPolicy.minVersion,
-        );
-        if (isOutdated) {
-          versionStore.confirmMandatoryUpdate(
-            platformPolicy.minVersion,
-            platformPolicy.storeUrl,
-          );
-        } else {
-          versionStore.clearMandatoryUpdate();
-        }
-      }
-    }
-  }, [refetch, platform, installedVersion, versionStore]);
+  const isChecking =
+    !isReady || (!hasBootstrappedColdLaunch.current && !isFetched);
 
   return {
-    isChecking: isFetching && !hasBootstrappedColdLaunch.current,
-    hasConfirmedMandatoryUpdate: versionStore.hasConfirmedMandatoryUpdate,
+    isChecking,
+    hasConfirmedMandatoryUpdate,
     installedVersion,
-    requiredMinVersion: versionStore.confirmedMinVersion,
-    storeUrl: versionStore.confirmedStoreUrl,
+    requiredMinVersion: confirmedMinVersion,
+    storeUrl: confirmedStoreUrl,
     refetchPolicy: handleManualRefetch,
   };
 }

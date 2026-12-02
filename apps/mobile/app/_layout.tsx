@@ -24,6 +24,7 @@ import * as SystemUI from "expo-system-ui";
 import { Image } from "expo-image";
 import React from "react";
 import {
+  ActivityIndicator,
   AppState,
   Platform,
   StyleSheet,
@@ -50,6 +51,7 @@ import { LoaderOverlay } from "@softsurgery/contexts/LoaderOverlay";
 import { usePreferencePersistStore } from "@softsurgery/hooks";
 import { useWebThemeSync } from "@softsurgery/mobile-hooks";
 import { useVersionPersistStore } from "@/stores/useVersionPersistStore";
+import { useAppVersionCheck } from "api-client/hooks/useAppVersionCheck";
 import { ForceUpdateGate } from "@/components/version/ForceUpdateGate";
 import { AppMonitorOverlay } from "@/components/monitor/AppMonitorOverlay";
 import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
@@ -77,9 +79,29 @@ if (Platform.OS === "web") {
   enableScreens(true);
 }
 
-function RootLayoutContent() {
+function RootLayoutContent({
+  isPreferenceReady,
+  isVersionReady,
+}: {
+  isPreferenceReady: boolean;
+  isVersionReady: boolean;
+}) {
   const { colorScheme, palette } = useColorPalette();
   useWebThemeSync(colorScheme);
+  const { isChecking, hasConfirmedMandatoryUpdate } = useAppVersionCheck();
+
+  React.useEffect(() => {
+    if (!isPreferenceReady || !isVersionReady || isChecking) return;
+
+    void (async () => {
+      try {
+        await splashPrevented;
+        await SplashScreen.hideAsync();
+      } catch {
+        // Splash may already be hidden (e.g. dev fast refresh).
+      }
+    })();
+  }, [isPreferenceReady, isVersionReady, isChecking]);
 
   React.useEffect(() => {
     void SystemUI.setBackgroundColorAsync(hslToHex(palette.background)).catch(
@@ -136,24 +158,30 @@ function RootLayoutContent() {
             />
           </View>
           <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: {
-                flex: 1,
-                backgroundColor: "transparent",
-              },
-              keyboardHandlingEnabled: true,
-              headerStyle: {
-                backgroundColor: palette.background,
-              },
-              headerTintColor: palette.foreground,
-              headerTitleStyle: {
-                fontSize: 20,
-                color: palette.foreground,
-              },
-            }}
-          />
+          {isChecking ? (
+            <View className="flex-1 items-center justify-center">
+              <ActivityIndicator size="large" />
+            </View>
+          ) : !hasConfirmedMandatoryUpdate ? (
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: {
+                  flex: 1,
+                  backgroundColor: "transparent",
+                },
+                keyboardHandlingEnabled: true,
+                headerStyle: {
+                  backgroundColor: palette.background,
+                },
+                headerTintColor: palette.foreground,
+                headerTitleStyle: {
+                  fontSize: 20,
+                  color: palette.foreground,
+                },
+              }}
+            />
+          ) : null}
           <Toaster
             duration={1000}
             style={{
@@ -192,19 +220,6 @@ function RootLayout() {
     void configureScreenOrientation(APP_CONFIG.orientation);
   }, []);
 
-  React.useEffect(() => {
-    if (!isPreferenceReady || !isVersionReady) return;
-
-    void (async () => {
-      try {
-        await splashPrevented;
-        await SplashScreen.hideAsync();
-      } catch {
-        // Splash may already be hidden (e.g. dev fast refresh).
-      }
-    })();
-  }, [isPreferenceReady, isVersionReady]);
-
   return (
     <I18nextProvider i18n={i18n}>
       <ApiProvider>
@@ -226,7 +241,10 @@ function RootLayout() {
                     <LayoutConfigProvider value={layoutConfig}>
                       <ChatConfigProvider value={chatConfig}>
                         <LoaderProvider>
-                          <RootLayoutContent />
+                          <RootLayoutContent
+                            isPreferenceReady={isPreferenceReady}
+                            isVersionReady={isVersionReady}
+                          />
                           <LoaderOverlay />
                         </LoaderProvider>
                       </ChatConfigProvider>
