@@ -1,0 +1,91 @@
+{
+  "breadcrumbs": {
+    "serviceManagement": "Service Management",
+    "map": "Map",
+    "versionControl": "Version Control"
+  },
+  "map": {
+    "tabs": {
+      "users": "Users",
+      "globalConfiguration": "Global Configuration"
+    },
+    "users": {
+      "searchPlaceholder": "Search users...",
+      "noMatchingUsers": "No matching users found.",
+      "emptySearchHint": "Search above to find and place a user.",
+      "selectedCount": "Selected ({{count}})",
+      "notSelectedCount": "Not Selected ({{count}})",
+      "dragOntoMap": "Drag onto map",
+      "openUserProfile": "Open user profile"
+    },
+    "configuration": {
+      "visibilityTitle": "Visibility",
+      "visibilityDescription": "Control experimental geolocation visibility rules.",
+      "positionsVisibleLabel": "Show positions to everyone",
+      "positionsVisibleDescription": "Appear in app even without an accepted request.",
+      "includeConnectedUsersLabel": "Show active session users",
+      "includeConnectedUsersDescription": "Show users actually having an active session on the map and broadcast everyone on the socket."
+    },
+    "messages": {
+      "positionsVisibleOn": "Positions are now visible to everyone in the app",
+      "positionsVisibleOff": "Positions now require an accepted request",
+      "includeConnectedOn": "Connected map users are now shown and broadcast",
+      "includeConnectedOff": "Only experimental test users are shown",
+      "visibilityError": "Failed to update visibility flag",
+      "userConnectedClickMap": "User connected — click on the map to place their position",
+      "userConnected": "User connected on map",
+      "connectError": "Failed to connect user",
+      "userDisconnected": "User disconnected from map",
+      "disconnectError": "Failed to disconnect user",
+      "locationUpdated": "User position updated on map",
+      "locationError": "Failed to update user position"
+    }
+  },
+  "versionControl": {
+    "page": {
+      "title": "Version Control",
+      "description": "Manage minimum supported mobile app versions and store update links."
+    },
+    "platforms": {
+      "ios": {
+        "title": "iOS",
+        "description": "Apple App Store minimum version and update link."
+      },
+      "android": {
+        "title": "Android",
+        "description": "Google Play Store minimum version and update link."
+      }
+    },
+    "badges": {
+      "minVersion": "Min v{{version}}",
+      "noMinimum": "No minimum"
+    },
+    "fields": {
+      "minVersionLabel": "Minimum Supported Version",
+      "minVersionPlaceholder": "1.0.0",
+      "minVersionHint": "Semver format (X.Y.Z). Leave blank to disable forced updates.",
+      "storeUrlLabel": "Store URL",
+      "storeUrlHint": "Allowed schemes: https://, itms-apps://, market://"
+    },
+    "validation": {
+      "invalidSemver": "Must be a valid semver version (e.g. 1.0.0) or empty.",
+      "invalidStoreUrl": "Must start with https://, itms-apps://, or market://.",
+      "fixErrors": "Please fix validation errors before saving"
+    },
+    "warnings": {
+      "missingParams": "Configuration parameters for {{platform}} are missing in the application namespace."
+    },
+    "actions": {
+      "reset": "Reset",
+      "saveChanges": "Save Changes",
+      "saving": "Saving..."
+    },
+    "messages": {
+      "resetInfo": "Version settings reset to saved values",
+      "missingParamsError": "Version configuration parameters were not found in the application namespace",
+      "saving": "Saving version settings...",
+      "updateSuccess": "Version settings updated successfully",
+      "updateError": "Failed to update version settings"
+    }
+  }
+}

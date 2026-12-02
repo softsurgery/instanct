@@ -1,5 +1,6 @@
 import React from "react";
 import dynamic from "next/dynamic";
+import { useTranslation } from "react-i18next";
 import {
   useMutation,
   useQueries,
@@ -52,6 +53,7 @@ const MapManagerMap = dynamic(
 ) => React.ReactElement | null;
 
 export const MapManagerPortal = () => {
+  const { t } = useTranslation("service-management");
   const queryClient = useQueryClient();
   const { setRoutes, clearRoutes } = useBreadcrumb();
   const { clearIntro } = useIntro();
@@ -67,11 +69,11 @@ export const MapManagerPortal = () => {
   React.useEffect(() => {
     setRoutes?.([
       {
-        title: "Service Management",
+        title: t("breadcrumbs.serviceManagement", "Service Management"),
         href: "#",
       },
       {
-        title: "Map",
+        title: t("breadcrumbs.map", "Map"),
         href: "/map-manager",
       },
     ]);
@@ -95,6 +97,7 @@ export const MapManagerPortal = () => {
     clearEnableMainOverflow,
     setRootClassName,
     clearRootClassName,
+    t,
   ]);
 
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -183,19 +186,34 @@ export const MapManagerPortal = () => {
       if (variables.positionsVisibleToEveryone !== undefined) {
         toast.success(
           res.positionsVisibleToEveryone
-            ? "Positions are now visible to everyone in the app"
-            : "Positions now require an accepted request",
+            ? t(
+                "map.messages.positionsVisibleOn",
+                "Positions are now visible to everyone in the app",
+              )
+            : t(
+                "map.messages.positionsVisibleOff",
+                "Positions now require an accepted request",
+              ),
         );
       } else if (variables.includeConnectedUsers !== undefined) {
         toast.success(
           res.includeConnectedUsers
-            ? "Connected map users are now shown and broadcast"
-            : "Only experimental test users are shown",
+            ? t(
+                "map.messages.includeConnectedOn",
+                "Connected map users are now shown and broadcast",
+              )
+            : t(
+                "map.messages.includeConnectedOff",
+                "Only experimental test users are shown",
+              ),
         );
       }
     },
     onError: (err: ServerErrorResponse) => {
-      toast.error(err?.message || "Failed to update visibility flag");
+      toast.error(
+        err?.message ||
+          t("map.messages.visibilityError", "Failed to update visibility flag"),
+      );
     },
   });
 
@@ -219,7 +237,10 @@ export const MapManagerPortal = () => {
       if (res.latitude == null || res.longitude == null) {
         setPlacingUserId(res.userId);
         toast.success(
-          "User connected — click on the map to place their position",
+          t(
+            "map.messages.userConnectedClickMap",
+            "User connected — click on the map to place their position",
+          ),
         );
       } else {
         setFocusCoords({
@@ -227,11 +248,15 @@ export const MapManagerPortal = () => {
           longitude: res.longitude,
           nonce: Date.now(),
         });
-        toast.success("User connected on map");
+        toast.success(
+          t("map.messages.userConnected", "User connected on map"),
+        );
       }
     },
     onError: (err: ServerErrorResponse) => {
-      toast.error(err?.message || "Failed to connect user");
+      toast.error(
+        err?.message || t("map.messages.connectError", "Failed to connect user"),
+      );
     },
   });
 
@@ -242,10 +267,15 @@ export const MapManagerPortal = () => {
       queryClient.invalidateQueries({ queryKey: ["experimental-geolocation"] });
       if (placingUserId === userId) setPlacingUserId(null);
       if (selectedUserId === userId) setSelectedUserId(null);
-      toast.success("User disconnected from map");
+      toast.success(
+        t("map.messages.userDisconnected", "User disconnected from map"),
+      );
     },
     onError: (err: ServerErrorResponse) => {
-      toast.error(err?.message || "Failed to disconnect user");
+      toast.error(
+        err?.message ||
+          t("map.messages.disconnectError", "Failed to disconnect user"),
+      );
     },
   });
 
@@ -266,10 +296,15 @@ export const MapManagerPortal = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["experimental-geolocation"] });
       setPlacingUserId(null);
-      toast.success("User position updated on map");
+      toast.success(
+        t("map.messages.locationUpdated", "User position updated on map"),
+      );
     },
     onError: (err: ServerErrorResponse) => {
-      toast.error(err?.message || "Failed to update user position");
+      toast.error(
+        err?.message ||
+          t("map.messages.locationError", "Failed to update user position"),
+      );
     },
   });
 
@@ -378,9 +413,11 @@ export const MapManagerPortal = () => {
             >
               <div className="border-b px-4 py-2.5">
                 <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="users">Users</TabsTrigger>
+                  <TabsTrigger value="users">
+                    {t("map.tabs.users", "Users")}
+                  </TabsTrigger>
                   <TabsTrigger value="configuration">
-                    Global Configuration
+                    {t("map.tabs.globalConfiguration", "Global Configuration")}
                   </TabsTrigger>
                 </TabsList>
               </div>

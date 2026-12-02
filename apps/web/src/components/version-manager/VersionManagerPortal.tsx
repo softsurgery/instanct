@@ -1,5 +1,6 @@
 import React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { RotateCcw, Save, Smartphone } from "lucide-react";
 import {
@@ -30,24 +31,18 @@ type VersionFormState = Record<PlatformKey, PlatformVersionState>;
 
 const PLATFORM_CONFIG: {
   key: PlatformKey;
-  title: string;
-  description: string;
   minVersionParam: string;
   storeUrlParam: string;
   storePlaceholder: string;
 }[] = [
   {
     key: "ios",
-    title: "iOS",
-    description: "Apple App Store minimum version and update link.",
     minVersionParam: "version.ios.minVersion",
     storeUrlParam: "version.ios.storeUrl",
     storePlaceholder: "https://apps.apple.com/app/id...",
   },
   {
     key: "android",
-    title: "Android",
-    description: "Google Play Store minimum version and update link.",
     minVersionParam: "version.android.minVersion",
     storeUrlParam: "version.android.storeUrl",
     storePlaceholder:
@@ -69,6 +64,7 @@ function isValidStoreUrlOrEmpty(value: string): boolean {
 }
 
 export const VersionManagerPortal = () => {
+  const { t } = useTranslation("service-management");
   const queryClient = useQueryClient();
   const { setRoutes, clearRoutes } = useBreadcrumb();
   const { setIntro, clearIntro } = useIntro();
@@ -82,17 +78,20 @@ export const VersionManagerPortal = () => {
   React.useEffect(() => {
     setRoutes?.([
       {
-        title: "Service Management",
+        title: t("breadcrumbs.serviceManagement", "Service Management"),
         href: "#",
       },
       {
-        title: "Version Control",
+        title: t("breadcrumbs.versionControl", "Version Control"),
         href: "/version-manager",
       },
     ]);
     setIntro?.(
-      "Version Control",
-      "Manage minimum supported mobile app versions and store update links.",
+      t("versionControl.page.title", "Version Control"),
+      t(
+        "versionControl.page.description",
+        "Manage minimum supported mobile app versions and store update links.",
+      ),
     );
     setEnableMainOverflow?.(true);
     setEnableContainer?.(true);
@@ -111,6 +110,7 @@ export const VersionManagerPortal = () => {
     setEnableMainOverflow,
     setIntro,
     setRoutes,
+    t,
   ]);
 
   const { configuration, isConfigurationPending, refetchConfiguration } =
@@ -152,16 +152,20 @@ export const VersionManagerPortal = () => {
     for (const platform of PLATFORM_CONFIG) {
       const values = formState[platform.key];
       if (!isValidSemverOrEmpty(values.minVersion)) {
-        errors[`${platform.key}.minVersion`] =
-          "Must be a valid semver version (e.g. 1.0.0) or empty.";
+        errors[`${platform.key}.minVersion`] = t(
+          "versionControl.validation.invalidSemver",
+          "Must be a valid semver version (e.g. 1.0.0) or empty.",
+        );
       }
       if (!isValidStoreUrlOrEmpty(values.storeUrl)) {
-        errors[`${platform.key}.storeUrl`] =
-          "Must start with https://, itms-apps://, or market://.";
+        errors[`${platform.key}.storeUrl`] = t(
+          "versionControl.validation.invalidStoreUrl",
+          "Must start with https://, itms-apps://, or market://.",
+        );
       }
     }
     return errors;
-  }, [formState]);
+  }, [formState, t]);
 
   const hasValidationErrors = Object.keys(validationErrors).length > 0;
 
@@ -203,13 +207,23 @@ export const VersionManagerPortal = () => {
 
   const handleReset = () => {
     setFormState(initialFormState);
-    toast.info("Version settings reset to saved values");
+    toast.info(
+      t(
+        "versionControl.messages.resetInfo",
+        "Version settings reset to saved values",
+      ),
+    );
   };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (hasValidationErrors) {
-      toast.error("Please fix validation errors before saving");
+      toast.error(
+        t(
+          "versionControl.validation.fixErrors",
+          "Please fix validation errors before saving",
+        ),
+      );
       return;
     }
 
@@ -233,18 +247,30 @@ export const VersionManagerPortal = () => {
 
     if (payload.length === 0) {
       toast.error(
-        "Version configuration parameters were not found in the application namespace",
+        t(
+          "versionControl.messages.missingParamsError",
+          "Version configuration parameters were not found in the application namespace",
+        ),
       );
       return;
     }
 
     toast.promise(updateConfigs(payload), {
-      loading: "Saving version settings...",
-      success: "Version settings updated successfully",
+      loading: t(
+        "versionControl.messages.saving",
+        "Saving version settings...",
+      ),
+      success: t(
+        "versionControl.messages.updateSuccess",
+        "Version settings updated successfully",
+      ),
       error: (error) =>
         error?.response?.data?.message ||
         error?.message ||
-        "Failed to update version settings",
+        t(
+          "versionControl.messages.updateError",
+          "Failed to update version settings",
+        ),
     });
   };
 
@@ -267,6 +293,16 @@ export const VersionManagerPortal = () => {
           const hasMissingParams =
             !paramMap.has(platform.minVersionParam) ||
             !paramMap.has(platform.storeUrlParam);
+          const platformTitle = t(
+            `versionControl.platforms.${platform.key}.title`,
+            platform.key === "ios" ? "iOS" : "Android",
+          );
+          const platformDescription = t(
+            `versionControl.platforms.${platform.key}.description`,
+            platform.key === "ios"
+              ? "Apple App Store minimum version and update link."
+              : "Google Play Store minimum version and update link.",
+          );
 
           return (
             <Card key={platform.key}>
@@ -274,24 +310,35 @@ export const VersionManagerPortal = () => {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Smartphone className="h-5 w-5 text-muted-foreground" />
-                    <CardTitle>{platform.title}</CardTitle>
+                    <CardTitle>{platformTitle}</CardTitle>
                   </div>
-                  <Badge variant={values.minVersion.trim() ? "default" : "secondary"}>
+                  <Badge
+                    variant={values.minVersion.trim() ? "default" : "secondary"}
+                  >
                     {values.minVersion.trim()
-                      ? `Min v${values.minVersion.trim()}`
-                      : "No minimum"}
+                      ? t("versionControl.badges.minVersion", {
+                          version: values.minVersion.trim(),
+                          defaultValue: `Min v${values.minVersion.trim()}`,
+                        })
+                      : t("versionControl.badges.noMinimum", "No minimum")}
                   </Badge>
                 </div>
-                <CardDescription>{platform.description}</CardDescription>
+                <CardDescription>{platformDescription}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor={`${platform.key}-min-version`}>
-                    Minimum Supported Version
+                    {t(
+                      "versionControl.fields.minVersionLabel",
+                      "Minimum Supported Version",
+                    )}
                   </Label>
                   <Input
                     id={`${platform.key}-min-version`}
-                    placeholder="1.0.0"
+                    placeholder={t(
+                      "versionControl.fields.minVersionPlaceholder",
+                      "1.0.0",
+                    )}
                     value={values.minVersion}
                     disabled={isSaving || hasMissingParams}
                     onChange={(e) =>
@@ -306,14 +353,18 @@ export const VersionManagerPortal = () => {
                     <p className="text-xs text-destructive">{minVersionError}</p>
                   ) : (
                     <p className="text-xs text-muted-foreground">
-                      Semver format (X.Y.Z). Leave blank to disable forced
-                      updates.
+                      {t(
+                        "versionControl.fields.minVersionHint",
+                        "Semver format (X.Y.Z). Leave blank to disable forced updates.",
+                      )}
                     </p>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor={`${platform.key}-store-url`}>Store URL</Label>
+                  <Label htmlFor={`${platform.key}-store-url`}>
+                    {t("versionControl.fields.storeUrlLabel", "Store URL")}
+                  </Label>
                   <Input
                     id={`${platform.key}-store-url`}
                     placeholder={platform.storePlaceholder}
@@ -331,15 +382,20 @@ export const VersionManagerPortal = () => {
                     <p className="text-xs text-destructive">{storeUrlError}</p>
                   ) : (
                     <p className="text-xs text-muted-foreground">
-                      Allowed schemes: https://, itms-apps://, market://
+                      {t(
+                        "versionControl.fields.storeUrlHint",
+                        "Allowed schemes: https://, itms-apps://, market://",
+                      )}
                     </p>
                   )}
                 </div>
 
                 {hasMissingParams ? (
                   <p className="text-xs text-amber-600 dark:text-amber-400">
-                    Configuration parameters for {platform.title} are missing in
-                    the application namespace.
+                    {t("versionControl.warnings.missingParams", {
+                      platform: platformTitle,
+                      defaultValue: `Configuration parameters for ${platformTitle} are missing in the application namespace.`,
+                    })}
                   </p>
                 ) : null}
               </CardContent>
@@ -356,14 +412,16 @@ export const VersionManagerPortal = () => {
           disabled={!isDirty || isSaving}
         >
           <RotateCcw className="mr-1.5 h-4 w-4" />
-          Reset
+          {t("versionControl.actions.reset", "Reset")}
         </Button>
         <Button
           type="submit"
           disabled={!isDirty || hasValidationErrors || isSaving}
         >
           <Save className="mr-1.5 h-4 w-4" />
-          {isSaving ? "Saving..." : "Save Changes"}
+          {isSaving
+            ? t("versionControl.actions.saving", "Saving...")
+            : t("versionControl.actions.saveChanges", "Save Changes")}
         </Button>
       </div>
     </form>

@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   Field,
   FieldVariant,
@@ -24,12 +25,20 @@ export const GlobalConfigurationForm: React.FC<
   onPositionsVisibleChange,
   onIncludeConnectedUsersChange,
 }) => {
+  const { t } = useTranslation("service-management");
+
   const structure = React.useMemo<FormStructure>(() => {
     const positionsVisibleField: Field<SwitchFieldProps> = {
       id: "positionsVisibleToEveryone",
-      label: "Show positions to everyone",
+      label: t(
+        "map.configuration.positionsVisibleLabel",
+        "Show positions to everyone",
+      ),
       variant: FieldVariant.SWITCH,
-      description: "Appear in app even without an accepted request.",
+      description: t(
+        "map.configuration.positionsVisibleDescription",
+        "Appear in app even without an accepted request.",
+      ),
       props: {
         checked: positionsVisibleToEveryone,
         disabled,
@@ -39,10 +48,15 @@ export const GlobalConfigurationForm: React.FC<
 
     const includeConnectedUsersField: Field<SwitchFieldProps> = {
       id: "includeConnectedUsers",
-      label: "Show active session users",
+      label: t(
+        "map.configuration.includeConnectedUsersLabel",
+        "Show active session users",
+      ),
       variant: FieldVariant.SWITCH,
-      description:
+      description: t(
+        "map.configuration.includeConnectedUsersDescription",
         "Show users actually having an active session on the map and broadcast everyone on the socket.",
+      ),
       props: {
         checked: includeConnectedUsers,
         disabled,
@@ -56,8 +70,11 @@ export const GlobalConfigurationForm: React.FC<
       includeHeader: false,
       fieldsets: [
         {
-          title: "Visibility",
-          description: "Control experimental geolocation visibility rules.",
+          title: t("map.configuration.visibilityTitle", "Visibility"),
+          description: t(
+            "map.configuration.visibilityDescription",
+            "Control experimental geolocation visibility rules.",
+          ),
           rows: [
             {
               fields: [positionsVisibleField],
@@ -75,6 +92,7 @@ export const GlobalConfigurationForm: React.FC<
     disabled,
     onPositionsVisibleChange,
     onIncludeConnectedUsersChange,
+    t,
   ]);
 
   return (
