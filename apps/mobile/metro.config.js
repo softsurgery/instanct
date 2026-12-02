@@ -34,6 +34,10 @@ config.transformer = {
 
 const SINGLETON_PACKAGES = ["react-i18next", "i18next"];
 const mobilePkgJson = path.resolve(projectRoot, "package.json");
+const webReactNativeMapsStub = path.resolve(
+  projectRoot,
+  "lib/web-stubs/react-native-maps.js",
+);
 
 config.resolver = {
   ...config.resolver,
@@ -42,6 +46,16 @@ config.resolver = {
     path.resolve(workspaceRoot, "node_modules"),
   ],
   resolveRequest: (context, moduleName, platform) => {
+    if (
+      platform === "web" &&
+      (moduleName === "react-native-maps" ||
+        moduleName.startsWith("react-native-maps/"))
+    ) {
+      return {
+        filePath: webReactNativeMapsStub,
+        type: "sourceFile",
+      };
+    }
     if (
       context.originModulePath !== mobilePkgJson &&
       (SINGLETON_PACKAGES.includes(moduleName) ||
