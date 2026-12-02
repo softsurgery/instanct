@@ -14,8 +14,6 @@ export const adminSeed = {
     isApproved: true,
   },
   profile: {
-    phone: '+33123456789',
-    cin: '123456789',
     bio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
     gender: Gender.Male,
     isPrivate: false,

@@ -15,8 +15,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+14151234567',
-      cin: 'A1234567',
       bio: 'Passionate traveler and food lover.',
       gender: Gender.Female,
       isPrivate: false,
@@ -35,8 +33,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+447911123456',
-      cin: 'B9876543',
       bio: 'Tech enthusiast and coffee addict.',
       gender: Gender.Male,
       isPrivate: false,
@@ -55,8 +51,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+33678901234',
-      cin: 'C1928374',
       bio: 'Loves design and creating awesome UI experiences.',
       gender: Gender.Male,
       isPrivate: true,
@@ -75,8 +69,6 @@ export const mockUsersSeed = [
       isApproved: false,
     },
     profile: {
-      phone: '+4915123456789',
-      cin: 'D5647382',
       bio: 'Fitness coach and health enthusiast.',
       gender: Gender.Female,
       isPrivate: false,
@@ -95,8 +87,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+331234567890',
-      cin: 'E5678910',
       bio: 'Adventure seeker and problem solver.',
       gender: Gender.Male,
       isPrivate: false,
@@ -115,8 +105,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+390212345678',
-      cin: 'F7891011',
       bio: 'Loves art and photography.',
       gender: Gender.Female,
       isPrivate: true,
@@ -135,8 +123,6 @@ export const mockUsersSeed = [
       isApproved: false,
     },
     profile: {
-      phone: '+12025550123',
-      cin: 'G1121314',
       bio: 'Nature lover and hiking fan.',
       gender: Gender.Male,
       isPrivate: false,
@@ -155,8 +141,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+61412345678',
-      cin: 'H4151617',
       bio: 'Food blogger and recipe creator.',
       gender: Gender.Female,
       isPrivate: true,
@@ -175,8 +159,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+5511987654321',
-      cin: 'I7181920',
       bio: 'Tech geek and gadget lover.',
       gender: Gender.Male,
       isPrivate: false,
@@ -195,8 +177,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+81312345678',
-      cin: 'J21222324',
       bio: 'Loves traveling and exploring cultures.',
       gender: Gender.Female,
       isPrivate: false,
@@ -215,8 +195,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+521234567890',
-      cin: 'K25262728',
       bio: 'Music lover and guitar player.',
       gender: Gender.Male,
       isPrivate: false,
@@ -235,8 +213,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+441234567890',
-      cin: 'L29303132',
       bio: 'Fashion enthusiast and stylist.',
       gender: Gender.Female,
       isPrivate: true,
@@ -255,8 +231,6 @@ export const mockUsersSeed = [
       isApproved: false,
     },
     profile: {
-      phone: '+331234567891',
-      cin: 'M33343536',
       bio: 'Fitness trainer and wellness coach.',
       gender: Gender.Male,
       isPrivate: false,
@@ -275,8 +249,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+4915112345678',
-      cin: 'N37383940',
       bio: 'Bookworm and writer.',
       gender: Gender.Female,
       isPrivate: false,
@@ -295,8 +267,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+351912345678',
-      cin: 'O41424344',
       bio: 'Food critic and traveler.',
       gender: Gender.Male,
       isPrivate: false,
@@ -315,8 +285,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+390612345678',
-      cin: 'P45464748',
       bio: 'Digital marketer and strategist.',
       gender: Gender.Female,
       isPrivate: true,
@@ -335,8 +303,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+12025550199',
-      cin: 'Q49505152',
       bio: 'Film lover and storyteller.',
       gender: Gender.Male,
       isPrivate: false,
@@ -355,8 +321,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+613912345678',
-      cin: 'R53545556',
       bio: 'Yoga instructor and wellness advocate.',
       gender: Gender.Female,
       isPrivate: false,
@@ -375,8 +339,6 @@ export const mockUsersSeed = [
       isApproved: false,
     },
     profile: {
-      phone: '+521234567891',
-      cin: 'S57585960',
       bio: 'Tech startup founder and innovator.',
       gender: Gender.Male,
       isPrivate: false,
@@ -395,8 +357,6 @@ export const mockUsersSeed = [
       isApproved: true,
     },
     profile: {
-      phone: '+5511987654322',
-      cin: 'T61626364',
       bio: 'Travel photographer and blogger.',
       gender: Gender.Female,
       isPrivate: true,

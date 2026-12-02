@@ -7,17 +7,10 @@ import {
   IsNumber,
   IsOptional,
   IsString,
-  Length,
 } from 'class-validator';
 import { Gender } from '@softsurgery/nsa-um/enums/gender.enum';
 
 export class UpdateUserDto extends UpdateAbstractUserDto {
-  @ApiProperty({ type: String })
-  @IsString()
-  @Length(8, 20)
-  @IsOptional()
-  phone?: string;
-
   @ApiProperty({ type: String })
   @IsString()
   @IsOptional()
