@@ -1,11 +1,19 @@
 import React from "react";
+import { useRouter } from "next/router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import {
+  useBreadcrumb,
+  useFooter,
+  useIntro,
+  useUI,
+} from "@softsurgery/contexts";
 import { cn } from "@/lib/utils";
 import { useUserStore } from "@/hooks/stores/useUserStore";
 import { useRoles } from "api-client/hooks/content/useRoles";
 import { FormBuilder } from "@softsurgery/form-builder";
 import { mapToSelectOptions } from "@softsurgery/form-builder";
-import { Button } from "@softsurgery/ui";
-import { defineStepper } from "@softsurgery/ui";
+import { Button, defineStepper } from "@softsurgery/ui";
 import { useCreateUserFormStructure } from "./useCreateUserFormStructure";
 import { ArrowLeft, ArrowRight, Save } from "lucide-react";
 import {
@@ -29,23 +37,95 @@ const steps = [
   },
 ];
 
-const { Stepper } = defineStepper(...steps);
+const { Stepper, useStepper } = defineStepper(...steps);
 
 interface UserCreateFormProps {
   className?: string;
   createUser?: (user: CreateUserDto) => void;
   isCreatePending?: boolean;
+  onCancel?: () => void;
 }
 
-export const UserCreateForm: React.FC<UserCreateFormProps> = ({
+const UserCreateFormContent = ({
   className,
   createUser,
   isCreatePending,
-}) => {
+}: UserCreateFormProps) => {
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const { t: tCommon } = useTranslation("common");
-  const { t: tUser } = useTranslation("user-management");
+  const { t: tUser, ready } = useTranslation("user-management");
+  const { setRoutes, clearRoutes } = useBreadcrumb();
+  const { setIntro, clearIntro } = useIntro();
+  const { setContent, clearContent } = useFooter();
+  const {
+    setEnableMainOverflow,
+    clearEnableMainOverflow,
+    setEnableContainer,
+    clearEnableContainer,
+  } = useUI();
   const userStore = useUserStore();
   const { roles, isFetchRolesPending } = useRoles();
+  const methods = useStepper();
+
+  React.useEffect(() => {
+    setEnableMainOverflow?.(true);
+    setEnableContainer?.(true);
+    return () => {
+      clearEnableMainOverflow?.();
+      clearEnableContainer?.();
+    };
+  }, [
+    clearEnableContainer,
+    clearEnableMainOverflow,
+    setEnableContainer,
+    setEnableMainOverflow,
+  ]);
+
+  React.useEffect(() => {
+    userStore.reset();
+    return () => {
+      useUserStore.getState().reset();
+    };
+  }, []);
+
+  React.useEffect(() => {
+    setRoutes?.([
+      { title: tUser("userManagement.page.title") },
+      {
+        title: tUser("userManagement.page.users"),
+        href: "/user-management/users",
+      },
+      {
+        title: tUser("userManagement.sheet.createUserTitle"),
+        href: "/user-management/users/create",
+      },
+    ]);
+    setIntro?.(
+      tUser("userManagement.sheet.createUserTitle"),
+      tUser("userManagement.sheet.createUserDescription"),
+    );
+    return () => {
+      clearRoutes?.();
+      clearIntro?.();
+    };
+  }, [clearIntro, clearRoutes, ready, setIntro, setRoutes, tUser]);
+
+  const { mutate: internalCreateUser, isPending: isInternalCreatePending } =
+    useMutation({
+      mutationFn: (user: CreateUserDto) => api.admin.user.create(user),
+      onSuccess: () => {
+        toast.success(tUser("userManagement.messages.userCreatedSuccess"));
+        queryClient.invalidateQueries({ queryKey: ["users"] });
+        userStore.reset();
+        router.push("/user-management/users");
+      },
+      onError: (error: ServerErrorResponse) => {
+        toast.error(error.response?.data?.message);
+      },
+    });
+
+  const effectiveCreatePending = isCreatePending ?? isInternalCreatePending;
 
   const {
     uploadFiles: uploadProfilePicture,
@@ -59,65 +139,17 @@ export const UserCreateForm: React.FC<UserCreateFormProps> = ({
     },
   });
 
-  const {
-    uploadFiles: uploadOfficialDocument,
-    isUploadPending: isOfficialDocumentUploadPending,
-  } = useUploadMutation({
-    onSuccess: (response: Upload[]) => {
-      userStore.setNested("createDto.officialDocumentId", response?.[0]?.id);
-    },
-    onError: (error: ServerErrorResponse) => {
-      toast.error(error.response?.data?.message);
-    },
-  });
-
-  const {
-    uploadFiles: uploadDriverLicenseDocument,
-    isUploadPending: isDriverLicenseDocumentPending,
-  } = useUploadMutation({
-    onSuccess: (response: Upload[]) => {
-      userStore.setNested(
-        "createDto.driverLicenseDocumentId",
-        response?.[0]?.id,
-      );
-    },
-    onError: (error: ServerErrorResponse) => {
-      toast.error(error.response?.data?.message);
-    },
-  });
-
-  const { uploadFiles: uploadPhotos, isUploadPending: isPhotosUploadPending } =
-    useUploadMutation({
-      onSuccess: (response: Upload[]) => {
-        userStore.appendUploadId("create", { uploadId: response?.[0]?.id });
-      },
-      onError: (error: ServerErrorResponse) => {
-        toast.error(error.response?.data?.message);
-      },
+  const { userCreateFormStructure, profileCreateFormStructure } =
+    useCreateUserFormStructure({
+      userStore,
+      roles: mapToSelectOptions({
+        data: isFetchRolesPending ? [] : roles,
+        labelKey: "label",
+        valueKey: "id",
+      }),
+      uploadProfilePicture,
+      isProfilePictureUploadPending,
     });
-
-  const {
-    userCreateFormStructure,
-    profileCreateFormStructure,
-    step3FormStructure,
-  } = useCreateUserFormStructure({
-    userStore,
-    roles: mapToSelectOptions({
-      data: isFetchRolesPending ? [] : roles,
-      labelKey: "label",
-      valueKey: "id",
-    }),
-    uploadProfilePicture,
-    isProfilePictureUploadPending,
-
-    uploadOfficialDocument,
-    isOfficialDocumentUploadPending,
-
-    uploadDriverLicenseDocument,
-    isDriverLicenseDocumentPending,
-
-    uploadPhotos,
-  });
 
   const validateStep = React.useCallback(
     (stepId: string) => {
@@ -150,100 +182,132 @@ export const UserCreateForm: React.FC<UserCreateFormProps> = ({
     [userStore],
   );
 
-  const handleSubmit = () => {
-    createUser?.(userStore.createDto);
-  };
+  const handleSubmit = React.useCallback(() => {
+    if (createUser) {
+      createUser(userStore.createDto);
+    } else {
+      internalCreateUser(userStore.createDto);
+    }
+  }, [createUser, internalCreateUser, userStore.createDto]);
+
+  const activeIndex = steps.findIndex((step) => step.id === methods.current.id);
+
+  const handleNext = React.useCallback(() => {
+    const valid = validateStep(methods.current.id);
+    if (!valid) return;
+
+    if (methods.isLast) {
+      handleSubmit();
+    } else {
+      methods.next();
+    }
+  }, [handleSubmit, methods, validateStep]);
+
+  React.useEffect(() => {
+    setContent?.(
+      <div className="flex items-center gap-2 sm:justify-end">
+        {!methods.isFirst && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={methods.prev}
+            disabled={effectiveCreatePending}
+          >
+            <ArrowLeft className="h-4 w-4 mr-1" />
+            {tCommon("common.buttons.previous")}
+          </Button>
+        )}
+        <Button
+          type="button"
+          size="sm"
+          onClick={handleNext}
+          disabled={effectiveCreatePending}
+        >
+          {methods.isLast ? (
+            <React.Fragment>
+              <Save className="h-4 w-4 mr-1" />
+              {tCommon("common.buttons.save")}
+              <Spinner show={Boolean(effectiveCreatePending)} />
+            </React.Fragment>
+          ) : (
+            <React.Fragment>
+              {tCommon("common.buttons.next")}
+              <ArrowRight className="h-4 w-4 ml-1" />
+            </React.Fragment>
+          )}
+        </Button>
+      </div>,
+    );
+
+    return () => {
+      clearContent?.();
+    };
+  }, [
+    clearContent,
+    effectiveCreatePending,
+    handleNext,
+    methods.isFirst,
+    methods.isLast,
+    methods.prev,
+    setContent,
+    tCommon,
+  ]);
 
   return (
     <div
-      className={cn("flex flex-col flex-1 overflow-hidden gap-2", className)}
+      className={cn(
+        "flex flex-col flex-1 overflow-hidden gap-2 mt-4",
+        className,
+      )}
     >
-      <Stepper.Provider
-        className="flex flex-col flex-1 overflow-hidden"
-        variant="horizontal"
-      >
-        {({ methods }) => {
-          const activeIndex = steps.findIndex(
-            (step) => step.id === methods.current.id,
-          );
+      {/* Navigation */}
+      <Stepper.Navigation className="flex-shrink-0">
+        {methods.all.map((step, index) => (
+          <Stepper.Step
+            key={step.id}
+            of={step.id}
+            onClick={() => {
+              if (index > activeIndex) {
+                let valid = true;
+                for (let i = 0; i <= activeIndex; i++) {
+                  valid = valid && validateStep(steps[i].id);
+                }
+                if (!valid) return;
+              }
+              methods.goTo(step.id);
+            }}
+            disabled={effectiveCreatePending}
+          >
+            <Stepper.Title>{tUser(step.title)}</Stepper.Title>
+          </Stepper.Step>
+        ))}
+      </Stepper.Navigation>
 
-          const handleNext = () => {
-            const valid = validateStep(methods.current.id);
-            if (!valid) return;
-
-            if (methods.isLast) {
-              handleSubmit();
-            } else {
-              methods.next();
-            }
-          };
-
-          return (
-            <>
-              {/* Navigation */}
-              <Stepper.Navigation className="flex-shrink-0">
-                {methods.all.map((step, index) => (
-                  <Stepper.Step
-                    key={step.id}
-                    of={step.id}
-                    onClick={() => {
-                      if (index > activeIndex) {
-                        let valid = true;
-                        for (let i = 0; i <= activeIndex; i++) {
-                          valid = valid && validateStep(steps[i].id);
-                        }
-                        if (!valid) return;
-                      }
-                      methods.goTo(step.id);
-                    }}
-                    disabled={isCreatePending}
-                  >
-                    <Stepper.Title>{tUser(step.title)}</Stepper.Title>
-                  </Stepper.Step>
-                ))}
-              </Stepper.Navigation>
-
-              {/* Content */}
-              {isFetchRolesPending ? (
-                <Spinner />
-              ) : (
-                <div className="flex flex-col flex-1 h-full overflow-y-auto overflow-x-hidden my-4">
-                  {methods.current.id === "user-information" && (
-                    <FormBuilder structure={userCreateFormStructure} />
-                  )}
-                  {methods.current.id === "profile-information" && (
-                    <FormBuilder structure={profileCreateFormStructure} />
-                  )}
-                </div>
-              )}
-
-              {/* Controls */}
-              <Stepper.Controls className="shrink-0 flex items-center justify-end gap-2 px-4 py-3 border-t">
-                {!methods.isFirst && (
-                  <Button
-                    variant="outline"
-                    onClick={methods.prev}
-                    disabled={isCreatePending}
-                  >
-                    <ArrowLeft /> {tCommon("common.buttons.previous")}
-                  </Button>
-                )}
-                <Button onClick={handleNext} disabled={isCreatePending}>
-                  {methods.isLast ? (
-                    <React.Fragment>
-                      <Save /> {tCommon("common.buttons.save")}
-                    </React.Fragment>
-                  ) : (
-                    <React.Fragment>
-                      {tCommon("common.buttons.next")} <ArrowRight />
-                    </React.Fragment>
-                  )}
-                </Button>
-              </Stepper.Controls>
-            </>
-          );
-        }}
-      </Stepper.Provider>
+      {/* Content */}
+      {isFetchRolesPending ? (
+        <Spinner />
+      ) : (
+        <div className="flex flex-col flex-1 h-full overflow-y-auto overflow-x-hidden my-4">
+          {methods.current.id === "user-information" && (
+            <FormBuilder structure={userCreateFormStructure} />
+          )}
+          {methods.current.id === "profile-information" && (
+            <FormBuilder structure={profileCreateFormStructure} />
+          )}
+        </div>
+      )}
     </div>
+  );
+};
+
+export const UserCreateForm: React.FC<UserCreateFormProps> = (props) => {
+  return (
+    <Stepper.Provider
+      className="flex flex-col flex-1 overflow-hidden"
+      variant="horizontal"
+    >
+      <UserCreateFormContent {...props} />
+    </Stepper.Provider>
   );
 };

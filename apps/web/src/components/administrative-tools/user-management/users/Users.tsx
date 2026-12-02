@@ -3,24 +3,15 @@ import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { useBreadcrumb } from "@softsurgery/contexts";
 import { useDebounce } from "@softsurgery/lib";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useUserColumns } from "./columns";
 import { DataTable } from "@softsurgery/datatable-builder";
-import { useUserCreateSheet } from "./modals/UserCreateSheet";
-import { useUserUpdateSheet } from "./modals/UserUpdateSheet";
 import { useUserDeleteDialog } from "./modals/UserDeleteDialog";
 import { useActivateUserDialog } from "./modals/UserActivateDialog";
 import { useDeactivateUserDialog } from "./modals/UserDeactivateDialog";
 import { useUserStore } from "@/hooks/stores/useUserStore";
-import {
-  CreateUserDto,
-  Gender,
-  ResponseUserDto,
-  ServerErrorResponse,
-  UpdateUserDto,
-} from "@/types";
-import { updateUserSchema } from "@/types/validations/user.validation";
+import { ResponseUserDto, ServerErrorResponse } from "@/types";
 import { useIntro } from "@softsurgery/contexts";
 import { ArrowDown, ArrowUp, BellPlus } from "lucide-react";
 import { useApproveUserDialog } from "./modals/UserApproveDialog";
@@ -28,8 +19,6 @@ import { useDisapproveUserDialog } from "./modals/UserDisapproveDialog";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { DataTableConfig } from "@softsurgery/datatable-builder";
-import { useUploads } from "api-client/hooks/content/useUploads";
-import { useUpload } from "api-client/hooks/content/useUpload";
 import { useUserConnection } from "@/hooks/content/user/useUserConnection";
 
 interface UsersProps {
@@ -38,7 +27,6 @@ interface UsersProps {
 
 export const Users = ({ className }: UsersProps) => {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const { setRoutes, clearRoutes } = useBreadcrumb();
   const { setIntro, clearIntro } = useIntro();
   const { t, ready } = useTranslation("user-management");
@@ -115,36 +103,6 @@ export const Users = ({ className }: UsersProps) => {
     return usersResponse.data;
   }, [usersResponse]);
 
-  const { mutate: createUser, isPending: isCreatePending } = useMutation({
-    mutationFn: (user: CreateUserDto) => api.admin.user.create(user),
-    onSuccess: () => {
-      toast(t("userManagement.messages.userCreatedSuccess"));
-      closeCreateUserSheet();
-      userStore.reset();
-      refetchUsers();
-    },
-    onError: (error: ServerErrorResponse) => {
-      toast.error(error.response?.data?.message);
-    },
-  });
-
-  const { mutate: updateUser, isPending: isUpdatePending } = useMutation({
-    mutationFn: (data: { id?: string; user: UpdateUserDto }) =>
-      api.admin.user.update(data.id, data.user),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["user", userStore.response?.email],
-      });
-      toast(t("userManagement.messages.userUpdatedSuccess"));
-      refetchUsers();
-      userStore.reset();
-      closeUpdateUserSheet();
-    },
-    onError: (error: ServerErrorResponse) => {
-      toast.error(error.response?.data?.message);
-    },
-  });
-
   const { mutate: deleteUser, isPending: isDeletionPending } = useMutation({
     mutationFn: (id?: string) => api.admin.user.remove(id),
     onSuccess: () => {
@@ -196,36 +154,9 @@ export const Users = ({ className }: UsersProps) => {
       },
     });
 
-  const handleUpdateSubmit = () => {
-    const data = userStore.updateDto;
-    const result = updateUserSchema(userStore.setManualPassword).safeParse({
-      ...data,
-      confirmPassword: userStore.confirmPassword,
-    });
-    if (!result.success) {
-      userStore.set("updateDtoErrors", result.error.flatten().fieldErrors);
-    } else {
-      updateUser({ id: userStore.response?.id, user: data });
-    }
-  };
-
   const handleReset = () => {
     userStore.reset();
   };
-
-  const { createUserSheet, openCreateUserSheet, closeCreateUserSheet } =
-    useUserCreateSheet({
-      createUser,
-      isCreatePending,
-      resetUser: handleReset,
-    });
-
-  const { updateUserSheet, openUpdateUserSheet, closeUpdateUserSheet } =
-    useUserUpdateSheet({
-      updateUser: handleUpdateSubmit,
-      isUpdatePending,
-      resetUser: handleReset,
-    });
 
   const { deleteUserDialog, openDeleteUserDialog } = useUserDeleteDialog({
     userFullname: `${userStore.response?.firstName} - ${userStore.response?.lastName}`,
@@ -272,66 +203,14 @@ export const Users = ({ className }: UsersProps) => {
     },
   });
 
-  //fetch user images
-  const uploadIds = Array.isArray(userStore.updateDto?.uploads)
-    ? userStore.updateDto.uploads.map((u) => u.uploadId)
-    : [];
-
-  const { uploads: images, isPending: isImagesPending } = useUploads(uploadIds);
-
-  React.useEffect(() => {
-    if (
-      images.length > 0 &&
-      !userStore.hasInitializedImages &&
-      userStore.images.length === 0
-    ) {
-      userStore.set("images", images);
-      userStore.set("hasInitializedImages", true);
-    }
-  }, [images, userStore.hasInitializedImages]);
-
-  const { upload: profilePicture, isUploadPending: isProfilePicturePending } =
-    useUpload({
-      id: userStore.updateDto?.pictureId,
-      enabled: Boolean(userStore.updateDto?.pictureId),
-    });
-  React.useEffect(() => {
-    if (profilePicture) {
-      userStore.set("picture", profilePicture);
-    }
-  }, [profilePicture]);
-
-  const { upload: officialDocument, isUploadPending: isOfficialDocPending } =
-    useUpload({
-      id: userStore.updateDto?.officialDocumentId,
-      enabled: Boolean(userStore.updateDto?.officialDocumentId),
-    });
-
-  React.useEffect(() => {
-    if (officialDocument) {
-      userStore.set("officialDocument", officialDocument);
-    }
-  }, [officialDocument]);
-
-  const { upload: driverLicenseDocument, isUploadPending: isDriverDocPending } =
-    useUpload({
-      id: userStore.updateDto?.driverLicenseDocumentId,
-      enabled: Boolean(userStore.updateDto?.driverLicenseDocumentId),
-    });
-
-  React.useEffect(() => {
-    if (driverLicenseDocument) {
-      userStore.set("driverLicenseDocument", driverLicenseDocument);
-    }
-  }, [driverLicenseDocument]);
-
   const context: DataTableConfig<ResponseUserDto> = {
     singularName: `${t("userManagement.page.user")}`,
     pluralName: `${t("userManagement.page.users")}`,
     inspectCallback: (entity: ResponseUserDto) =>
       router.push(`/user-management/users/${entity.id}`),
-    createCallback: openCreateUserSheet,
-    updateCallback: openUpdateUserSheet,
+    createCallback: () => router.push("/user-management/users/create"),
+    updateCallback: (entity: ResponseUserDto) =>
+      router.push(`/user-management/users/${entity.id}/edit`),
     deleteCallback: openDeleteUserDialog,
     additionalActions: {
       1: [
@@ -384,34 +263,7 @@ export const Users = ({ className }: UsersProps) => {
     setSortDetails: (order: boolean, sortKey: string) =>
       setSortDetails({ order, sortKey }),
     targetEntity: (user: ResponseUserDto) => {
-      const uploads = user?.uploads?.sort((a, b) => a.order - b.order);
       userStore.set("response", user);
-      userStore.set<UpdateUserDto>("updateDto", {
-        firstName: user.firstName,
-        lastName: user.lastName,
-        dateOfBirth: user.dateOfBirth,
-        isActive: user.isActive,
-        isApproved: user.isApproved,
-        username: user.username,
-        email: user.email,
-        password: "",
-        roleId: user.roleId,
-        phone: user?.phone,
-        pictureId: user?.pictureId,
-        cin: user?.cin,
-        bio: user?.bio,
-        gender: user?.gender as Gender,
-        isPrivate: user?.isPrivate,
-        officialDocumentId: user?.officialDocumentId,
-        driverLicenseDocumentId: user?.driverLicenseDocumentId,
-        uploads: uploads.map((upload) => ({
-          id: upload.id,
-          uploadId: upload.uploadId,
-        })),
-      });
-      userStore.set("picture", profilePicture);
-      userStore.set("officialDocument", officialDocument);
-      userStore.set("driverLicenseDocument", driverLicenseDocument);
     },
   };
 
@@ -433,8 +285,6 @@ export const Users = ({ className }: UsersProps) => {
         context={context}
         isPending={isPending}
       />
-      {createUserSheet}
-      {updateUserSheet}
       {deleteUserDialog}
       {activateUserDialog}
       {deactivateUserDialog}

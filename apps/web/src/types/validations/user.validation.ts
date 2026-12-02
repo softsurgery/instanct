@@ -112,25 +112,6 @@ function updateUserSchema(requirePasswordUpdate: boolean) {
 }
 
 const profileSchema = z.object({
-  phone: z
-    .string()
-    .optional()
-    .refine(
-      (value) => {
-        if (!value) return true;
-        const phoneRegex = /^\+?[1-9]\d{1,14}$/;
-        return phoneRegex.test(value);
-      },
-      {
-        message: "userManagement.validation.invalidPhoneFormat",
-      },
-    ),
-  cin: z
-    .string({
-      message: "userManagement.validation.cinRequired",
-    })
-    .length(8, {})
-    .optional(),
   bio: z
     .string()
     .max(255, {

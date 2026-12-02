@@ -13,7 +13,12 @@ interface LayoutProps {
 }
 
 function LayoutShell({ className, children }: LayoutProps) {
-  const { title, description, floating, className: introClassName } = useIntro();
+  const {
+    title,
+    description,
+    floating,
+    className: introClassName,
+  } = useIntro();
   const { content } = useFooter();
   const {
     rootClassName,
