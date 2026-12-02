@@ -2,7 +2,7 @@
   "name": "instanct-mobile-app",
   "author": "softsurgery",
   "main": "expo-router/entry",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "scripts": {
     "dev": "expo start --dev-client --port 8082",
     "start": "expo start --port 8082",
