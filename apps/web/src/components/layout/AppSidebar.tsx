@@ -21,6 +21,8 @@ import {
   MessageCircle,
   MessageSquare,
   Map as MapIcon,
+  ServerCog,
+  Smartphone,
 } from "lucide-react";
 import {
   Sidebar,
@@ -73,24 +75,19 @@ const data = {
       ],
     },
     {
-      title: "Audit Monitoring",
+      title: "Service Management",
       url: "#",
-      icon: Bell,
+      icon: ServerCog,
       items: [
         {
-          title: "Logger",
-          url: "/audit-monitoring/logger",
-          icon: User,
+          title: "Map",
+          url: "/map-manager",
+          icon: MapIcon,
         },
         {
-          title: "Bug Report",
-          url: "/audit-monitoring/bug-report",
-          icon: Bug,
-        },
-        {
-          title: "Feedback",
-          url: "/audit-monitoring/feedback",
-          icon: MessageSquare,
+          title: "Version Control",
+          url: "/version-manager",
+          icon: Smartphone,
         },
       ],
     },
@@ -126,11 +123,27 @@ const data = {
         },
       ],
     },
-
     {
-      title: "Map Manager",
-      url: "/map-manager",
-      icon: MapIcon,
+      title: "Audit Monitoring",
+      url: "#",
+      icon: Bell,
+      items: [
+        {
+          title: "Logger",
+          url: "/audit-monitoring/logger",
+          icon: User,
+        },
+        {
+          title: "Bug Report",
+          url: "/audit-monitoring/bug-report",
+          icon: Bug,
+        },
+        {
+          title: "Feedback",
+          url: "/audit-monitoring/feedback",
+          icon: MessageSquare,
+        },
+      ],
     },
     {
       title: "Settings",

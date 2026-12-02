@@ -67,7 +67,11 @@ export const MapManagerPortal = () => {
   React.useEffect(() => {
     setRoutes?.([
       {
-        title: "Map Manager",
+        title: "Service Management",
+        href: "#",
+      },
+      {
+        title: "Map",
         href: "/map-manager",
       },
     ]);

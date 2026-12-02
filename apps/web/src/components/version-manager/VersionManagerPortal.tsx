@@ -1,0 +1,371 @@
+import React from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { RotateCcw, Save, Smartphone } from "lucide-react";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
+  Label,
+} from "@softsurgery/ui";
+import { useBreadcrumb, useIntro, useUI } from "@softsurgery/contexts";
+import { Spinner } from "@softsurgery/components";
+import { useConfigurationByName } from "api-client/hooks/content/configurations/useConfigurationByName";
+import type { UpdateConfigurationParameterDto } from "api-client";
+import { api } from "@/lib/api";
+
+type PlatformKey = "ios" | "android";
+
+interface PlatformVersionState {
+  minVersion: string;
+  storeUrl: string;
+}
+
+type VersionFormState = Record<PlatformKey, PlatformVersionState>;
+
+const PLATFORM_CONFIG: {
+  key: PlatformKey;
+  title: string;
+  description: string;
+  minVersionParam: string;
+  storeUrlParam: string;
+  storePlaceholder: string;
+}[] = [
+  {
+    key: "ios",
+    title: "iOS",
+    description: "Apple App Store minimum version and update link.",
+    minVersionParam: "version.ios.minVersion",
+    storeUrlParam: "version.ios.storeUrl",
+    storePlaceholder: "https://apps.apple.com/app/id...",
+  },
+  {
+    key: "android",
+    title: "Android",
+    description: "Google Play Store minimum version and update link.",
+    minVersionParam: "version.android.minVersion",
+    storeUrlParam: "version.android.storeUrl",
+    storePlaceholder:
+      "https://play.google.com/store/apps/details?id=com.instanct.instanctma",
+  },
+];
+
+const SEMVER_REGEX = /^\d+\.\d+\.\d+(-[0-9A-Za-z-.]+)?(\+[0-9A-Za-z-.]+)?$/;
+const ALLOWED_URL_SCHEME_REGEX = /^(https:\/\/|itms-apps:\/\/|market:\/\/)/i;
+
+function isValidSemverOrEmpty(value: string): boolean {
+  const trimmed = value.trim();
+  return trimmed === "" || SEMVER_REGEX.test(trimmed);
+}
+
+function isValidStoreUrlOrEmpty(value: string): boolean {
+  const trimmed = value.trim();
+  return trimmed === "" || ALLOWED_URL_SCHEME_REGEX.test(trimmed);
+}
+
+export const VersionManagerPortal = () => {
+  const queryClient = useQueryClient();
+  const { setRoutes, clearRoutes } = useBreadcrumb();
+  const { setIntro, clearIntro } = useIntro();
+  const {
+    setEnableMainOverflow,
+    clearEnableMainOverflow,
+    setEnableContainer,
+    clearEnableContainer,
+  } = useUI();
+
+  React.useEffect(() => {
+    setRoutes?.([
+      {
+        title: "Service Management",
+        href: "#",
+      },
+      {
+        title: "Version Control",
+        href: "/version-manager",
+      },
+    ]);
+    setIntro?.(
+      "Version Control",
+      "Manage minimum supported mobile app versions and store update links.",
+    );
+    setEnableMainOverflow?.(true);
+    setEnableContainer?.(true);
+    return () => {
+      clearRoutes?.();
+      clearIntro?.();
+      clearEnableMainOverflow?.();
+      clearEnableContainer?.();
+    };
+  }, [
+    clearEnableContainer,
+    clearEnableMainOverflow,
+    clearIntro,
+    clearRoutes,
+    setEnableContainer,
+    setEnableMainOverflow,
+    setIntro,
+    setRoutes,
+  ]);
+
+  const { configuration, isConfigurationPending, refetchConfiguration } =
+    useConfigurationByName({ name: "application" });
+
+  const paramMap = React.useMemo(() => {
+    const map = new Map<string, { id: number; value: string }>();
+    for (const param of configuration?.params ?? []) {
+      if (param.name) {
+        map.set(param.name, { id: param.id, value: param.value ?? "" });
+      }
+    }
+    return map;
+  }, [configuration]);
+
+  const initialFormState = React.useMemo<VersionFormState>(
+    () => ({
+      ios: {
+        minVersion: paramMap.get("version.ios.minVersion")?.value ?? "",
+        storeUrl: paramMap.get("version.ios.storeUrl")?.value ?? "",
+      },
+      android: {
+        minVersion: paramMap.get("version.android.minVersion")?.value ?? "",
+        storeUrl: paramMap.get("version.android.storeUrl")?.value ?? "",
+      },
+    }),
+    [paramMap],
+  );
+
+  const [formState, setFormState] =
+    React.useState<VersionFormState>(initialFormState);
+
+  React.useEffect(() => {
+    setFormState(initialFormState);
+  }, [initialFormState]);
+
+  const validationErrors = React.useMemo(() => {
+    const errors: Partial<Record<string, string>> = {};
+    for (const platform of PLATFORM_CONFIG) {
+      const values = formState[platform.key];
+      if (!isValidSemverOrEmpty(values.minVersion)) {
+        errors[`${platform.key}.minVersion`] =
+          "Must be a valid semver version (e.g. 1.0.0) or empty.";
+      }
+      if (!isValidStoreUrlOrEmpty(values.storeUrl)) {
+        errors[`${platform.key}.storeUrl`] =
+          "Must start with https://, itms-apps://, or market://.";
+      }
+    }
+    return errors;
+  }, [formState]);
+
+  const hasValidationErrors = Object.keys(validationErrors).length > 0;
+
+  const isDirty = React.useMemo(
+    () =>
+      PLATFORM_CONFIG.some(({ key }) => {
+        const current = formState[key];
+        const initial = initialFormState[key];
+        return (
+          current.minVersion.trim() !== initial.minVersion.trim() ||
+          current.storeUrl.trim() !== initial.storeUrl.trim()
+        );
+      }),
+    [formState, initialFormState],
+  );
+
+  const { mutateAsync: updateConfigs, isPending: isSaving } = useMutation({
+    mutationFn: (payload: UpdateConfigurationParameterDto[]) =>
+      api.admin.configuration.update(payload),
+    onSuccess: () => {
+      refetchConfiguration();
+      queryClient.invalidateQueries({ queryKey: ["app-version-policy"] });
+    },
+  });
+
+  const handleFieldChange = (
+    platform: PlatformKey,
+    field: keyof PlatformVersionState,
+    value: string,
+  ) => {
+    setFormState((prev) => ({
+      ...prev,
+      [platform]: {
+        ...prev[platform],
+        [field]: value,
+      },
+    }));
+  };
+
+  const handleReset = () => {
+    setFormState(initialFormState);
+    toast.info("Version settings reset to saved values");
+  };
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (hasValidationErrors) {
+      toast.error("Please fix validation errors before saving");
+      return;
+    }
+
+    const payload: UpdateConfigurationParameterDto[] = [];
+    for (const platform of PLATFORM_CONFIG) {
+      const minParam = paramMap.get(platform.minVersionParam);
+      if (minParam) {
+        payload.push({
+          id: minParam.id,
+          value: formState[platform.key].minVersion.trim(),
+        });
+      }
+      const urlParam = paramMap.get(platform.storeUrlParam);
+      if (urlParam) {
+        payload.push({
+          id: urlParam.id,
+          value: formState[platform.key].storeUrl.trim(),
+        });
+      }
+    }
+
+    if (payload.length === 0) {
+      toast.error(
+        "Version configuration parameters were not found in the application namespace",
+      );
+      return;
+    }
+
+    toast.promise(updateConfigs(payload), {
+      loading: "Saving version settings...",
+      success: "Version settings updated successfully",
+      error: (error) =>
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to update version settings",
+    });
+  };
+
+  if (isConfigurationPending) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <Spinner />
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSave} className="space-y-6 py-4">
+      <div className="grid gap-6 md:grid-cols-2">
+        {PLATFORM_CONFIG.map((platform) => {
+          const values = formState[platform.key];
+          const minVersionError =
+            validationErrors[`${platform.key}.minVersion`];
+          const storeUrlError = validationErrors[`${platform.key}.storeUrl`];
+          const hasMissingParams =
+            !paramMap.has(platform.minVersionParam) ||
+            !paramMap.has(platform.storeUrlParam);
+
+          return (
+            <Card key={platform.key}>
+              <CardHeader>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Smartphone className="h-5 w-5 text-muted-foreground" />
+                    <CardTitle>{platform.title}</CardTitle>
+                  </div>
+                  <Badge variant={values.minVersion.trim() ? "default" : "secondary"}>
+                    {values.minVersion.trim()
+                      ? `Min v${values.minVersion.trim()}`
+                      : "No minimum"}
+                  </Badge>
+                </div>
+                <CardDescription>{platform.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor={`${platform.key}-min-version`}>
+                    Minimum Supported Version
+                  </Label>
+                  <Input
+                    id={`${platform.key}-min-version`}
+                    placeholder="1.0.0"
+                    value={values.minVersion}
+                    disabled={isSaving || hasMissingParams}
+                    onChange={(e) =>
+                      handleFieldChange(
+                        platform.key,
+                        "minVersion",
+                        e.target.value,
+                      )
+                    }
+                  />
+                  {minVersionError ? (
+                    <p className="text-xs text-destructive">{minVersionError}</p>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      Semver format (X.Y.Z). Leave blank to disable forced
+                      updates.
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor={`${platform.key}-store-url`}>Store URL</Label>
+                  <Input
+                    id={`${platform.key}-store-url`}
+                    placeholder={platform.storePlaceholder}
+                    value={values.storeUrl}
+                    disabled={isSaving || hasMissingParams}
+                    onChange={(e) =>
+                      handleFieldChange(
+                        platform.key,
+                        "storeUrl",
+                        e.target.value,
+                      )
+                    }
+                  />
+                  {storeUrlError ? (
+                    <p className="text-xs text-destructive">{storeUrlError}</p>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      Allowed schemes: https://, itms-apps://, market://
+                    </p>
+                  )}
+                </div>
+
+                {hasMissingParams ? (
+                  <p className="text-xs text-amber-600 dark:text-amber-400">
+                    Configuration parameters for {platform.title} are missing in
+                    the application namespace.
+                  </p>
+                ) : null}
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleReset}
+          disabled={!isDirty || isSaving}
+        >
+          <RotateCcw className="mr-1.5 h-4 w-4" />
+          Reset
+        </Button>
+        <Button
+          type="submit"
+          disabled={!isDirty || hasValidationErrors || isSaving}
+        >
+          <Save className="mr-1.5 h-4 w-4" />
+          {isSaving ? "Saving..." : "Save Changes"}
+        </Button>
+      </div>
+    </form>
+  );
+};
