@@ -1,0 +1,43 @@
+{
+  "breadcrumbs": {
+    "serviceManagement": "Service Management",
+    "map": "Map"
+  },
+  "map": {
+    "tabs": {
+      "users": "Users",
+      "globalConfiguration": "Global Configuration"
+    },
+    "users": {
+      "searchPlaceholder": "Search users...",
+      "noMatchingUsers": "No matching users found.",
+      "emptySearchHint": "Search above to find and place a user.",
+      "selectedCount": "Selected ({{count}})",
+      "notSelectedCount": "Not Selected ({{count}})",
+      "dragOntoMap": "Drag onto map",
+      "openUserProfile": "Open user profile"
+    },
+    "configuration": {
+      "visibilityTitle": "Visibility",
+      "visibilityDescription": "Control experimental geolocation visibility rules.",
+      "positionsVisibleLabel": "Show positions to everyone",
+      "positionsVisibleDescription": "Appear in app even without an accepted request.",
+      "includeConnectedUsersLabel": "Show active session users",
+      "includeConnectedUsersDescription": "Show users actually having an active session on the map and broadcast everyone on the socket."
+    },
+    "messages": {
+      "positionsVisibleOn": "Positions are now visible to everyone in the app",
+      "positionsVisibleOff": "Positions now require an accepted request",
+      "includeConnectedOn": "Connected map users are now shown and broadcast",
+      "includeConnectedOff": "Only experimental test users are shown",
+      "visibilityError": "Failed to update visibility flag",
+      "userConnectedClickMap": "User connected — click on the map to place their position",
+      "userConnected": "User connected on map",
+      "connectError": "Failed to connect user",
+      "userDisconnected": "User disconnected from map",
+      "disconnectError": "Failed to disconnect user",
+      "locationUpdated": "User position updated on map",
+      "locationError": "Failed to update user position"
+    }
+  }
+}

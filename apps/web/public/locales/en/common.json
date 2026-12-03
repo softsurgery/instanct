@@ -62,25 +62,39 @@
       "tapToSelect": "Tap to select"
     },
     "sidebar": {
+      "adminPanel": "Admin Panel",
+      "dashboard": "Dashboard",
+      "chat": "Chat",
       "userManagement": "User Management",
       "users": "Users",
       "roles": "Roles",
       "permissions": "Permissions",
+      "serviceManagement": "Service Management",
+      "map": "Map",
       "systemReports": "System Reports",
       "feedbacks": "Feedbacks",
       "bugs": "Bugs",
       "devices": "Devices",
       "contentManagement": "Content Management",
+      "pages": "Pages",
+      "templates": "Templates",
+      "configuration": "Configuration",
+      "referenceTypes": "Reference Types",
+      "referenceParameters": "Reference Parameters",
       "resources": "Resources",
       "regions": "Regions",
       "applicationProperties": "Application Properties",
-      "auditMonitoring": "Audit & Monitoring",
+      "auditMonitoring": "Audit Monitoring",
       "logger": "Logger",
+      "bugReport": "Bug Report",
+      "feedback": "Feedback",
       "developerLogger": "Developer Logger",
       "servicesManagement": "Services Management",
       "jobs": "Jobs",
       "jobTags": "Job Tags",
-      "jobCategories": "Job Categories"
+      "jobCategories": "Job Categories",
+      "settings": "Settings",
+      "help": "Help"
     }
   }
 }

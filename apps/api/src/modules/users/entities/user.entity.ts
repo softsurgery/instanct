@@ -12,7 +12,6 @@ import {
 import { Gender } from '@softsurgery/nsa-um/enums/gender.enum';
 import { StorageEntity } from '@softsurgery/nsa-storage/entities/storage.entity';
 import { UserUploadEntity } from './user-upload.entity';
-
 import { RefParamEntity } from '@softsurgery/nsa-reference-types/entities/ref-param.entity';
 import { AbstractUserEntity } from '@softsurgery/nsa-um/entities/abstract-user.entity';
 import { GeolocationEntity } from 'src/modules/geolocation/entities/geolocation.entity';
@@ -27,12 +26,6 @@ import { SessionStatus } from '@softsurgery/nsa-sessions/enums/session-status.en
 
 @ChildEntity()
 export class UserEntity extends AbstractUserEntity {
-  @Column({ unique: true, nullable: true })
-  phone?: string;
-
-  @Column({ unique: true, nullable: true })
-  cin?: string;
-
   @Column({ type: 'text', nullable: true })
   bio?: string;
 

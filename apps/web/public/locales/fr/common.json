@@ -62,25 +62,39 @@
       "tapToSelect": "Appuyer pour sélectionner"
     },
     "sidebar": {
+      "adminPanel": "Panneau d'administration",
+      "dashboard": "Tableau de bord",
+      "chat": "Messagerie",
       "userManagement": "Gestion des utilisateurs",
       "users": "Utilisateurs",
       "roles": "Rôles",
       "permissions": "Permissions",
+      "serviceManagement": "Gestion des services",
+      "map": "Carte",
       "systemReports": "Rapports système",
       "feedbacks": "Retours",
       "bugs": "Bugs",
       "devices": "Appareils",
       "contentManagement": "Gestion de contenu",
+      "pages": "Pages",
+      "templates": "Modèles",
+      "configuration": "Configuration",
+      "referenceTypes": "Types de référence",
+      "referenceParameters": "Paramètres de référence",
       "resources": "Ressources",
       "regions": "Régions",
       "applicationProperties": "Propriétés de l'application",
       "auditMonitoring": "Audit & Surveillance",
       "logger": "Journal",
+      "bugReport": "Signalement de bug",
+      "feedback": "Retours",
       "developerLogger": "Journal Développeur",
       "servicesManagement": "Gestion des services",
       "jobs": "Postes",
       "jobTags": "Étiquettes de poste",
-      "jobCategories": "Catégories de poste"
+      "jobCategories": "Catégories de poste",
+      "settings": "Paramètres",
+      "help": "Aide"
     }
   }
 }

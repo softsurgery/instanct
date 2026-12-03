@@ -17,13 +17,15 @@ import { Button, Text } from "@softsurgery/mobile-ui";
 import { useSessionStarterFormStructure } from "./useSessionStarterFormStructure";
 import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { useSessionStore } from "@/stores/useSessionStore";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useApi } from "api-client/hooks";
+import { useObjectives, useStartSession } from "api-client/hooks";
 import React from "react";
 import { createSessionSchema } from "@/types/validations/session.validation";
-import { ServerErrorResponse, SessionType } from "api-client";
+import {
+  MapSessionPayload,
+  ServerErrorResponse,
+  SessionType,
+} from "api-client";
 import { useUserSessions } from "api-client/hooks/content/sessions/useUserSessions";
-import { useObjectives } from "api-client/hooks";
 import { objectUtils } from "@softsurgery/lib";
 import { toast } from "sonner-native";
 import { useTranslation } from "react-i18next";
@@ -36,27 +38,19 @@ export const SessionStarterPortal = ({
   className,
 }: SessionStarterPortalProps) => {
   const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
-  const api = useApi();
   const { t, i18n } = useTranslation("explore");
-  const queryClient = useQueryClient();
   const isKeyboardVisible = useKeyboardVisible();
   const sessionStore = useSessionStore();
   const setNestedSessionStore = useSessionStore((s) => s.setNested);
   const resetSessionStore = useSessionStore((s) => s.reset);
 
-  const { mutate: startSession, isPending: isStartingSessionPending } =
-    useMutation({
-      mutationFn: async () => api.session.start(sessionStore.createDto),
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: ["active-sessions"],
-        });
-        queryClient.invalidateQueries({ queryKey: ["sessions"] });
+  const { startSession, isStartingSessionPending } =
+    useStartSession<MapSessionPayload>({
+      onOptimisticStart: () => {
         toast.success(t("session.start.toasts.success.title"), {
           description: t("session.start.toasts.success.description"),
         });
         router.replace(`/main/(tabs)`);
-        sessionStore.reset();
       },
       onError: (error: ServerErrorResponse) => {
         toast.error(t("session.start.toasts.error.title"), {
@@ -118,7 +112,15 @@ export const SessionStarterPortal = ({
       sessionStore.set("errors", objectUtils.zodErrorsToNested(result.error));
       return;
     }
-    startSession();
+    startSession({
+      dto: {
+        ...sessionStore.createDto,
+        payload: {
+          objectives: [...(sessionStore.createDto.payload?.objectives ?? [])],
+        },
+      },
+      startNow: sessionStore.flags.startNow,
+    });
   };
 
   React.useEffect(() => {

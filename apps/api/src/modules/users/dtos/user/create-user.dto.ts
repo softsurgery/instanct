@@ -6,24 +6,16 @@ import {
   IsNumber,
   IsOptional,
   IsString,
-  Length,
 } from 'class-validator';
 import { CreateAbstractUserDto } from '@softsurgery/nsa-um/dtos/abstract-user/create-abstract-user.dto';
 import { Gender } from '@softsurgery/nsa-um/enums/gender.enum';
 import { UserUploadEntity } from '../../entities/user-upload.entity';
 
 export class CreateUserDto extends CreateAbstractUserDto {
-  @ApiProperty({ type: String })
+  @ApiProperty({ type: String, required: false })
   @IsString()
-  @Length(8, 20)
   @IsOptional()
-  phone?: string;
-
-  @ApiProperty({ type: String })
-  @IsString()
-  @Length(8, 8)
-  @IsOptional()
-  cin?: string;
+  declare roleId?: string;
 
   @ApiProperty({ type: String })
   @IsString()

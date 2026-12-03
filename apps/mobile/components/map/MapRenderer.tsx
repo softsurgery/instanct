@@ -7,7 +7,8 @@ import { ActivityIndicator, Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MapView from "react-native-map-clustering";
 import { Marker, Region } from "react-native-maps";
-import ActionSheet, { type ActionSheetRef } from "react-native-actions-sheet";
+import { type ActionSheetRef } from "react-native-actions-sheet";
+import { AppActionSheet } from "@softsurgery/mobile-components";
 import { useShallow } from "zustand/react/shallow";
 import {
   useColorPalette,
@@ -104,6 +105,13 @@ export const MapRenderer = ({
       ),
     [service, nearbyUsers, currentUser?.id, latitude, longitude],
   );
+
+  React.useEffect(() => {
+    const updated = service.syncUnclusteredIdsFromSuperCluster();
+    if (updated !== undefined) {
+      setUnclusteredIds(updated);
+    }
+  }, [nearbyUsersAndMyself, service]);
 
   React.useEffect(() => {
     if (!isAndroid) return;
@@ -257,9 +265,14 @@ export const MapRenderer = ({
         customMapStyle={
           colorScheme === "dark" ? AndroidDarkMapStyle : undefined
         }
+        onLayout={() => {
+          if (isAndroid) androidPulse.syncPoints();
+        }}
         onMapReady={() => {
           service.attachRefs(mapRef, superCluster);
           androidPulse.syncPoints();
+          setTimeout(() => androidPulse.syncPoints(), 300);
+          setTimeout(() => androidPulse.syncPoints(), 700);
         }}
         onRegionChange={handleRegionChange}
         onRegionChangeComplete={handleRegionChangeComplete}
@@ -322,8 +335,7 @@ export const MapRenderer = ({
                 isOnline={u.isOnline}
                 isCurrentUser={u.userId === currentUser?.id}
                 animatePulse={isActive}
-                pulseScale={iosPulse.scale}
-                pulseOpacity={iosPulse.opacity}
+                pulseStyle={iosPulse.animatedStyle}
               />
             )}
           </Marker>
@@ -332,8 +344,7 @@ export const MapRenderer = ({
 
       <AndroidPulseOverlay
         points={androidPulse.points}
-        scale={androidPulse.scale}
-        opacity={androidPulse.opacity}
+        pulseStyle={androidPulse.animatedStyle}
         visible={isActive && !androidPulse.isPaused}
         yOffset={showUsernames ? -14 : 0}
       />
@@ -345,14 +356,13 @@ export const MapRenderer = ({
         onClose={handleSingleSheetClose}
       />
 
-      <ActionSheet
+      <AppActionSheet
         ref={clusterSheetRef}
         gestureEnabled
         statusBarTranslucent
         defaultOverlayOpacity={0.45}
         onClose={() => setClusterUsers(null)}
         containerStyle={{
-          backgroundColor: palette.background,
           borderTopLeftRadius: 24,
           borderTopRightRadius: 24,
           paddingLeft: insets.left,
@@ -366,7 +376,7 @@ export const MapRenderer = ({
           onSelectUser={handleSelectUserFromCluster}
           onClose={() => clusterSheetRef.current?.hide()}
         />
-      </ActionSheet>
+      </AppActionSheet>
 
       {nearbyUsers.length > 0 && (
         <View

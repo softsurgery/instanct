@@ -32,8 +32,6 @@ export interface CreateAbstractUserDto {
 export type UpdateAbstractUserDto = Partial<CreateAbstractUserDto>;
 
 export interface ResponseUserDto extends ResponseAbstractUserDto {
-  phone?: string;
-  cin?: string;
   bio?: string;
   gender?: Gender;
   website?: string;
@@ -57,8 +55,6 @@ export interface ResponseUserDto extends ResponseAbstractUserDto {
 }
 
 export interface CreateUserDto extends CreateAbstractUserDto {
-  phone?: string;
-  cin?: string;
   bio?: string;
   gender?: Gender;
   website?: string;

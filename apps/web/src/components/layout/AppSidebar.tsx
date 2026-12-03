@@ -21,6 +21,7 @@ import {
   MessageCircle,
   MessageSquare,
   Map as MapIcon,
+  ServerCog,
 } from "lucide-react";
 import {
   Sidebar,
@@ -35,121 +36,127 @@ import {
 } from "@softsurgery/ui";
 import { NavMain } from "./NavMain";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { version } from "../../../package.json";
-
-// This is sample data.
-const data = {
-  user: {
-    name: "Admin",
-    email: "admin@example.com",
-    avatar: "/avatars/admin.jpg",
-  },
-  navMain: [
-    {
-      title: "Dashboard",
-      url: "/dashboard",
-      icon: Home,
-    },
-    {
-      title: "Chat",
-      url: "/chat",
-      icon: MessageCircle,
-    },
-    {
-      title: "User Management",
-      url: "#",
-      icon: Users,
-      items: [
-        {
-          title: "Users",
-          url: "/user-management/users",
-          icon: User,
-        },
-        {
-          title: "Roles",
-          url: "/user-management/roles",
-          icon: Shield,
-        },
-      ],
-    },
-    {
-      title: "Audit Monitoring",
-      url: "#",
-      icon: Bell,
-      items: [
-        {
-          title: "Logger",
-          url: "/audit-monitoring/logger",
-          icon: User,
-        },
-        {
-          title: "Bug Report",
-          url: "/audit-monitoring/bug-report",
-          icon: Bug,
-        },
-        {
-          title: "Feedback",
-          url: "/audit-monitoring/feedback",
-          icon: MessageSquare,
-        },
-      ],
-    },
-    {
-      title: "Content Management",
-      url: "#",
-      icon: Folder,
-      items: [
-        {
-          title: "Pages",
-          url: "/content-management/pages",
-          icon: FileText,
-        },
-        {
-          title: "Templates",
-          url: "/content-management/templates",
-          icon: FileCode2,
-        },
-        {
-          title: "Configuration",
-          url: "/content-management/configuration",
-          icon: Cog,
-        },
-        {
-          title: "Reference Types",
-          url: "/content-management/reference-types",
-          icon: Table2,
-        },
-        {
-          title: "Reference Parameters",
-          url: "/content-management/reference-parameters",
-          icon: Table,
-        },
-      ],
-    },
-
-    {
-      title: "Map Manager",
-      url: "/map-manager",
-      icon: MapIcon,
-    },
-    {
-      title: "Settings",
-      url: "/settings",
-      icon: Settings,
-    },
-    {
-      title: "Help",
-      url: "/help",
-      icon: HelpCircle,
-    },
-  ],
-};
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
+  const { t } = useTranslation("common");
+
+  const navMain = React.useMemo(
+    () => [
+      {
+        title: t("common.sidebar.dashboard", "Dashboard"),
+        url: "/dashboard",
+        icon: Home,
+      },
+      {
+        title: t("common.sidebar.chat", "Chat"),
+        url: "/chat",
+        icon: MessageCircle,
+      },
+      {
+        title: t("common.sidebar.userManagement", "User Management"),
+        url: "#",
+        icon: Users,
+        items: [
+          {
+            title: t("common.sidebar.users", "Users"),
+            url: "/user-management/users",
+            icon: User,
+          },
+          {
+            title: t("common.sidebar.roles", "Roles"),
+            url: "/user-management/roles",
+            icon: Shield,
+          },
+        ],
+      },
+      {
+        title: t("common.sidebar.serviceManagement", "Service Management"),
+        url: "#",
+        icon: ServerCog,
+        items: [
+          {
+            title: t("common.sidebar.map", "Map"),
+            url: "/map-manager",
+            icon: MapIcon,
+          },
+        ],
+      },
+      {
+        title: t("common.sidebar.contentManagement", "Content Management"),
+        url: "#",
+        icon: Folder,
+        items: [
+          {
+            title: t("common.sidebar.pages", "Pages"),
+            url: "/content-management/pages",
+            icon: FileText,
+          },
+          {
+            title: t("common.sidebar.templates", "Templates"),
+            url: "/content-management/templates",
+            icon: FileCode2,
+          },
+          {
+            title: t("common.sidebar.configuration", "Configuration"),
+            url: "/content-management/configuration",
+            icon: Cog,
+          },
+          {
+            title: t("common.sidebar.referenceTypes", "Reference Types"),
+            url: "/content-management/reference-types",
+            icon: Table2,
+          },
+          {
+            title: t(
+              "common.sidebar.referenceParameters",
+              "Reference Parameters",
+            ),
+            url: "/content-management/reference-parameters",
+            icon: Table,
+          },
+        ],
+      },
+      {
+        title: t("common.sidebar.auditMonitoring", "Audit Monitoring"),
+        url: "#",
+        icon: Bell,
+        items: [
+          {
+            title: t("common.sidebar.logger", "Logger"),
+            url: "/audit-monitoring/logger",
+            icon: User,
+          },
+          {
+            title: t("common.sidebar.bugReport", "Bug Report"),
+            url: "/audit-monitoring/bug-report",
+            icon: Bug,
+          },
+          {
+            title: t("common.sidebar.feedback", "Feedback"),
+            url: "/audit-monitoring/feedback",
+            icon: MessageSquare,
+          },
+        ],
+      },
+      {
+        title: t("common.sidebar.settings", "Settings"),
+        url: "/settings",
+        icon: Settings,
+      },
+      {
+        title: t("common.sidebar.help", "Help"),
+        url: "/help",
+        icon: HelpCircle,
+      },
+    ],
+    [t],
+  );
 
   // Transform the navMain data to include isActive state based on current path
-  const transformedNavMain = data.navMain.map((item) => ({
+  const transformedNavMain = navMain.map((item) => ({
     ...item,
     isActive:
       item.url === "#"
@@ -207,7 +214,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   <div className="flex flex-col gap-0.5 leading-none">
                     <span className="font-bold">Instanct</span>
                     <span className="text-xs text-muted-foreground">
-                      Admin Panel
+                      {t("common.sidebar.adminPanel", "Admin Panel")}
                     </span>
                   </div>
                 )}

@@ -233,9 +233,6 @@ export const BaseProfile = ({
               >
                 {user.email}
               </a>
-              {user.phone && (
-                <p className="text-sm text-muted-foreground">{user.phone}</p>
-              )}
             </div>
           </div>
         </div>

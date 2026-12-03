@@ -1,0 +1,43 @@
+{
+  "breadcrumbs": {
+    "serviceManagement": "Gestion des services",
+    "map": "Carte"
+  },
+  "map": {
+    "tabs": {
+      "users": "Utilisateurs",
+      "globalConfiguration": "Configuration globale"
+    },
+    "users": {
+      "searchPlaceholder": "Rechercher des utilisateurs...",
+      "noMatchingUsers": "Aucun utilisateur correspondant trouvé.",
+      "emptySearchHint": "Recherchez ci-dessus pour trouver et placer un utilisateur.",
+      "selectedCount": "Sélectionnés ({{count}})",
+      "notSelectedCount": "Non sélectionnés ({{count}})",
+      "dragOntoMap": "Glisser sur la carte",
+      "openUserProfile": "Ouvrir le profil de l'utilisateur"
+    },
+    "configuration": {
+      "visibilityTitle": "Visibilité",
+      "visibilityDescription": "Contrôler les règles de visibilité de la géolocalisation expérimentale.",
+      "positionsVisibleLabel": "Afficher les positions à tout le monde",
+      "positionsVisibleDescription": "Apparaître dans l'application même sans demande acceptée.",
+      "includeConnectedUsersLabel": "Afficher les utilisateurs avec session active",
+      "includeConnectedUsersDescription": "Afficher les utilisateurs ayant une session active sur la carte et diffuser tout le monde sur le socket."
+    },
+    "messages": {
+      "positionsVisibleOn": "Les positions sont désormais visibles par tout le monde dans l'application",
+      "positionsVisibleOff": "Les positions nécessitent désormais une demande acceptée",
+      "includeConnectedOn": "Les utilisateurs connectés sur la carte sont maintenant affichés et diffusés",
+      "includeConnectedOff": "Seuls les utilisateurs de test expérimentaux sont affichés",
+      "visibilityError": "Échec de la mise à jour du paramètre de visibilité",
+      "userConnectedClickMap": "Utilisateur connecté — cliquez sur la carte pour placer sa position",
+      "userConnected": "Utilisateur connecté sur la carte",
+      "connectError": "Échec de la connexion de l'utilisateur",
+      "userDisconnected": "Utilisateur déconnecté de la carte",
+      "disconnectError": "Échec de la déconnexion de l'utilisateur",
+      "locationUpdated": "Position de l'utilisateur mise à jour sur la carte",
+      "locationError": "Échec de la mise à jour de la position de l'utilisateur"
+    }
+  }
+}

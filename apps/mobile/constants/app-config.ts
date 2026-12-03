@@ -9,6 +9,14 @@ export const APP_CONFIG: AppConfigValue = {
   query: {
     staleTime: 1000 * 60 * 5, // 5 minutes
     gcTime: 1000 * 60 * 15, // garbage-collect inactive queries from RAM after 15m
-    nonPersistedQueryKeys: new Set(["checkHealth", "active-sessions"]),
+    nonPersistedQueryKeys: new Set([
+      "checkHealth",
+      "active-sessions",
+      "app-version-policy",
+    ]),
+  },
+  orientation: {
+    minScreenSize: 600,
+    allowInDev: true,
   },
 };

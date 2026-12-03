@@ -6,3 +6,5 @@ app-dev.instanct.com
 api-dev.instanct.com
 landing-dev.instanct.com
 mobile-dev.instanct.com
+client.instanct.com
+client-dev.instanct.com

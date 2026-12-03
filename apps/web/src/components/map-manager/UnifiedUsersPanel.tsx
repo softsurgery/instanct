@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "@softsurgery/ui";
 import { SearchInput, Spinner } from "@softsurgery/components";
@@ -102,6 +103,8 @@ export const UnifiedUsersPanel: React.FC<UnifiedUsersPanelProps> = ({
   onDragStartUser,
   onDragEndUser,
 }) => {
+  const { t } = useTranslation("service-management");
+
   const selectedItems = React.useMemo(
     () => (hasSearch ? items.filter((item) => Boolean(item.state)) : items),
     [hasSearch, items],
@@ -151,7 +154,7 @@ export const UnifiedUsersPanel: React.FC<UnifiedUsersPanelProps> = ({
               onDragStartUser(item.id);
             }}
             onDragEnd={() => onDragEndUser()}
-            title="Drag onto map"
+            title={t("map.users.dragOntoMap", "Drag onto map")}
             className="cursor-grab p-0.5 transition-transform hover:scale-110 active:cursor-grabbing"
           >
             <PegmanIcon size={26} />
@@ -159,7 +162,7 @@ export const UnifiedUsersPanel: React.FC<UnifiedUsersPanelProps> = ({
 
           <Link
             href={`/user-management/users/${item.id}`}
-            title="Open user profile"
+            title={t("map.users.openUserProfile", "Open user profile")}
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
             <ExternalLink className="h-4 w-4" />
@@ -194,7 +197,7 @@ export const UnifiedUsersPanel: React.FC<UnifiedUsersPanelProps> = ({
       <SearchInput
         value={searchTerm}
         onChange={onSearchTermChange}
-        placeholder="Search users..."
+        placeholder={t("map.users.searchPlaceholder", "Search users...")}
         containerClassName="mb-2"
       />
 
@@ -206,15 +209,21 @@ export const UnifiedUsersPanel: React.FC<UnifiedUsersPanelProps> = ({
         ) : items.length === 0 ? (
           <div className="rounded-md border border-dashed p-4 text-center text-xs text-muted-foreground">
             {hasSearch
-              ? "No matching users found."
-              : "Search above to find and place a user."}
+              ? t("map.users.noMatchingUsers", "No matching users found.")
+              : t(
+                  "map.users.emptySearchHint",
+                  "Search above to find and place a user.",
+                )}
           </div>
         ) : hasSearch ? (
           <div className="space-y-3">
             {selectedItems.length > 0 && (
               <div className="space-y-1">
                 <div className="px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Selected ({selectedItems.length})
+                  {t("map.users.selectedCount", {
+                    count: selectedItems.length,
+                    defaultValue: `Selected (${selectedItems.length})`,
+                  })}
                 </div>
                 {selectedItems.map(renderUserRow)}
               </div>
@@ -222,7 +231,10 @@ export const UnifiedUsersPanel: React.FC<UnifiedUsersPanelProps> = ({
             {unselectedItems.length > 0 && (
               <div className="space-y-1">
                 <div className="px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Not Selected ({unselectedItems.length})
+                  {t("map.users.notSelectedCount", {
+                    count: unselectedItems.length,
+                    defaultValue: `Not Selected (${unselectedItems.length})`,
+                  })}
                 </div>
                 {unselectedItems.map(renderUserRow)}
               </div>

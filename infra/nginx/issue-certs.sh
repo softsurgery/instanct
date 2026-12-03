@@ -18,6 +18,7 @@ docker compose -f docker-compose.yml run --rm --entrypoint certbot certbot-renew
   --agree-tos \
   --no-eff-email \
   --keep-until-expiring \
+  --expand \
   --non-interactive \
   $domains
 

@@ -12,14 +12,6 @@ import { ResponseSessionDto } from '@softsurgery/nsa-sessions/dtos/response-sess
 export class ResponseUserDto extends ResponseAbstractUserDto {
   @ApiProperty({ type: String })
   @Expose()
-  phone?: string;
-
-  @ApiProperty({ type: String })
-  @Expose()
-  cin?: string;
-
-  @ApiProperty({ type: String })
-  @Expose()
   bio?: string;
 
   @ApiProperty({ type: String, enum: Gender, example: Gender.Male })

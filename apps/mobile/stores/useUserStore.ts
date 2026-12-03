@@ -65,8 +65,6 @@ const initialState: UserData = {
     isActive: true,
     password: "",
     email: "",
-    phone: "",
-    cin: "",
     bio: "",
     gender: undefined,
     website: "",

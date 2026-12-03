@@ -16,12 +16,10 @@ import { format } from "date-fns";
 import {
   Calendar,
   Car,
-  CreditCard,
   Eye,
   EyeOff,
   FileText,
   Mail,
-  Phone,
   Shield,
   User,
 } from "lucide-react";
@@ -76,12 +74,6 @@ export const About = ({ className }: AboutProps) => {
                     </Badge>
                   )}
                 </div>
-                {user?.phone && (
-                  <div className="flex items-center gap-3 text-sm">
-                    <Phone className="h-4 w-4 text-muted-foreground" />
-                    <span>{user.phone}</span>
-                  </div>
-                )}
               </div>
             </div>
             <Separator />
@@ -103,15 +95,6 @@ export const About = ({ className }: AboutProps) => {
                         : user.gender === "Male"
                           ? t("about:male")
                           : user.gender}
-                    </span>
-                  </div>
-                )}
-                {user?.cin && (
-                  <div className="flex items-center gap-3 text-sm">
-                    <CreditCard className="h-4 w-4 text-muted-foreground" />
-                    <span>
-                      <span className="font-bold">CIN: </span>
-                      {user.cin}
                     </span>
                   </div>
                 )}

@@ -23,6 +23,7 @@ const nextI18nextConfig = {
       "role",
       "notifications",
       "content-management",
+      "service-management",
     ],
   },
   reloadOnPrerender: isDev,

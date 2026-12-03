@@ -1,5 +1,6 @@
 import React from "react";
-import { Animated, Platform, View } from "react-native";
+import { Platform, View, type StyleProp, type ViewStyle } from "react-native";
+import Animated, { type AnimatedStyle } from "react-native-reanimated";
 import { File as ExpoFile } from "expo-file-system";
 import ViewShot, { ViewShotRef } from "react-native-view-shot";
 import type { PulsePoint } from "@softsurgery/mobile-hooks";
@@ -129,21 +130,19 @@ const MarkerCaptureItem = React.memo(
 
 interface AndroidPulseOverlayProps {
   points: PulsePoint[];
-  scale: Animated.Value;
-  opacity: Animated.Value;
+  pulseStyle: StyleProp<AnimatedStyle<ViewStyle>>;
   visible: boolean;
   size?: number;
   yOffset?: number;
 }
 
 /**
- * Renders native-driver 60fps pulse rings in screen-space over MapView on Android,
+ * Renders UI-thread 60fps pulse rings in screen-space over MapView on Android,
  * avoiding Google Maps' laggy Marker bitmap re-rasterization.
  */
 export const AndroidPulseOverlay = ({
   points,
-  scale,
-  opacity,
+  pulseStyle,
   visible,
   size = 40,
   yOffset = 0,
@@ -167,19 +166,20 @@ export const AndroidPulseOverlay = ({
       {points.map((pt) => (
         <Animated.View
           key={pt.id}
-          style={{
-            position: "absolute",
-            left: pt.x - size / 2,
-            top: pt.y + yOffset - size / 2,
-            width: size,
-            height: size,
-            borderRadius: size / 2,
-            borderWidth: 2.5,
-            borderColor: "rgba(34, 197, 94, 0.85)",
-            backgroundColor: "rgba(34, 197, 94, 0.15)",
-            transform: [{ scale }],
-            opacity,
-          }}
+          style={[
+            {
+              position: "absolute",
+              left: pt.x - size / 2,
+              top: pt.y + yOffset - size / 2,
+              width: size,
+              height: size,
+              borderRadius: size / 2,
+              borderWidth: 2.5,
+              borderColor: "rgba(34, 197, 94, 0.85)",
+              backgroundColor: "rgba(34, 197, 94, 0.15)",
+            },
+            pulseStyle,
+          ]}
         />
       ))}
     </View>

@@ -284,6 +284,42 @@ export class MapRendererService {
     return ids;
   }
 
+  /**
+   * Recomputes unclustered user IDs from SuperCluster for the current region.
+   * Needed when markers change (e.g. map refresh) because ClusteredMapView only
+   * fires onMarkersChange on region changes, not on children updates.
+   * Returns a new Set if changed, null if cleared, or undefined if unchanged.
+   */
+  syncUnclusteredIdsFromSuperCluster(): Set<string> | null | undefined {
+    const clusterer = this.superClusterRef?.current;
+    const region = this.currentRegion;
+    if (!clusterer || !region || typeof clusterer.getClusters !== "function") {
+      if (this.unclusteredIds !== null) {
+        this.unclusteredIds = null;
+        return null;
+      }
+      return undefined;
+    }
+
+    const lngD =
+      region.longitudeDelta < 0
+        ? region.longitudeDelta + 360
+        : region.longitudeDelta;
+    const bBox: [number, number, number, number] = [
+      region.longitude - lngD,
+      region.latitude - region.latitudeDelta,
+      region.longitude + lngD,
+      region.latitude + region.latitudeDelta,
+    ];
+    const zoom =
+      lngD >= 40
+        ? 1
+        : Math.max(0, Math.min(20, Math.round(Math.log2(360 / lngD))));
+
+    const clusters = clusterer.getClusters(bBox, zoom);
+    return this.updateUnclusteredIds(clusters) ?? undefined;
+  }
+
   /** Projects visible, unclustered online users to screen coordinates for Android pulse overlays. */
   async resolvePulsePoints(
     nearbyUsersAndMyself: NearbyUser[],
@@ -313,14 +349,23 @@ export class MapRendererService {
       return true;
     });
 
-    return Promise.all(
+    const projected = await Promise.all(
       onlineUsers.map(async (u) => {
-        const pt = await map.pointForCoordinate({
-          latitude: u.latitude!,
-          longitude: u.longitude!,
-        });
-        return { id: u.userId, x: pt.x, y: pt.y };
+        try {
+          const pt = await map.pointForCoordinate({
+            latitude: u.latitude!,
+            longitude: u.longitude!,
+          });
+          if (pt && Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
+            return { id: u.userId, x: pt.x, y: pt.y };
+          }
+        } catch {
+          // Ignore individual projection failure while map is settling
+        }
+        return null;
       }),
     );
+
+    return projected.filter((p): p is PulsePoint => p !== null);
   }
 }

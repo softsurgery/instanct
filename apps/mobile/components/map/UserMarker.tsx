@@ -4,7 +4,8 @@ import { identifyUserAvatar } from "@/lib/user";
 import { cn } from "@softsurgery/lib";
 import { useMapStore } from "@/stores/useMapStore";
 import React from "react";
-import { Animated, Platform, View } from "react-native";
+import { Platform, View, type StyleProp, type ViewStyle } from "react-native";
+import Animated, { type AnimatedStyle } from "react-native-reanimated";
 import { Text } from "@softsurgery/mobile-ui";
 import { useRNServerImages } from "@softsurgery/mobile-hooks";
 
@@ -16,8 +17,7 @@ interface UserMarkerProps {
   isOnline?: boolean;
   isCurrentUser?: boolean;
   animatePulse?: boolean;
-  pulseScale?: Animated.Value;
-  pulseOpacity?: Animated.Value;
+  pulseStyle?: StyleProp<AnimatedStyle<ViewStyle>>;
 }
 
 export const UserMarker = React.memo(function UserMarker({
@@ -26,8 +26,7 @@ export const UserMarker = React.memo(function UserMarker({
   isOnline,
   isCurrentUser = false,
   animatePulse = true,
-  pulseScale: sharedPulseScale,
-  pulseOpacity: sharedPulseOpacity,
+  pulseStyle: sharedPulseStyle,
 }: UserMarkerProps) {
   const { width, height } = MARKER_AVATAR_SIZE;
   const activeBackgroundColor = "rgba(34,197,94,0.8)";
@@ -57,29 +56,29 @@ export const UserMarker = React.memo(function UserMarker({
   });
 
   // Pulse animation (iOS only — Android renders markers as static ViewShot bitmaps).
-  // Prefer shared driver values from MapRenderer to avoid running N concurrent Animated.loop drivers.
-  const hasSharedPulse = Boolean(sharedPulseScale && sharedPulseOpacity);
+  // Prefer shared driver values from MapRenderer to avoid running N concurrent Reanimated loops.
+  const hasSharedPulse = Boolean(sharedPulseStyle);
   const localPulse = usePulseAnimation({
     active: Boolean(isOnline) && !isAndroid && animatePulse && !hasSharedPulse,
   });
-  const scale = sharedPulseScale ?? localPulse.scale;
-  const opacity = sharedPulseOpacity ?? localPulse.opacity;
+  const pulseStyle = sharedPulseStyle ?? localPulse.animatedStyle;
 
   const onlinePulseBlock = React.useMemo(() => {
     return (
       <Animated.View
-        style={{
-          width,
-          height,
-          borderRadius: width / 2,
-          position: "absolute",
-          backgroundColor: activeBackgroundColor,
-          transform: [{ scale }],
-          opacity,
-        }}
+        style={[
+          {
+            width,
+            height,
+            borderRadius: width / 2,
+            position: "absolute",
+            backgroundColor: activeBackgroundColor,
+          },
+          pulseStyle,
+        ]}
       />
     );
-  }, [width, height, scale, opacity]);
+  }, [width, height, pulseStyle]);
 
   return (
     <View
@@ -88,7 +87,7 @@ export const UserMarker = React.memo(function UserMarker({
     >
       <View>
         {/* Online pulsing highlight (iOS only; Android uses AnimatedMarker in MapRenderer) */}
-        {isOnline && !isAndroid && animatePulse ? onlinePulseBlock : null}
+        {isOnline && !isAndroid ? onlinePulseBlock : null}
         {/* Avatar */}
         <View
           style={{

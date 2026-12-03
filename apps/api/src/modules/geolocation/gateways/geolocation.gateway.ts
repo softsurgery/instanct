@@ -24,10 +24,8 @@ import { ConfigurationNamespaces } from 'src/app/enums/configuration-namespaces.
 import { MapConfigurationParam } from 'src/app/configurations/map-configuration.enum';
 import { IQueryObject } from '@softsurgery/nsa-database';
 import { SessionService } from '@softsurgery/nsa-sessions/services/session.service';
-import {
-  UserPresenceEvent,
-  UserPresenceService,
-} from '@softsurgery/nsa-um/services/user-presence.service';
+import { UserPresenceService } from '@softsurgery/nsa-um/services/user-presence.service';
+import { UserPresenceEvent } from '@softsurgery/nsa-um/interfaces/presence/user-presence-event.interface';
 import { UserConnectionHistoryService } from '@softsurgery/nsa-auth/services/user-connection-history.service';
 import { ExperimentalGeolocationService } from '../services/experimental-geolocation.service';
 

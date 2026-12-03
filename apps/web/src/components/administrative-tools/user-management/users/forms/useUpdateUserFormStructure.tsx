@@ -5,7 +5,6 @@ import {
   FieldVariant,
   FormStructure,
   ImageFieldProps,
-  NumberFieldProps,
   PasswordFieldProps,
   SelectFieldProps,
   SelectOption,
@@ -25,17 +24,6 @@ interface useUpdateUserFormStructureProps {
 
   uploadProfilePicture: ReturnType<typeof useUploadMutation>["uploadFiles"];
   isProfilePictureUploadPending?: boolean;
-
-  uploadOfficialDocument: ReturnType<typeof useUploadMutation>["uploadFiles"];
-  isOfficialDocumentUploadPending?: boolean;
-
-  uploadDriverLicenseDocument: ReturnType<
-    typeof useUploadMutation
-  >["uploadFiles"];
-  isDriverLicenseDocumentPending?: boolean;
-
-  uploadPhotos: ReturnType<typeof useUploadMutation>["uploadFiles"];
-  isPhotosUploadPending?: boolean;
 }
 
 export const useUpdateUserFormStructure = ({
@@ -44,12 +32,6 @@ export const useUpdateUserFormStructure = ({
 
   uploadProfilePicture,
   isProfilePictureUploadPending,
-
-  uploadOfficialDocument,
-  isOfficialDocumentUploadPending,
-
-  uploadDriverLicenseDocument,
-  isDriverLicenseDocumentPending,
 }: useUpdateUserFormStructureProps) => {
   const { t } = useTranslation("user-management");
 
@@ -288,40 +270,6 @@ export const useUpdateUserFormStructure = ({
 
   // Step 2 *************************************************************************************
 
-  const phoneField: Field<NumberFieldProps> = {
-    id: "phone",
-    label: `${t("userManagement.forms.phone")}`,
-    variant: FieldVariant.NUMBER,
-    required: false,
-    placeholder: `${t("userManagement.forms.phonePlaceholder")}`,
-    description: `${t("userManagement.forms.phoneDescription")}`,
-    error: t(userStore.updateDtoErrors?.phone?.[0]),
-    props: {
-      value: Number(userStore.updateDto?.phone) || undefined,
-      onChange: (value: number) => {
-        userStore.setNested("updateDto.phone", value.toString());
-        userStore.setNested("updateDtoErrors.phone", []);
-      },
-    },
-  };
-
-  const cinField: Field<NumberFieldProps> = {
-    id: "cin",
-    label: `${t("userManagement.forms.CIN")}`,
-    variant: FieldVariant.NUMBER,
-    required: true,
-    placeholder: `${t("userManagement.forms.CINPlaceholder")}`,
-    description: `${t("userManagement.forms.CINDescription")}`,
-    error: t(userStore.updateDtoErrors?.cin?.[0]),
-    props: {
-      value: Number(userStore.updateDto?.cin) || undefined,
-      onChange: (value: number) => {
-        userStore.setNested("updateDto.cin", value.toString());
-        userStore.setNested("updateDtoErrors.cin", []);
-      },
-    },
-  };
-
   const bioField: Field<TextareaFieldProps> = {
     id: "bio",
     label: `${t("userManagement.forms.bio")}`,
@@ -390,9 +338,6 @@ export const useUpdateUserFormStructure = ({
         includeHeader: true,
         rows: [
           {
-            fields: [phoneField, cinField],
-          },
-          {
             fields: [genderField],
           },
           {
@@ -405,88 +350,9 @@ export const useUpdateUserFormStructure = ({
       },
     ],
   };
-  // Step 3 *************************************************************************************
-
-  const officialDocumentField: Field<ImageFieldProps> = {
-    id: "official-document",
-    label: t("userManagement.forms.officialDocument"),
-    variant: FieldVariant.IMAGE,
-    className: "bg-muted container w-[700px] h-[400px] my-2 rounded-lg",
-    wrapperClassName: "flex flex-col gap-2",
-    required: true,
-    description: t("userManagement.forms.officialDocumentDescription"),
-    error: t(userStore.createDtoErrors?.officialDocument?.[0]),
-    props: {
-      image: userStore.officialDocument,
-      progress: userStore.progress,
-      disabled: isOfficialDocumentUploadPending,
-      fallback: identifyUserAvatar(userStore.response),
-      onFileChange: (value) => {
-        userStore.set("officialDocument", value);
-        userStore.setNested("updateDtoErrors.officialDocumentId", []);
-      },
-      onUpload: (file, onProgress) => {
-        userStore.set("progress", 0);
-        uploadOfficialDocument({
-          files: [file],
-          onProgress: (progress: number) => {
-            userStore.set("progress", progress);
-            onProgress(progress);
-          },
-        });
-      },
-    },
-  };
-
-  const driverLicenseDocumentField: Field<ImageFieldProps> = {
-    id: "driver-license-document",
-    label: `${t("userManagement.forms.driverLicenseDocument")}`,
-    variant: FieldVariant.IMAGE,
-    className: "bg-muted container w-[700px] h-[400px] my-2 rounded-lg",
-    wrapperClassName: "flex flex-col gap-2",
-    required: true,
-    description: t("userManagement.forms.driverLicenseDocumentDescription"),
-    error: t(userStore.createDtoErrors?.driverLicenseDocument?.[0]),
-    props: {
-      image: userStore.driverLicenseDocument,
-      progress: userStore.progress,
-      disabled: isDriverLicenseDocumentPending,
-      fallback: identifyUserAvatar(userStore.response),
-      onFileChange: (value) => {
-        userStore.set("driverLicenseDocument", value);
-        userStore.setNested("updateDtoErrors.driverLicenseDocumentId", []);
-      },
-      onUpload: (file, onProgress) => {
-        userStore.set("progress", 0);
-        uploadDriverLicenseDocument({
-          files: [file],
-          onProgress: (progress: number) => {
-            userStore.set("progress", progress);
-            onProgress(progress);
-          },
-        });
-      },
-    },
-  };
-
-  const step3FormStructure: FormStructure = {
-    title: "",
-    description: "",
-    orientation: "horizontal",
-    fieldsets: [
-      {
-        title: t("userManagement.forms.step3Title"),
-        rows: [
-          { fields: [officialDocumentField] },
-          { fields: [driverLicenseDocumentField] },
-        ],
-      },
-    ],
-  };
 
   return {
     userUpdateFormStructure,
     profileUpdateFormStructure,
-    step3FormStructure,
   };
 };
