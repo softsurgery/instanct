@@ -1,5 +1,5 @@
 import { useSession } from "next-auth/react";
-import { useEmailUser } from "api-client/hooks/content/user/useEmailUser";
+import { useEmailUser } from "@softsurgery/um";
 
 export const useCurrentUser = (join?: string) => {
   const { data: session } = useSession();

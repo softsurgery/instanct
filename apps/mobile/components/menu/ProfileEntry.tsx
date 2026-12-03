@@ -1,5 +1,5 @@
 //Deprecated
-import { useCurrentUser } from "api-client/hooks";
+import { useCurrentUser } from "@softsurgery/um";
 import { identifyUser, identifyUserAvatar } from "@/lib/user";
 import { cn } from "@softsurgery/lib";
 import { router } from "expo-router";

@@ -33,7 +33,8 @@ import {
   useScreenActive,
   useScreenOrientation,
 } from "@softsurgery/mobile-hooks";
-import { useCurrentUser, useIndustries, useObjectives } from "api-client/hooks";
+import { useIndustries, useObjectives } from "api-client/hooks";
+import { useCurrentUser } from "@softsurgery/um";
 import { useLiveGeolocation } from "api-client/hooks/geolocation";
 
 const EXPLORE_JOIN = ["user", "user.industries", "user.sessions"];

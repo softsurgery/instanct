@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { ServerErrorResponse, UpdateBugDto } from "@/types";
 import { useBugReportStore } from "@/hooks/stores/useBugReportStore";
-import { useUsers } from "api-client/hooks/content/user/useUsers";
+import { useUsers } from "@softsurgery/um";
 import { FormBuilder, SelectOption } from "@softsurgery/form-builder";
 import { Button } from "@softsurgery/ui";
 import { useUpdateBugFormStructure } from "./useUpdateBugFormStructure";
@@ -30,13 +30,13 @@ interface BugUpdateFormProps {
   onCancel?: () => void;
 }
 
-export const BugUpdateForm: React.FC<BugUpdateFormProps> = ({
+export const BugUpdateForm = ({
   className,
   id,
   updateBug,
   isUpdatePending,
   onCancel,
-}) => {
+}: BugUpdateFormProps) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { t } = useTranslation("common");

@@ -1,5 +1,5 @@
 import React from "react";
-import { useCurrentUser } from "api-client/hooks";
+import { useCurrentUser } from "@softsurgery/um";
 import { identifyUser } from "@/lib/user";
 import { router } from "expo-router";
 import { Image } from "expo-image";
@@ -17,7 +17,7 @@ import { SettingRow, SettingRowProps } from "./SettingsRow";
 import { useLogout } from "@/hooks/useLogout";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner-native";
-import { useApi } from "api-client/hooks";
+import { useApi } from "@softsurgery/contexts";
 import { getAppVersionInfo } from "@/lib/app-version";
 import { type ActionSheetRef } from "react-native-actions-sheet";
 import type { ServerErrorResponse } from "api-client";

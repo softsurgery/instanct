@@ -22,7 +22,7 @@ import { SingleUserSheet } from "./SingleUserSheet";
 import { UsersMarker } from "./UsersMarker";
 import { UsersModalContent } from "./UsersModalContent";
 import { AndroidDarkMapStyle } from "./utils/AndroidDarkMapStyle";
-import { useCurrentUser } from "api-client/hooks";
+import { useCurrentUser } from "@softsurgery/um";
 import { useLiveGeolocationParameters } from "api-client/hooks/geolocation";
 import { MapModes } from "./MapModes";
 import { MapRendererService } from "./MapRendererService";

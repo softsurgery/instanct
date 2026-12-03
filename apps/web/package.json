@@ -26,6 +26,7 @@
     "@softsurgery/map-materials": "workspace:*",
     "@softsurgery/template": "workspace:*",
     "@softsurgery/ui": "workspace:*",
+    "@softsurgery/um": "workspace:*",
     "@stepperize/react": "^5.1.9",
     "@tanstack/react-query": "^5.90.5",
     "@tanstack/react-table": "^8.21.3",

@@ -4,33 +4,12 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "api-client/hooks/context": [
-        "../../packages/api-client/src/hooks/context/ApiContext.tsx"
-      ],
-      "api-client/hooks/context/ApiContext": [
-        "../../packages/api-client/src/hooks/context/ApiContext.tsx"
-      ],
       "api-client/hooks": ["../../packages/api-client/src/hooks/index.ts"],
-      "api-client/hooks/content/useRoles": [
-        "../../packages/api-client/src/hooks/user-based/useRoles.ts"
-      ],
-      "api-client/hooks/content/usePermissions": [
-        "../../packages/api-client/src/hooks/user-based/usePermissions.ts"
-      ],
       "api-client/hooks/content/useUpload": [
         "../../packages/api-client/src/hooks/content/useUpload.ts"
       ],
       "api-client/hooks/content/useUploads": [
         "../../packages/api-client/src/hooks/content/useUploads.ts"
-      ],
-      "api-client/hooks/content/user/useUsers": [
-        "../../packages/api-client/src/hooks/user-based/useUsers.ts"
-      ],
-      "api-client/hooks/content/user/useEmailUser": [
-        "../../packages/api-client/src/hooks/user-based/useEmailUser.ts"
-      ],
-      "api-client/hooks/content/users/useIdentifiedUser": [
-        "../../packages/api-client/src/hooks/user-based/useIdentifiedUser.ts"
       ],
       "api-client/hooks/content/reference-types/useRefTypes": [
         "../../packages/api-client/src/hooks/reference-types/useRefTypes.ts"

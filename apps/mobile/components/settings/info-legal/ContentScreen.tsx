@@ -9,7 +9,7 @@ import { Text } from "@softsurgery/mobile-ui";
 import { useQuery } from "@tanstack/react-query";
 import { useLayoutConfig } from "@softsurgery/contexts";
 import { View } from "react-native";
-import { useApi } from "api-client/hooks";
+import { useApi } from "@softsurgery/contexts";
 import { useTranslation } from "react-i18next";
 import React from "react";
 import { useColorPalette } from "@softsurgery/mobile-hooks";

@@ -1,6 +1,6 @@
 import React from "react";
 import { BaseProfile } from "./BaseProfile";
-import { useIdentifiedUser } from "api-client/hooks/content/users/useIdentifiedUser";
+import { useIdentifiedUser } from "@softsurgery/um";
 import { useUserStore } from "@/hooks/stores/useUserStore";
 import { useUserRefParamsStore } from "@/hooks/stores/useUserRefParamsStore";
 

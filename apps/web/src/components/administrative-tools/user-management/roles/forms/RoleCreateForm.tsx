@@ -1,7 +1,7 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import { useRoleStore } from "@/hooks/stores/useRoleStore";
-import { usePermissions } from "api-client/hooks/content/usePermissions";
+import { usePermissions } from "@softsurgery/um";
 import { useCreateRoleFormStructure } from "./useCreateRoleFormStructure";
 import { Button } from "@softsurgery/ui";
 import { Save } from "lucide-react";
@@ -14,12 +14,12 @@ interface RoleFormProps {
   isPending?: boolean;
 }
 
-export const RoleCreateForm: React.FC<RoleFormProps> = ({
+export const RoleCreateForm = ({
   className,
   roleCallback,
   cancelCallback,
   isPending,
-}) => {
+}: RoleFormProps) => {
   const roleStore = useRoleStore();
   const { permissions } = usePermissions();
   const { roleCreateFormStructure } = useCreateRoleFormStructure({

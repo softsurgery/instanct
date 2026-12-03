@@ -1,5 +1,3 @@
-export { ApiProvider, useApi, type ApiClient } from "@softsurgery/contexts";
-
 export * from "./content/useCheckHealth";
 export * from "./content/useServerUploads";
 export * from "./content/useUpload";

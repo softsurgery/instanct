@@ -13,21 +13,15 @@ import { toUpdateExperienceDto } from "./experience/toUpdateExperienceDto";
 import { toUpdateEducationDto } from "./education/toUpdateEducationDto";
 import { View, ScrollView, useWindowDimensions } from "react-native";
 import { ProfileStat } from "./ProfileStat";
-import {
-  useCurrentUser,
-  useEducations,
-  useExperiences,
-  useIdentifiedUser,
-  useIndustries,
-  useUserIndustries,
-} from "api-client/hooks";
+import { useEducations, useExperiences, useIndustries, useUserIndustries } from "api-client/hooks";
+import { useCurrentUser, useIdentifiedUser } from "@softsurgery/um";
 import { TabView, TabBar } from "react-native-tab-view";
 import { AboutTab } from "./sections/AboutTab";
 import { CareerTab } from "./sections/CareerTab";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { ProfileCover } from "./ProfileCover";
 import { toast } from "sonner-native";
-import { useApi } from "api-client/hooks";
+import { useApi } from "@softsurgery/contexts";
 import { useMutation } from "@tanstack/react-query";
 import { BaseProfileSkeleton } from "./BaseProfileSkeleton";
 import {
