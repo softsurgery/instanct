@@ -7,7 +7,6 @@ import {
 import { NotificationContext } from "@/contexts/NotificationsContext";
 import { useChat, useChatPendingSync } from "@softsurgery/chat-materials/mobile";
 import { useLiveGeolocation } from "api-client/hooks/geolocation";
-import { useNotifications } from "api-client/hooks/content/notification/useNotifications";
 import { useCheckHealth } from "api-client/hooks/content/useCheckHealth";
 import { useMobilePresence } from "@/hooks/content/users/useMobilePresence";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
@@ -16,6 +15,7 @@ import {
   NotificationConfigProvider,
   Notifications,
   useNotificationResponseNavigation,
+  useNotifications,
   type NotificationConfig,
 } from "@softsurgery/notification-materials/mobile";
 import React from "react";
