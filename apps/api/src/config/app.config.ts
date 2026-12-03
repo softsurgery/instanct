@@ -1,5 +1,5 @@
 import { registerAs } from '@nestjs/config';
-import { parseCorsOrigins } from '../utils/cors.util';
+import { parseCorsOrigins } from '@softsurgery/nsa-helpers/cors';
 
 export default registerAs('app', (): Record<string, unknown> => ({
   name: process.env.APP_NAME ?? 'Instanct API Server',

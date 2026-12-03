@@ -10,7 +10,7 @@ import { CreateUserUploadDto } from '../dtos/user-upload/create-user-upload.dto'
 import { UpdateUserUploadDto } from '../dtos/user-upload/update-user-upload.dto';
 import { AbstractUserService } from '@softsurgery/nsa-um/services/abstract-user.service';
 import { OAuthProvider } from '@softsurgery/nsa-auth/enums/oauth.enum';
-import { hashPassword } from '@softsurgery/nsa-helpers/hash.utils';
+import { hashPassword } from '@softsurgery/nsa-helpers/hash';
 import { RefParamRepository } from '@softsurgery/nsa-reference-types/repositories/ref-param.repository';
 import { RefParamEntity } from '@softsurgery/nsa-reference-types/entities/ref-param.entity';
 import { StorageService } from '@softsurgery/nsa-storage/services/storage.service';

@@ -11,7 +11,7 @@ import {
 import { useContainer } from 'class-validator';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { branding } from './utils/branding';
+import { branding } from './branding';
 import { corsConfig } from './config/cors.config';
 import { MigrationService } from '@softsurgery/nsa-database';
 

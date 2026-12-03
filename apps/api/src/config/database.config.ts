@@ -9,7 +9,7 @@ import {
   ValidateIf,
   IsBoolean,
 } from 'class-validator';
-import validateConfig from 'src/utils/validate-config';
+import validateConfig from '@softsurgery/nsa-helpers/validate-config';
 
 class EnvironmentVariablesValidator {
   @ValidateIf((envValues: Record<string, string>) => !envValues.DATABASE_URL)

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as Sentry from '@sentry/nestjs';
-import { loadEnv } from './utils/load-env';
+import { loadEnv } from '@softsurgery/nsa-helpers/load-env';
 
 // Read at runtime so package.json stays outside the TypeScript program.
 // Importing it would make tsc emit under dist/src instead of dist/.
