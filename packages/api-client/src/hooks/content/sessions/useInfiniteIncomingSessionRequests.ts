@@ -1,6 +1,6 @@
 import React from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useApi } from "../../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 
 interface useInfiniteIncomingSessionRequestsProps {
   limit?: number;

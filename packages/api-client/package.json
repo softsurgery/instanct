@@ -9,7 +9,6 @@
     ".": "./src/index.ts",
     "./hooks": "./src/hooks/index.ts",
     "./hooks/auth": "./src/hooks/auth/index.ts",
-    "./hooks/context": "./src/hooks/context/index.ts",
     "./hooks/geolocation": "./src/hooks/geolocation/index.ts",
     "./hooks/*": "./src/hooks/*.ts",
     "./hooks/*/*": "./src/hooks/*/*.ts",
@@ -37,6 +36,7 @@
     "@softsurgery/lib": "workspace:*",
     "@softsurgery/map-materials": "workspace:*",
     "@softsurgery/notification-materials": "workspace:*",
+    "@softsurgery/um": "workspace:*",
     "axios": "^1.12.2"
   },
   "peerDependencies": {

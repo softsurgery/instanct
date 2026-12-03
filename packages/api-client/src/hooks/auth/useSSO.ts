@@ -5,7 +5,7 @@ import * as AppleAuthentication from "expo-apple-authentication";
 import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { toast } from "sonner-native";
-import { useApi } from "../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 import { OAuthProvider, ServerErrorResponse } from "api-client";
 import { Platform } from "react-native";
 

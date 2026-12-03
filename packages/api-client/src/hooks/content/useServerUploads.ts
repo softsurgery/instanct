@@ -1,6 +1,6 @@
 import { useQueries } from "@tanstack/react-query";
 import React from "react";
-import { useApi } from "../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 import { Upload } from "api-client";
 
 export const useServerUploads = (ids: (number | undefined)[]) => {

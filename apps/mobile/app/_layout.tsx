@@ -46,7 +46,8 @@ import {
   shouldDehydrateQuery,
 } from "@/lib/queryClient";
 import { KeyboardProvider } from "react-native-keyboard-controller";
-import { ApiProvider } from "@/contexts/ApiContext";
+import { ApiProvider, type ApiClient } from "@softsurgery/contexts";
+import { api } from "@/lib/api";
 import { LoaderOverlay } from "@softsurgery/contexts/LoaderOverlay";
 import { usePreferencePersistStore } from "@softsurgery/hooks";
 import { useWebThemeSync } from "@softsurgery/mobile-hooks";
@@ -222,7 +223,7 @@ function RootLayout() {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <ApiProvider>
+      <ApiProvider value={api as unknown as ApiClient}>
         <PaletteProvider theme={THEME}>
           <ThemeProvider value={navTheme}>
             <PersistQueryClientProvider

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useApi } from "../../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 import {
   CreateSessionDto,
   Paginated,

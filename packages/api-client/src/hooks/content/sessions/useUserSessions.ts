@@ -1,4 +1,4 @@
-import { useApi } from "../../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 import { SessionType } from "api-client";
 import { useQuery } from "@tanstack/react-query";
 import React from "react";

@@ -1,5 +1,5 @@
 import { useQueries } from "@tanstack/react-query";
-import { useApi } from "../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 
 interface UploadResult {
   id: number;

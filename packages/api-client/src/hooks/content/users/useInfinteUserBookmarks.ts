@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import React from "react";
-import { useApi } from "../../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 
 interface UseInfiniteUserBookmarksProps {
   search?: string;
