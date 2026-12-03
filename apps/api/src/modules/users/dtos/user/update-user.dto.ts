@@ -11,6 +11,11 @@ import {
 import { Gender } from '@softsurgery/nsa-um/enums/gender.enum';
 
 export class UpdateUserDto extends UpdateAbstractUserDto {
+  @ApiProperty({ type: String, required: false })
+  @IsString()
+  @IsOptional()
+  declare roleId?: string;
+
   @ApiProperty({ type: String })
   @IsString()
   @IsOptional()

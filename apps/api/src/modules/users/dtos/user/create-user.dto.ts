@@ -12,6 +12,11 @@ import { Gender } from '@softsurgery/nsa-um/enums/gender.enum';
 import { UserUploadEntity } from '../../entities/user-upload.entity';
 
 export class CreateUserDto extends CreateAbstractUserDto {
+  @ApiProperty({ type: String, required: false })
+  @IsString()
+  @IsOptional()
+  declare roleId?: string;
+
   @ApiProperty({ type: String })
   @IsString()
   @IsOptional()

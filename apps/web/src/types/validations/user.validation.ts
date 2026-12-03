@@ -65,9 +65,13 @@ const createUserSchema = baseUserSchema
       message: "userManagement.validation.invalidPasswordLength",
     }),
     confirmPassword: z.string().optional(),
-    roleId: z.string({
-      message: "userManagement.validation.roleRequired",
-    }),
+    roleId: z
+      .string({
+        message: "userManagement.validation.roleRequired",
+      })
+      .min(1, {
+        message: "userManagement.validation.roleRequired",
+      }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "userManagement.validation.passwordMismatch",
@@ -86,9 +90,13 @@ function updateUserSchema(requirePasswordUpdate: boolean) {
             .optional()
         : z.string().optional(),
       confirmPassword: z.string().optional(),
-      roleId: z.string({
-        message: "userManagement.validation.roleRequired",
-      }),
+      roleId: z
+        .string({
+          message: "userManagement.validation.roleRequired",
+        })
+        .min(1, {
+          message: "userManagement.validation.roleRequired",
+        }),
     })
     .superRefine((data, ctx) => {
       if (requirePasswordUpdate) {
