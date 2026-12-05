@@ -53,18 +53,22 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
   const { palette } = useColorPalette();
   const { t, i18n } = useTranslation("common");
   const { t: tExplore } = useTranslation("explore");
-  const { currentUser } = useCurrentUser();
-  const { filters, dto } = useExploreFilterStore();
+  const { currentUser, isCurrentUserPending } = useCurrentUser();
+  const { filters } = useExploreFilterStore();
   const { count: notificationCount } = useNotificationContext();
   const { count: chatCount } = useChatContext();
-  const { activeSession } = useActiveMapSessionContext();
+  const { activeSession, initialized } = useActiveMapSessionContext();
   const { users: liveUsers } = useLiveGeolocation({
     enabled: Boolean(activeSession),
     join: EXPLORE_JOIN,
     subscribe: { users: true },
   });
-  useIndustries({ locale: i18n.language });
-  const { objectives } = useObjectives({ locale: i18n.language });
+  const { isIndustriesSubTypePending } = useIndustries({
+    locale: i18n.language,
+  });
+  const { objectives, isObjectivesSubTypePending } = useObjectives({
+    locale: i18n.language,
+  });
 
   const insets = useSafeAreaInsets();
   const { isLandscape } = useScreenOrientation();
@@ -105,17 +109,19 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
         (user) =>
           user.id !== currentUser?.id &&
           matchesAny(
-            dto.industry,
+            filters.industry,
             (user.industries ?? []).map((industry) => industry.id),
           ) &&
           matchesAny(
-            dto.objectives,
-            (user.sessions ?? []).flatMap(
-              (session) => session.payload?.objectives ?? [],
-            ),
+            filters.objectives,
+            user.activeSession
+              ? (user.activeSession.payload?.objectives ?? [])
+              : (user.sessions ?? []).flatMap(
+                  (session) => session.payload?.objectives ?? [],
+                ),
           ),
       ),
-    [liveUsers, currentUser?.id, dto],
+    [liveUsers, currentUser?.id, filters],
   );
 
   // Live updates replace the users array often; clamp instead of resetting so
@@ -149,7 +155,12 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
     [objectives, isScreenActive],
   );
 
-  const showCards = !!activeSession && users.length > 0;
+  const isDataReady =
+    Boolean(initialized) &&
+    !isCurrentUserPending &&
+    !isIndustriesSubTypePending &&
+    !isObjectivesSubTypePending;
+  const showCards = !!activeSession && isDataReady && users.length > 0;
   const foreground = hslToHex(palette.foreground);
   const titleColor = foreground;
   const shortcutColor = foreground;
@@ -191,8 +202,24 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
   );
 
   const renderEmptyState = () => {
+    if (!initialized) {
+      return (
+        <View className="flex-1 items-center justify-center px-4">
+          <Loader isPending={isScreenActive} />
+        </View>
+      );
+    }
+
     if (!activeSession) {
       return <SessionStarter className="px-4" isActive={isScreenActive} />;
+    }
+
+    if (!isDataReady) {
+      return (
+        <View className="flex-1 items-center justify-center px-4">
+          <Loader isPending={isScreenActive} />
+        </View>
+      );
     }
 
     return (
@@ -211,6 +238,14 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
     );
   };
 
+  const listExtraData = React.useMemo(
+    () => ({
+      activeUserId: isScreenActive ? activeUserId : null,
+      objectives,
+    }),
+    [isScreenActive, activeUserId, objectives],
+  );
+
   const renderCards = () => {
     if (!cardSize) return null;
 
@@ -218,7 +253,7 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
       <>
         <ShuffleCardList
           data={users}
-          extraData={isScreenActive ? activeUserId : null}
+          extraData={listExtraData}
           style={[StyleSheet.absoluteFill, { left: cardsLeft }]}
           width={cardSize.width}
           height={cardSize.height}
