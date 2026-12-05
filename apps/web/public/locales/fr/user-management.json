@@ -316,6 +316,8 @@
 
         "ref-params": {
           "industry": {
+            "title": "Secteurs d'activité",
+            "placeholder": "Sélectionnez des secteurs d'activité...",
             "messages": {
               "updatedSuccess": "Secteur mis à jour avec succès"
             },
