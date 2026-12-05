@@ -40,6 +40,8 @@ interface IndustryGroup {
   items: IndustryOption[];
 }
 
+const MAX_INDUSTRIES = 5;
+
 export const Industries = ({ className, userId }: IndustriesProps) => {
   const { industries: selectedIndustries, set } = useUserRefParamsStore();
   const { t } = useTranslation("user-management");
@@ -113,6 +115,7 @@ export const Industries = ({ className, userId }: IndustriesProps) => {
   };
 
   const isPending = isIndustriesPending || isMutationPending;
+  const isMaxReached = selectedIndustries.length >= MAX_INDUSTRIES;
 
   return (
     <section className={cn("flex flex-col gap-5 w-full", className)}>
@@ -135,12 +138,13 @@ export const Industries = ({ className, userId }: IndustriesProps) => {
         multiple
         disabled={isPending}
         value={selectedItems}
-        onValueChange={(nextItems: IndustryOption[]) =>
-          set(
-            "industries",
-            (nextItems ?? []).map((item) => item.value),
-          )
-        }
+        onValueChange={(nextItems: IndustryOption[]) => {
+          const nextValues = (nextItems ?? []).map((item) => item.value);
+          if (nextValues.length > MAX_INDUSTRIES) {
+            return;
+          }
+          set("industries", nextValues);
+        }}
         isItemEqualToValue={(item: IndustryOption, selected: IndustryOption) =>
           item.value === selected.value
         }
@@ -168,14 +172,18 @@ export const Industries = ({ className, userId }: IndustriesProps) => {
           </ComboboxValue>
         </ComboboxChips>
         <ComboboxContent anchor={anchorRef}>
-          <ComboboxEmpty>{tCommon("table.no_results")}</ComboboxEmpty>
+          <ComboboxEmpty>{tCommon("common.table.noResults")}</ComboboxEmpty>
           <ComboboxList>
             {(group: IndustryGroup) => (
               <ComboboxGroup key={group.value} items={group.items}>
                 <ComboboxLabel>{group.value}</ComboboxLabel>
                 <ComboboxCollection>
                   {(item: IndustryOption) => (
-                    <ComboboxItem key={item.value} value={item}>
+                    <ComboboxItem
+                      key={item.value}
+                      value={item}
+                      disabled={isPending || isMaxReached}
+                    >
                       {item.label}
                     </ComboboxItem>
                   )}

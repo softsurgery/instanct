@@ -21,6 +21,7 @@ import { useBreadcrumb, useIntro, useUI } from "@softsurgery/contexts";
 import { useDebounce } from "@softsurgery/lib";
 import { Spinner } from "@softsurgery/components";
 import { api } from "@/lib/api";
+import { useObjectives } from "api-client/hooks";
 import { ResponseUserDto } from "@/types";
 import {
   ExperimentalConnectedUserState,
@@ -53,7 +54,7 @@ const MapManagerMap = dynamic(
 ) => React.ReactElement | null;
 
 export const MapManagerPortal = () => {
-  const { t } = useTranslation("service-management");
+  const { t, i18n } = useTranslation("service-management");
   const queryClient = useQueryClient();
   const { setRoutes, clearRoutes } = useBreadcrumb();
   const { clearIntro } = useIntro();
@@ -124,6 +125,10 @@ export const MapManagerPortal = () => {
     queryFn: () => api.admin.experimentalGeolocation.getState(),
     refetchInterval: (query) =>
       query.state.data?.includeConnectedUsers ? 10000 : false,
+  });
+
+  const { objectives, isObjectivesSubTypePending } = useObjectives({
+    locale: i18n.language,
   });
 
   const trimmedSearch = debouncedSearch.trim();
@@ -308,6 +313,34 @@ export const MapManagerPortal = () => {
     },
   });
 
+  const { mutate: updateUserObjectives, isPending: isUpdatingObjectives } =
+    useMutation({
+      mutationFn: ({
+        userId,
+        objectives: nextObjectives,
+      }: {
+        userId: string;
+        objectives: number[];
+      }) =>
+        api.admin.experimentalGeolocation.updateUserObjectives(userId, {
+          objectives: nextObjectives,
+        }),
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: ["experimental-geolocation"],
+        });
+        toast.success(
+          t("map.messages.objectivesUpdated", "User objectives updated"),
+        );
+      },
+      onError: (err: ServerErrorResponse) => {
+        toast.error(
+          err?.message ||
+            t("map.messages.objectivesError", "Failed to update user objectives"),
+        );
+      },
+    });
+
   const handleMapClick = React.useCallback(
     (latitude: number, longitude: number) => {
       if (!placingUserId) return;
@@ -435,6 +468,9 @@ export const MapManagerPortal = () => {
                   isConnecting={isConnecting}
                   isDisconnecting={isDisconnecting}
                   selectedUserId={selectedUserId}
+                  objectives={objectives}
+                  isObjectivesLoading={isObjectivesSubTypePending}
+                  isUpdatingObjectives={isUpdatingObjectives}
                   onSelectUser={(item) => {
                     setSelectedUserId(item.id);
                     if (
@@ -456,6 +492,9 @@ export const MapManagerPortal = () => {
                     })
                   }
                   onDisconnectUser={(userId) => disconnectUser(userId)}
+                  onUpdateUserObjectives={(userId, nextObjectives) =>
+                    updateUserObjectives({ userId, objectives: nextObjectives })
+                  }
                   onDragStartUser={(userId) => setDraggingUserId(userId)}
                   onDragEndUser={() => setDraggingUserId(null)}
                 />

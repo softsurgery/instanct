@@ -15,7 +15,10 @@
       "selectedCount": "Selected ({{count}})",
       "notSelectedCount": "Not Selected ({{count}})",
       "dragOntoMap": "Drag onto map",
-      "openUserProfile": "Open user profile"
+      "openUserProfile": "Open user profile",
+      "objectivesLabel": "Objectives",
+      "objectivesPlaceholder": "Select objectives...",
+      "objectivesCount": "{{count}} obj."
     },
     "configuration": {
       "visibilityTitle": "Visibility",
@@ -37,7 +40,9 @@
       "userDisconnected": "User disconnected from map",
       "disconnectError": "Failed to disconnect user",
       "locationUpdated": "User position updated on map",
-      "locationError": "Failed to update user position"
+      "locationError": "Failed to update user position",
+      "objectivesUpdated": "User objectives updated",
+      "objectivesError": "Failed to update user objectives"
     }
   }
 }

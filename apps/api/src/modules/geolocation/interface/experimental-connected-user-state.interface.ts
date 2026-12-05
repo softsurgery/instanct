@@ -3,6 +3,7 @@ import type { ResponseUserDto } from 'src/modules/users/dtos/user/response-user.
 export interface ExperimentalConnectedUserSessionInfo {
   plannedStart?: Date;
   plannedEnd?: Date;
+  objectives?: number[];
 }
 
 export interface ExperimentalConnectedUserState {

@@ -5,6 +5,7 @@ import type {
   ExperimentalGeolocationState,
   UpdateExperimentalGeolocationFlagsDto,
   UpdateExperimentalGeolocationUserLocationDto,
+  UpdateExperimentalGeolocationUserObjectivesDto,
 } from "../types/experimental-geolocation";
 
 export function createExperimentalGeolocationResource(http: AxiosInstance) {
@@ -60,12 +61,24 @@ export function createExperimentalGeolocationResource(http: AxiosInstance) {
     return response.data;
   };
 
+  const updateUserObjectives = async (
+    userId: string,
+    dto: UpdateExperimentalGeolocationUserObjectivesDto,
+  ): Promise<ExperimentalConnectedUserState> => {
+    const response = await http.put<ExperimentalConnectedUserState>(
+      `/admin/experimental-geolocation/users/${userId}/objectives`,
+      dto,
+    );
+    return response.data;
+  };
+
   return {
     getState,
     updateFlags,
     connectUser,
     disconnectUser,
     updateUserLocation,
+    updateUserObjectives,
   };
 }
 

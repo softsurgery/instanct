@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNumber, IsOptional } from 'class-validator';
+import { IsArray, IsInt, IsNumber, IsOptional } from 'class-validator';
 
 export class ConnectExperimentalGeolocationUserDto {
   @ApiPropertyOptional({
@@ -16,4 +16,14 @@ export class ConnectExperimentalGeolocationUserDto {
   @IsOptional()
   @IsNumber()
   longitude?: number;
+
+  @ApiPropertyOptional({
+    description:
+      'Optional objective IDs to assign to the experimental map session',
+    type: [Number],
+  })
+  @IsOptional()
+  @IsArray()
+  @IsInt({ each: true })
+  objectives?: number[];
 }

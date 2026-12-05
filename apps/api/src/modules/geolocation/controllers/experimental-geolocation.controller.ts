@@ -12,6 +12,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ConnectExperimentalGeolocationUserDto } from '../dtos/experimental/connect-experimental-geolocation-user.dto';
 import { UpdateExperimentalGeolocationFlagsDto } from '../dtos/experimental/update-experimental-geolocation-flags.dto';
 import { UpdateExperimentalGeolocationUserLocationDto } from '../dtos/experimental/update-experimental-geolocation-user-location.dto';
+import { UpdateExperimentalGeolocationUserObjectivesDto } from '../dtos/experimental/update-experimental-geolocation-user-objectives.dto';
 import { ExperimentalGeolocationService } from '../services/experimental-geolocation.service';
 
 @ApiTags('experimental-geolocation')
@@ -58,6 +59,17 @@ export class ExperimentalGeolocationController {
       userId,
       dto.latitude,
       dto.longitude,
+    );
+  }
+
+  @Put('users/:userId/objectives')
+  async updateUserObjectives(
+    @Param('userId') userId: string,
+    @Body() dto: UpdateExperimentalGeolocationUserObjectivesDto,
+  ) {
+    return this.experimentalGeolocationService.updateUserObjectives(
+      userId,
+      dto.objectives,
     );
   }
 }
