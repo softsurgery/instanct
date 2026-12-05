@@ -42,7 +42,7 @@ export const Education = ({ className, userId }: EducationProps) => {
     mutationFn: (education: CreateEducationDto) =>
       api.education.create(userId, education),
     onSuccess: () => {
-      t("userManagement.inspect.books.experience.messages.createdSuccess");
+      toast(t("userManagement.inspect.career.education.messages.createdSuccess"));
       closeEducationCreateSheet();
       educationStore.reset();
       refetchEducations();
@@ -57,7 +57,7 @@ export const Education = ({ className, userId }: EducationProps) => {
     mutationFn: (data: { id: number; education: UpdateEducationDto }) =>
       api.education.update(data.id, data.education),
     onSuccess: () => {
-      t("userManagement.inspect.books.experience.messages.updatedSuccess");
+      toast(t("userManagement.inspect.career.education.messages.updatedSuccess"));
       refetchEducations();
       educationStore.reset();
       closeEducationUpdateSheet();
@@ -71,7 +71,7 @@ export const Education = ({ className, userId }: EducationProps) => {
   const { mutate: deleteEducation, isPending: isDeletePending } = useMutation({
     mutationFn: (id: number) => api.education.remove(id),
     onSuccess: () => {
-      toast(t("userManagement.education.messages.deletedSuccess"));
+      toast(t("userManagement.inspect.career.education.messages.deletedSuccess"));
       refetchEducations();
     },
     onError: (error: ServerErrorResponse) => {

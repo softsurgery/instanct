@@ -23,15 +23,21 @@ export const useExperienceUpdateSheet = ({
     title: (
       <div className="flex items-center gap-2">
         <Briefcase />
-        {t("userManagement.experience.sheet.updateTitle")}
+        {t("userManagement.inspect.career.experience.sheet.updateTitle")}
       </div>
     ),
-    description: t("userManagement.experience.sheet.updateDescription"),
+    description: t(
+      "userManagement.inspect.career.experience.sheet.updateDescription",
+    ),
     children: (
       <ExperienceUpdateForm
         className="mx-4"
         updateExperience={updateExperience}
         isUpdatePending={isUpdatePending}
+        onCancel={() => {
+          resetExperience?.();
+          closeExperienceUpdateSheet();
+        }}
       />
     ),
     className: "min-w-[50vw] flex flex-col flex-1 overflow-hidden",

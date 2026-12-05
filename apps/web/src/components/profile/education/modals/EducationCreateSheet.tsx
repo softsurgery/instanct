@@ -25,17 +25,21 @@ export const useEducationCreateSheet = ({
     title: (
       <div className="flex items-center gap-2">
         <GraduationCap />
-        {t("userManagement.inspect.books.education.sheet.createTitle")}
+        {t("userManagement.inspect.career.education.sheet.createTitle")}
       </div>
     ),
     description: t(
-      "userManagement.inspect.books.education.sheet.createDescription",
+      "userManagement.inspect.career.education.sheet.createDescription",
     ),
     children: (
       <EducationCreateForm
         className="mx-4"
         addEducation={addEducation}
         isAddPending={isAddPending}
+        onCancel={() => {
+          resetEducation?.();
+          closeEducationCreateSheet();
+        }}
       />
     ),
     className: "min-w-[50vw] flex flex-col flex-1 overflow-hidden",

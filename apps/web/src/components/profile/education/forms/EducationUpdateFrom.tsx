@@ -15,6 +15,7 @@ interface EducationUpdateFormProps {
   updateEducation?: (education: UpdateEducationDto) => void;
   isUpdatePending?: boolean;
   educationId?: string; // Note: Education ID is string, not number
+  onCancel?: () => void;
 }
 
 export const EducationUpdateForm: React.FC<EducationUpdateFormProps> = ({
@@ -22,6 +23,7 @@ export const EducationUpdateForm: React.FC<EducationUpdateFormProps> = ({
   updateEducation,
   isUpdatePending,
   educationId,
+  onCancel,
 }) => {
   const { t: tCommon } = useTranslation("common");
   const { t } = useTranslation("education");
@@ -63,6 +65,16 @@ export const EducationUpdateForm: React.FC<EducationUpdateFormProps> = ({
 
       {/* Controls */}
       <div className="shrink-0 flex items-center justify-end gap-2 px-4 py-3 border-t">
+        {onCancel && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={isUpdatePending}
+          >
+            {tCommon("common.buttons.cancel")}
+          </Button>
+        )}
         <Button onClick={handleSubmit} disabled={isUpdatePending}>
           <Save /> {tCommon("common.buttons.update")}
           <Spinner show={isUpdatePending} />

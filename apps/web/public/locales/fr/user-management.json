@@ -167,7 +167,7 @@
     "inspect": {
       "tabs": {
         "about": "À propos",
-        "book": "Livre",
+        "career": "Carrière",
         "activity": "Activité",
         "conversations": "Conversations",
         "notifications": "Notifications",
@@ -179,10 +179,15 @@
         "services": "Services"
       },
 
-      "books": {
+      "career": {
+        "showMore": "Voir plus",
+        "showLess": "Voir moins",
         "education": {
           "page": {
-            "title": "Formation"
+            "title": "Formation",
+            "untitled": "Formation sans titre",
+            "empty": "Aucune formation ajoutée pour le moment",
+            "addFirst": "Ajoutez votre première formation"
           },
           "messages": {
             "createdSuccess": "Formation créée avec succès",
@@ -199,6 +204,7 @@
             "startDate": "Date de début",
             "startDateDescription": "Date de début de cette formation",
             "endDate": "Date de fin",
+            "present": "Présent",
             "endDateDescription": "Date de fin de cette formation (laisser vide si en cours)",
             "description": "Description",
             "descriptionPlaceholder": "Décrivez vos études, réalisations ou spécialisation",
@@ -224,13 +230,18 @@
             "startDateFuture": "La date de début ne peut pas être dans le futur",
             "endDateBeforeStart": "La date de fin doit être postérieure à la date de début",
             "endDateFuture": "La date de fin ne peut pas être dans le futur",
-            "descriptionTooLong": "La description ne peut pas dépasser 500 caractères"
+            "descriptionTooLong": "La description ne peut pas dépasser 500 caractères",
+            "locationRequired": "Le lieu est requis lorsque le poste n'est pas en distanciel",
+            "workTypeRequired": "Le type d'emploi est requis"
           }
         },
 
         "experience": {
           "page": {
-            "title": "Expérience"
+            "title": "Expérience",
+            "untitled": "Poste sans titre",
+            "empty": "Aucune expérience professionnelle ajoutée pour le moment",
+            "addFirst": "Ajoutez votre première expérience"
           },
           "messages": {
             "createdSuccess": "Expérience créée avec succès",
@@ -247,7 +258,9 @@
             "startDate": "Date de début",
             "startDateDescription": "Date de début de ce poste",
             "endDate": "Date de fin",
+            "present": "Présent",
             "endDateDescription": "Date de fin de ce poste (laisser vide si actuel)",
+            "stillWorkHere": "Travaillez-vous toujours ici ? Si cette option est cochée, la date de fin sera définie sur « Présent ».",
             "description": "Description",
             "descriptionPlaceholder": "Décrivez vos responsabilités et réalisations",
             "descriptionDescription": "Détails sur votre rôle et vos accomplissements",
@@ -295,7 +308,9 @@
             "startDateFuture": "La date de début ne peut pas être dans le futur",
             "endDateBeforeStart": "La date de fin doit être postérieure à la date de début",
             "endDateFuture": "La date de fin ne peut pas être dans le futur",
-            "descriptionTooLong": "La description ne peut pas dépasser 500 caractères"
+            "descriptionTooLong": "La description ne peut pas dépasser 500 caractères",
+            "locationRequired": "Le lieu est requis lorsque le poste n'est pas en distanciel",
+            "workTypeRequired": "Le type d'emploi est requis"
           }
         },
 
@@ -303,6 +318,14 @@
           "industry": {
             "messages": {
               "updatedSuccess": "Secteur mis à jour avec succès"
+            },
+            "forms": {
+              "reset": "Réinitialiser"
+            }
+          },
+          "objective": {
+            "messages": {
+              "updatedSuccess": "Objectif mis à jour avec succès"
             },
             "forms": {
               "reset": "Réinitialiser"

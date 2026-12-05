@@ -1,5 +1,4 @@
 import {
-  DateFieldProps,
   Field,
   FieldVariant,
   FormStructure,
@@ -18,17 +17,16 @@ export const useCreateEducationFormStructure = ({
 }: useCreateEducationFormStructureProps) => {
   const { t } = useTranslation("user-management");
 
-  // Title field
   const titleField: Field<TextFieldProps> = {
     id: "title",
-    label: t("userManagement.inspect.books.education.forms.title"),
+    label: t("userManagement.inspect.career.education.forms.title"),
     variant: FieldVariant.TEXT,
     required: true,
     placeholder: t(
-      "userManagement.inspect.books.education.forms.titlePlaceholder",
+      "userManagement.inspect.career.education.forms.titlePlaceholder",
     ),
     description: t(
-      "userManagement.inspect.books.education.forms.titleDescription",
+      "userManagement.inspect.career.education.forms.titleDescription",
     ),
     error: t(educationStore.createDtoErrors?.title?.[0]),
     props: {
@@ -40,17 +38,16 @@ export const useCreateEducationFormStructure = ({
     },
   };
 
-  // Institution field
   const institutionField: Field<TextFieldProps> = {
     id: "institution",
-    label: t("userManagement.inspect.books.education.forms.institution"),
+    label: t("userManagement.inspect.career.education.forms.institution"),
     variant: FieldVariant.TEXT,
     required: true,
     placeholder: t(
-      "userManagement.inspect.books.education.forms.institutionPlaceholder",
+      "userManagement.inspect.career.education.forms.institutionPlaceholder",
     ),
     description: t(
-      "userManagement.inspect.books.education.forms.institutionDescription",
+      "userManagement.inspect.career.education.forms.institutionDescription",
     ),
     error: t(educationStore.createDtoErrors?.institution?.[0]),
     props: {
@@ -62,59 +59,16 @@ export const useCreateEducationFormStructure = ({
     },
   };
 
-  // Start date field
-  const startDateField: Field<DateFieldProps> = {
-    id: "startDate",
-    label: t("userManagement.inspect.books.education.forms.startDate"),
-    variant: FieldVariant.DATE,
-    required: true,
-    placeholder: "YYYY-MM-DD",
-    description: t(
-      "userManagement.inspect.books.education.forms.startDateDescription",
-    ),
-    error: t(educationStore.createDtoErrors?.startDate?.[0]),
-    props: {
-      value: educationStore.createDto.startDate || undefined,
-      onDateChange: (value: Date | null) => {
-        educationStore.setNested("createDto.startDate", value);
-        educationStore.setNested("createDtoErrors.startDate", []);
-      },
-      nullable: false,
-    },
-  };
-
-  // End date field
-  const endDateField: Field<DateFieldProps> = {
-    id: "endDate",
-    label: t("userManagement.inspect.books.education.forms.endDate"),
-    variant: FieldVariant.DATE,
-    required: false,
-    placeholder: "YYYY-MM-DD",
-    description: t(
-      "userManagement.inspect.books.education.forms.endDateDescription",
-    ),
-    error: t(educationStore.createDtoErrors?.endDate?.[0]),
-    props: {
-      value: educationStore.createDto.endDate || undefined,
-      onDateChange: (value: Date | null) => {
-        educationStore.setNested("createDto.endDate", value);
-        educationStore.setNested("createDtoErrors.endDate", []);
-      },
-      nullable: true,
-    },
-  };
-
-  // Description field
   const descriptionField: Field<TextareaFieldProps> = {
     id: "description",
-    label: t("userManagement.inspect.books.education.forms.description"),
+    label: t("userManagement.inspect.career.education.forms.description"),
     variant: FieldVariant.TEXTAREA,
     required: false,
     placeholder: t(
-      "userManagement.inspect.books.education.forms.descriptionPlaceholder",
+      "userManagement.inspect.career.education.forms.descriptionPlaceholder",
     ),
     description: t(
-      "userManagement.inspect.books.education.forms.descriptionDescription",
+      "userManagement.inspect.career.education.forms.descriptionDescription",
     ),
     error: t(educationStore.createDtoErrors?.description?.[0]),
     props: {
@@ -132,12 +86,11 @@ export const useCreateEducationFormStructure = ({
     orientation: "horizontal",
     fieldsets: [
       {
-        title: t("userManagement.inspect.books.education.forms.title"),
+        title: "",
         description: "",
-        includeHeader: true,
         rows: [
-          { fields: [titleField, institutionField] },
-          { fields: [startDateField, endDateField] },
+          { fields: [titleField] },
+          { fields: [institutionField] },
           { fields: [descriptionField] },
         ],
       },

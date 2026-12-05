@@ -5,7 +5,7 @@ import {
   Settings as SettingsIcon,
   MessageSquare,
   BellIcon,
-  BookUser,
+  Briefcase,
   Smartphone,
   Wifi,
 } from "lucide-react";
@@ -28,7 +28,7 @@ import { Notifications } from "../audit-monitoring/notifications/Notifications";
 import { useTranslation } from "react-i18next";
 import { useCurrentUser } from "@/hooks/content/user/useCurrentUser";
 import { api } from "@/lib/api";
-import { Book } from "./cards/Book";
+import { Career } from "./cards/Career";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRouter } from "next/router";
 import { Edit } from "lucide-react";
@@ -122,10 +122,10 @@ export const BaseProfile = ({
       content: <About />,
     },
     {
-      value: "book",
-      label: t("userManagement.inspect.tabs.book"),
-      icon: BookUser,
-      content: <Book />,
+      value: "career",
+      label: t("userManagement.inspect.tabs.career"),
+      icon: Briefcase,
+      content: <Career />,
     },
     {
       value: "activity",

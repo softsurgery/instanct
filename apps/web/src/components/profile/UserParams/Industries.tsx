@@ -37,7 +37,7 @@ export const Industries = ({ className, userId }: IndustriesProps) => {
       onSuccess: () => {
         toast.success(
           t(
-            "userManagement.inspect.books.ref-params.industry.messages.updatedSuccess",
+            "userManagement.inspect.career.ref-params.industry.messages.updatedSuccess",
           ),
         );
       },

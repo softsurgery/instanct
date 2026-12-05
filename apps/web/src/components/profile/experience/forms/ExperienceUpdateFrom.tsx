@@ -14,12 +14,14 @@ interface ExperienceUpdateFormProps {
   className?: string;
   updateExperience?: (experience: UpdateExperienceDto) => void;
   isUpdatePending?: boolean;
+  onCancel?: () => void;
 }
 
 export const ExperienceUpdateForm: React.FC<ExperienceUpdateFormProps> = ({
   className,
   updateExperience,
   isUpdatePending,
+  onCancel,
 }) => {
   const { t: tCommon } = useTranslation("common");
   const experienceStore = useExperienceStore();
@@ -62,6 +64,16 @@ export const ExperienceUpdateForm: React.FC<ExperienceUpdateFormProps> = ({
 
       {/* Controls */}
       <div className="shrink-0 flex items-center justify-end gap-2 px-4 py-3 border-t">
+        {onCancel && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={isUpdatePending}
+          >
+            {tCommon("common.buttons.cancel")}
+          </Button>
+        )}
         <Button onClick={handleSubmit} disabled={isUpdatePending}>
           <Save /> {tCommon("common.buttons.update")}
           <Spinner show={isUpdatePending} />

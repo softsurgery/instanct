@@ -23,12 +23,14 @@ export const useExperienceDeleteDialog = ({
   } = useDialog({
     title: (
       <div className="leading-normal">
-        {t("userManagement.experience.dialogs.deleteTitle")}{" "}
+        {t("userManagement.inspect.career.experience.dialogs.deleteTitle")}{" "}
         <span className="font-light">{experienceTitle}</span> ?
       </div>
     ),
     description: (
-      <div>{t("userManagement.experience.dialogs.deleteDescription")}</div>
+      <div>
+        {t("userManagement.inspect.career.experience.dialogs.deleteDescription")}
+      </div>
     ),
     children: (
       <div>

@@ -4,47 +4,50 @@ const baseEducationSchema = z.object({
   title: z
     .string()
     .min(2, {
-      message: "education.validation.titleTooShort",
+      message: "userManagement.inspect.career.education.validation.titleTooShort",
     })
     .max(100, {
-      message: "education.validation.titleTooLong",
+      message: "userManagement.inspect.career.education.validation.titleTooLong",
     }),
   institution: z
     .string()
     .min(2, {
-      message: "education.validation.institutionTooShort",
+      message: "userManagement.inspect.career.education.validation.institutionTooShort",
     })
     .max(100, {
-      message: "education.validation.institutionTooLong",
+      message: "userManagement.inspect.career.education.validation.institutionTooLong",
     }),
   startDate: z
     .preprocess(
       (value) =>
-        value === null || value === "" ? null : new Date(value as string),
-      z.date({
-        message: "education.validation.startDateRequired",
-      }),
+        value === null || value === "" || value === undefined
+          ? null
+          : new Date(value as string),
+      z.union([z.date(), z.null()]),
     )
     .refine(
       (date) => {
-        if (!date) return false;
+        if (!date) return true;
         return date <= new Date();
       },
       {
-        message: "education.validation.startDateFuture",
+        message: "userManagement.inspect.career.education.validation.startDateFuture",
       },
-    ),
+    )
+    .optional(),
   endDate: z
     .preprocess(
       (value) =>
-        value === null || value === "" ? null : new Date(value as string),
+        value === null || value === "" || value === undefined
+          ? null
+          : new Date(value as string),
       z.union([z.date(), z.null()]),
     )
     .optional(),
   description: z
     .string()
     .max(500, {
-      message: "education.validation.descriptionTooLong",
+      message: "userManagement.inspect.career.education.validation.descriptionTooLong",
     })
     .optional(),
 });
@@ -52,13 +55,13 @@ const baseEducationSchema = z.object({
 const createEducationSchema = baseEducationSchema
   .refine(
     (data) => {
-      if (data.endDate) {
+      if (data.endDate && data.startDate) {
         return data.endDate > data.startDate;
       }
       return true;
     },
     {
-      message: "education.validation.endDateBeforeStart",
+      message: "userManagement.inspect.career.education.validation.endDateBeforeStart",
       path: ["endDate"],
     },
   )
@@ -70,7 +73,7 @@ const createEducationSchema = baseEducationSchema
       return true;
     },
     {
-      message: "education.validation.endDateFuture",
+      message: "userManagement.inspect.career.education.validation.endDateFuture",
       path: ["endDate"],
     },
   );
@@ -78,13 +81,13 @@ const createEducationSchema = baseEducationSchema
 const updateEducationSchema = baseEducationSchema
   .refine(
     (data) => {
-      if (data.endDate) {
+      if (data.endDate && data.startDate) {
         return data.endDate > data.startDate;
       }
       return true;
     },
     {
-      message: "education.validation.endDateBeforeStart",
+      message: "userManagement.inspect.career.education.validation.endDateBeforeStart",
       path: ["endDate"],
     },
   )
@@ -96,7 +99,7 @@ const updateEducationSchema = baseEducationSchema
       return true;
     },
     {
-      message: "education.validation.endDateFuture",
+      message: "userManagement.inspect.career.education.validation.endDateFuture",
       path: ["endDate"],
     },
   );

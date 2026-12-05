@@ -170,7 +170,7 @@
     "inspect": {
       "tabs": {
         "about": "About",
-        "book": "Book",
+        "career": "Career",
         "activity": "Activity",
         "conversations": "Conversations",
         "notifications": "Notifications",
@@ -181,10 +181,15 @@
       "stats": {
         "services": "Services"
       },
-      "books": {
+      "career": {
+        "showMore": "Show more",
+        "showLess": "Show less",
         "education": {
           "page": {
-            "title": "Education"
+            "title": "Education",
+            "untitled": "Untitled Education",
+            "empty": "No education added yet",
+            "addFirst": "Add your first education"
           },
           "messages": {
             "createdSuccess": "Education created successfully",
@@ -201,6 +206,7 @@
             "startDate": "Start Date",
             "startDateDescription": "When you started this education",
             "endDate": "End Date",
+            "present": "Present",
             "endDateDescription": "When you completed this education (leave empty if current)",
             "description": "Description",
             "descriptionPlaceholder": "Describe your studies, achievements, or specialization",
@@ -226,13 +232,18 @@
             "startDateFuture": "Start date cannot be in the future",
             "endDateBeforeStart": "End date must be after start date",
             "endDateFuture": "End date cannot be in the future",
-            "descriptionTooLong": "Description cannot exceed 500 characters"
+            "descriptionTooLong": "Description cannot exceed 500 characters",
+            "locationRequired": "Location is required when not remote",
+            "workTypeRequired": "Employment type is required"
           }
         },
 
         "experience": {
           "page": {
-            "title": "Experience"
+            "title": "Experience",
+            "untitled": "Untitled Position",
+            "empty": "No work experience added yet",
+            "addFirst": "Add your first experience"
           },
           "messages": {
             "createdSuccess": "Experience created successfully",
@@ -249,7 +260,9 @@
             "startDate": "Start Date",
             "startDateDescription": "When you started this position",
             "endDate": "End Date",
+            "present": "Present",
             "endDateDescription": "When you left this position (leave empty if current)",
+            "stillWorkHere": "Currently work here? If checked, the end date will be set to 'Present'",
             "description": "Description",
             "descriptionPlaceholder": "Describe your responsibilities and achievements",
             "descriptionDescription": "Details about your role and accomplishments",
@@ -297,7 +310,9 @@
             "startDateFuture": "Start date cannot be in the future",
             "endDateBeforeStart": "End date must be after start date",
             "endDateFuture": "End date cannot be in the future",
-            "descriptionTooLong": "Description cannot exceed 500 characters"
+            "descriptionTooLong": "Description cannot exceed 500 characters",
+            "locationRequired": "Location is required when not remote",
+            "workTypeRequired": "Employment type is required"
           }
         },
 

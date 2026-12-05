@@ -25,15 +25,21 @@ export const useExperienceCreateSheet = ({
     title: (
       <div className="flex items-center gap-2">
         <Briefcase />
-        {t("userManagement.experience.sheet.createTitle")}
+        {t("userManagement.inspect.career.experience.sheet.createTitle")}
       </div>
     ),
-    description: t("userManagement.experience.sheet.createDescription"),
+    description: t(
+      "userManagement.inspect.career.experience.sheet.createDescription",
+    ),
     children: (
       <ExperienceCreateForm
         className="mx-4"
         addExperience={addExperience}
         isAddPending={isAddPending}
+        onCancel={() => {
+          resetExperience?.();
+          closeExperienceCreateSheet();
+        }}
       />
     ),
     className: "min-w-[50vw] flex flex-col flex-1 overflow-hidden",
