@@ -1,6 +1,7 @@
 import * as AuthSession from "expo-auth-session";
 import type {
   ClientAuthResource,
+  RequestClientCompleteOAuthDto,
   RequestClientOAuthDto,
   RequestClientSignInDto,
   RequestClientUpdateMailDto,
@@ -38,6 +39,20 @@ export function bindMobileClientAuth(clientAuth: ClientAuthResource) {
       const deviceInfo = getClientDeviceInfo();
       const macAddress = await getDeviceMacAddress();
       const response = await clientAuth.ssoSignIn({
+        device: deviceInfo.device,
+        os: deviceInfo.os,
+        ...payload,
+        macAddress: payload.macAddress || macAddress,
+      });
+      if (response.access_token && response.refresh_token) {
+        saveClientTokens(response.access_token, response.refresh_token);
+      }
+      return response;
+    },
+    completeSsoSignUp: async (payload: RequestClientCompleteOAuthDto) => {
+      const deviceInfo = getClientDeviceInfo();
+      const macAddress = await getDeviceMacAddress();
+      const response = await clientAuth.completeSsoSignUp({
         device: deviceInfo.device,
         os: deviceInfo.os,
         ...payload,

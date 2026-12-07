@@ -1,6 +1,7 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { UserService } from './user.service';
 import { RequestClientSpecializedSignUpDto } from '../dtos/custom-auth/request-client-specialized-signup.dto';
+import { RequestSpecializedCompleteOAuthDto } from '../dtos/custom-auth/request-specialized-complete-oauth.dto';
 import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
 import { MailService } from '@softsurgery/nsa-mail/services/mail.service';
 import { ClientAuthService } from '@softsurgery/nsa-auth/services/client-auth.service';
@@ -56,5 +57,14 @@ export class CustomAuthService extends ClientAuthService {
     } catch (error) {
       throw new BadRequestException(`User registration failed: ${error}`);
     }
+  }
+
+  async extendedCompleteOAuth(request: RequestSpecializedCompleteOAuthDto) {
+    const { industries, ...rest } = request;
+    const result = await super.completeOAuth(rest);
+    if (result.user?.id && industries && industries.length > 0) {
+      await this.userService.updateIndustries(result.user.id, industries);
+    }
+    return result;
   }
 }

@@ -1,9 +1,21 @@
 import type { OAuthProvider } from "./auth";
 import type { ResponseUserDto } from "./user-management";
 
+export interface PendingSsoProfile {
+  ssoToken: string;
+  provider: OAuthProvider;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  username?: string;
+  pictureUrl?: string;
+}
+
 export interface ResponseClientSigninDto {
   access_token: string;
   refresh_token: string;
+  isNewUser?: boolean;
+  pendingProfile?: PendingSsoProfile;
 }
 
 export interface RequestClientSignInDto {
@@ -54,6 +66,19 @@ export interface RequestClientOAuthDto {
   codeVerifier?: string;
   firstName?: string;
   lastName?: string;
+  deferCreation?: boolean;
+  device?: string;
+  os?: string;
+  macAddress?: string;
+}
+
+export interface RequestClientCompleteOAuthDto {
+  ssoToken: string;
+  firstName?: string;
+  lastName?: string;
+  username?: string;
+  pictureId?: number;
+  industries?: number[];
   device?: string;
   os?: string;
   macAddress?: string;

@@ -40,6 +40,7 @@ interface useSignUpFormStructureProps {
   isProfilePictureUploadPending: boolean;
   onPickStart?: () => void;
   onPickEnd?: () => void;
+  includeCredentials?: boolean;
 }
 
 export const useSignUpFormStructure = ({
@@ -52,6 +53,7 @@ export const useSignUpFormStructure = ({
   isProfilePictureUploadPending,
   onPickStart,
   onPickEnd,
+  includeCredentials = true,
 }: useSignUpFormStructureProps) => {
   const { t } = useTranslation("auth");
 
@@ -261,14 +263,16 @@ export const useSignUpFormStructure = ({
         rows: [
           {
             id: 1,
-            fields: [
-              firstnameField,
-              lastnameField,
-              emailField,
-              usernameField,
-              passwordField,
-              confirmPasswordField,
-            ],
+            fields: includeCredentials
+              ? [
+                  firstnameField,
+                  lastnameField,
+                  emailField,
+                  usernameField,
+                  passwordField,
+                  confirmPasswordField,
+                ]
+              : [firstnameField, lastnameField],
           },
         ],
       },
