@@ -71,6 +71,7 @@ export const SigninLayout = ({ className }: SigninProps) => {
         classNames={{
           wrapper: applicationHeaderClassNames.wrapper,
         }}
+        title={t("auth.signIn.headerTitle")}
         titleVariant="large"
         reverse
         shortcuts={[

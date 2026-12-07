@@ -201,6 +201,7 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
         classNames={{
           wrapper: applicationHeaderClassNames.wrapper,
         }}
+        title={t("auth.signUp.title")}
         titleVariant="large"
         reverse
         shortcuts={[
@@ -211,11 +212,12 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
         ]}
       />
       <View className="flex-1 rounded-b-xl">
-        <View className={cn("flex-1", className)}>
+        <View className={cn("flex-1 ")}>
           <Stepper
             classNames={{
               wrapper: "px-2",
               controlsWrapper: isLandscape ? "pb-2" : "pb-8",
+              progressWrapper: "pb-8",
             }}
             steps={[
               {
