@@ -21,7 +21,8 @@
       },
       "descriptions": {
         "objectives": "Select the objectives you're looking for.",
-        "industries": "Select the industries you're interested in."
+        "industries": "Select the industries you're interested in.",
+        "matchAny": "Match either objectives or industries instead of requiring both."
       },
       "toasts": {
         "filtersApplied": "Filters applied successfully",

@@ -6,6 +6,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 export interface Filter {
   objectives: number[];
   industry: number[];
+  matchAny: boolean;
 }
 
 export interface ExploreFilterData {
@@ -28,6 +29,7 @@ export interface ExploreFilterStore extends ExploreFilterData {
 const emptyFilter: Filter = {
   objectives: [],
   industry: [],
+  matchAny: false,
 };
 
 const initialState: ExploreFilterData = {

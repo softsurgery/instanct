@@ -6,17 +6,17 @@ import { IconMessageChatbot } from "@tabler/icons-react-native";
 import { router } from "expo-router";
 import { ArrowDownNarrowWide, Bell, CalendarCog } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import {
-  LayoutChangeEvent,
-  StyleSheet,
-  View,
-} from "react-native";
+import { LayoutChangeEvent, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { UserCard } from "./UserCard";
 import { Text } from "@softsurgery/mobile-ui";
 import { SessionCountdown } from "../session/SessionCountdown";
 import { SessionStarter } from "../session/SessionStarter";
 import { useExploreFilterStore } from "@/stores/userExploreFilterStore";
+import {
+  filterExploreUsers,
+  getExploreFilterCount,
+} from "./users-filter/explore-filters";
 import {
   ApplicationHeader,
   NotFound,
@@ -44,9 +44,6 @@ interface ExplorePortalProps {
 }
 
 type Size = { width: number; height: number };
-
-const matchesAny = (targets: number[] | undefined, values: number[]) =>
-  !targets?.length || values.some((value) => targets.includes(value));
 
 export const ExplorePortal = ({ className }: ExplorePortalProps) => {
   const isScreenActive = useScreenActive();
@@ -100,27 +97,10 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
     [size, cardsLeft],
   );
 
-  const filterCount =
-    (filters.industry?.length ?? 0) + (filters.objectives?.length ?? 0);
+  const filterCount = getExploreFilterCount(filters);
 
   const users = React.useMemo(
-    () =>
-      liveUsers.filter(
-        (user) =>
-          user.id !== currentUser?.id &&
-          matchesAny(
-            filters.industry,
-            (user.industries ?? []).map((industry) => industry.id),
-          ) &&
-          matchesAny(
-            filters.objectives,
-            user.activeSession
-              ? (user.activeSession.payload?.objectives ?? [])
-              : (user.sessions ?? []).flatMap(
-                  (session) => session.payload?.objectives ?? [],
-                ),
-          ),
-      ),
+    () => filterExploreUsers(liveUsers, filters, currentUser?.id),
     [liveUsers, currentUser?.id, filters],
   );
 
