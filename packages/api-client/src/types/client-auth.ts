@@ -52,6 +52,8 @@ export interface RequestClientOAuthDto {
   idToken: string;
   redirectUri?: string;
   codeVerifier?: string;
+  firstName?: string;
+  lastName?: string;
   device?: string;
   os?: string;
   macAddress?: string;

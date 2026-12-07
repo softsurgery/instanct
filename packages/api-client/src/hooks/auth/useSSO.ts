@@ -2,6 +2,7 @@ import React from "react";
 import * as AuthSession from "expo-auth-session";
 import * as WebBrowser from "expo-web-browser";
 import * as AppleAuthentication from "expo-apple-authentication";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { toast } from "sonner-native";
@@ -105,17 +106,23 @@ export function useSSO() {
       idToken,
       codeVerifier,
       redirectUri,
+      firstName,
+      lastName,
     }: {
       provider: OAuthProvider;
       idToken: string;
       codeVerifier?: string;
       redirectUri?: string;
+      firstName?: string;
+      lastName?: string;
     }) => {
       return api.clientAuth.ssoSignIn({
         provider,
         idToken,
         codeVerifier,
         redirectUri,
+        firstName,
+        lastName,
       });
     },
     onSuccess: () => {
@@ -245,10 +252,43 @@ export function useSSO() {
         });
 
         if (credential.identityToken) {
+          // Apple only returns fullName on the first authorization; cache it per Apple user ID
+          // so retries or subsequent logins can still populate missing profile fields.
+          let firstName = credential.fullName?.givenName?.trim() || undefined;
+          let lastName = credential.fullName?.familyName?.trim() || undefined;
+          const cacheKey = credential.user
+            ? `apple_user_name_${credential.user}`
+            : null;
+
+          if (cacheKey) {
+            try {
+              if (firstName || lastName) {
+                await AsyncStorage.setItem(
+                  cacheKey,
+                  JSON.stringify({ firstName, lastName }),
+                );
+              } else {
+                const cached = await AsyncStorage.getItem(cacheKey);
+                if (cached) {
+                  const parsed = JSON.parse(cached) as {
+                    firstName?: string;
+                    lastName?: string;
+                  };
+                  firstName = parsed.firstName || undefined;
+                  lastName = parsed.lastName || undefined;
+                }
+              }
+            } catch {
+              // Non-fatal: proceed with whatever Apple returned
+            }
+          }
+
           performSSOSignIn({
             provider: OAuthProvider.APPLE,
             idToken: credential.identityToken,
             redirectUri: backendRedirectUri,
+            firstName,
+            lastName,
           });
         } else {
           toast.error("Failed to obtain Apple credentials.");
