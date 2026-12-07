@@ -106,6 +106,11 @@ export function createUserResource(http: AxiosInstance) {
     return response.data;
   };
 
+  const destroy = async (userId?: string): Promise<ResponseUserDto> => {
+    const response = await http.delete(`/admin/user/destroy/${userId}`);
+    return response.data;
+  };
+
   const hasPermissions = async (
     userId?: string,
     permissions?: string[],
@@ -161,6 +166,7 @@ export function createUserResource(http: AxiosInstance) {
     approve,
     disapprove,
     remove,
+    destroy,
     hasPermissions,
     updateIndustries,
     updateObjectives,

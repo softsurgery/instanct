@@ -255,6 +255,20 @@ export class UserController {
     return toDto(ResponseConfigurationNamespaceDto, config);
   }
 
+  @Delete('destroy/:id')
+  @LogEvent(EventType.USER_DELETE)
+  async destroy(
+    @Param('id') id: string,
+    @Request() req: AdvancedRequest,
+  ): Promise<ResponseUserDto | null> {
+    const user = await this.userService.destroy(id);
+    req.logInfo = {
+      targetUserId: user?.id || id,
+      targetName: identifyUser(user),
+    };
+    return toDto(ResponseUserDto, user);
+  }
+
   @Delete(':id')
   @LogEvent(EventType.USER_DELETE)
   async delete(

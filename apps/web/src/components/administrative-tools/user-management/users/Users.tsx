@@ -8,12 +8,13 @@ import { toast } from "sonner";
 import { useUserColumns } from "./columns";
 import { DataTable } from "@softsurgery/datatable-builder";
 import { useUserDeleteDialog } from "./modals/UserDeleteDialog";
+import { useUserDestroyDialog } from "./modals/UserDestroyDialog";
 import { useActivateUserDialog } from "./modals/UserActivateDialog";
 import { useDeactivateUserDialog } from "./modals/UserDeactivateDialog";
 import { useUserStore } from "@/hooks/stores/useUserStore";
 import { ResponseUserDto, ServerErrorResponse } from "@/types";
 import { useIntro } from "@softsurgery/contexts";
-import { ArrowDown, ArrowUp, BellPlus } from "lucide-react";
+import { ArrowDown, ArrowUp, BellPlus, Flame } from "lucide-react";
 import { useApproveUserDialog } from "./modals/UserApproveDialog";
 import { useDisapproveUserDialog } from "./modals/UserDisapproveDialog";
 import { useTranslation } from "react-i18next";
@@ -112,6 +113,17 @@ export const Users = ({ className }: UsersProps) => {
     onError: (error) => toast(error.message),
   });
 
+  const { mutate: destroyUser, isPending: isDestroyPending } = useMutation({
+    mutationFn: (id?: string) => api.admin.user.destroy(id),
+    onSuccess: () => {
+      toast(t("userManagement.messages.userDestroyedSuccess"));
+      refetchUsers();
+    },
+    onError: (error: ServerErrorResponse) => {
+      toast.error(error.response?.data?.message || error.message);
+    },
+  });
+
   const { mutate: activateUser, isPending: isActivationPending } = useMutation({
     mutationFn: (id?: string) => api.admin.user.activate(id),
     onSuccess: () => {
@@ -162,6 +174,12 @@ export const Users = ({ className }: UsersProps) => {
     userFullname: `${userStore.response?.firstName} - ${userStore.response?.lastName}`,
     deleteUser: () => deleteUser(userStore.response?.id),
     isDeletePending: isDeletionPending,
+  });
+
+  const { destroyUserDialog, openDestroyUserDialog } = useUserDestroyDialog({
+    userFullname: `${userStore.response?.firstName} - ${userStore.response?.lastName}`,
+    destroyUser: () => destroyUser(userStore.response?.id),
+    isDestroyPending,
   });
 
   const { activateUserDialog, openActivateUserDialog } = useActivateUserDialog({
@@ -248,6 +266,12 @@ export const Users = ({ className }: UsersProps) => {
           actionIcon: <BellPlus />,
           isActionVisible: () => true,
         },
+        {
+          actionCallback: openDestroyUserDialog,
+          actionLabel: t("userManagement.page.destroyUser"),
+          actionIcon: <Flame className="text-destructive" />,
+          isActionVisible: () => true,
+        },
       ],
     },
     //search, filtering, sorting & paging
@@ -286,6 +310,7 @@ export const Users = ({ className }: UsersProps) => {
         isPending={isPending}
       />
       {deleteUserDialog}
+      {destroyUserDialog}
       {activateUserDialog}
       {deactivateUserDialog}
       {approveUserDialog}

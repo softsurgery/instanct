@@ -221,4 +221,34 @@ export class UserService extends AbstractUserService {
     await this.userRepository.softDelete(id);
     return user;
   }
+
+  /**
+   * Permanently destroys a user and all associated records across the database.
+   */
+  @Transactional()
+  override async destroy(id: string): Promise<UserEntity> {
+    const user = await this.userRepository.findOne({
+      where: { id },
+      withDeleted: true,
+    });
+    if (!user) throw new UserNotFoundException();
+
+    const extraUploadIds = await this.userRepository.findUserUploadIds(id);
+    const uploadIds = [user.pictureId, user.coverId, ...extraUploadIds].filter(
+      (uploadId): uploadId is number => typeof uploadId === 'number',
+    );
+
+    await this.userRepository.destroy(id);
+
+    const uniqueUploadIds = Array.from(new Set(uploadIds));
+    if (uniqueUploadIds.length > 0) {
+      try {
+        await this.storageService.deleteMany(uniqueUploadIds);
+      } catch {
+        // Ignore missing/already-deleted storage assets
+      }
+    }
+
+    return user;
+  }
 }
