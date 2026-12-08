@@ -966,6 +966,9 @@ importers:
       '@softsurgery/map-materials':
         specifier: workspace:*
         version: link:../softsurgery-abstractions/map-materials
+      '@softsurgery/mobile-lib':
+        specifier: workspace:*
+        version: link:../softsurgery-abstractions/mobile-lib
       '@softsurgery/notification-materials':
         specifier: workspace:*
         version: link:../softsurgery-abstractions/notification-materials
@@ -1704,6 +1707,9 @@ importers:
       expo:
         specifier: 58.1.0
         version: 58.1.0(76fd30e6d82fefbe093381ca51c59d5b)
+      expo-application:
+        specifier: '*'
+        version: 58.1.2(expo@58.1.0)
       expo-constants:
         specifier: 58.0.16
         version: 58.0.16(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@5.9.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)

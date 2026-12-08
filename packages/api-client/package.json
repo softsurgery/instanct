@@ -35,6 +35,7 @@
     "@softsurgery/hooks": "workspace:*",
     "@softsurgery/lib": "workspace:*",
     "@softsurgery/map-materials": "workspace:*",
+    "@softsurgery/mobile-lib": "workspace:*",
     "@softsurgery/notification-materials": "workspace:*",
     "@softsurgery/um": "workspace:*",
     "axios": "^1.12.2"

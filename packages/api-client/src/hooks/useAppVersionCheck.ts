@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { AppVersionPolicyDto } from "../types/configuration";
 import { useApi } from "@softsurgery/contexts";
 import { useVersionPersistStore } from "./stores/useVersionPersistStore";
-import { getAppVersionInfo } from "./lib/app-version";
+import { getAppVersionInfo } from "@softsurgery/mobile-lib";
 import { isVersionOutdated } from "./lib/semver";
 
 export interface UseAppVersionCheckReturn {
