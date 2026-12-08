@@ -32,6 +32,15 @@
     "previewLightAlt": "Écran Explorer Instanct en mode clair",
     "previewDarkAlt": "Écran Explorer Instanct en mode sombre"
   },
+  "demo": {
+    "title": "Essayez Instanct dans votre navigateur",
+    "subtitle": "Découvrez l’expérience mobile en direct dans un cadre téléphone interactif.",
+    "iframeTitle": "Démo en direct de l’application mobile Instanct",
+    "unavailable": "L’URL de la démo en direct n’est pas configurée.",
+    "resizeNotice": "Veuillez redimensionner votre navigateur pour pouvoir utiliser l’application.",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran"
+  },
   "store": {
     "appStoreAria": "Télécharger sur l’App Store",
     "appStoreAlt": "Télécharger sur l’App Store",

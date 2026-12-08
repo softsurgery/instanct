@@ -32,6 +32,15 @@
     "previewLightAlt": "Instanct explore screen in light mode",
     "previewDarkAlt": "Instanct explore screen in dark mode"
   },
+  "demo": {
+    "title": "Try Instanct in your browser",
+    "subtitle": "Explore the mobile experience live inside an interactive phone frame.",
+    "iframeTitle": "Instanct mobile app live demo",
+    "unavailable": "Live demo URL is not configured.",
+    "resizeNotice": "Please resize your browser to be able to use the app.",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen"
+  },
   "store": {
     "appStoreAria": "Download on the App Store",
     "appStoreAlt": "Download on the App Store",
