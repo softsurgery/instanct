@@ -85,7 +85,7 @@ export const SigninLayout = ({ className }: SigninProps) => {
         <StableKeyboardAwareScrollView className="flex-1">
           <View
             className={cn(
-              "flex flex-col flex-1 justify-centers gap-5 p-4",
+              "flex flex-col flex-1 justify-center gap-5 p-4 mx-auto",
               className,
             )}
           >
