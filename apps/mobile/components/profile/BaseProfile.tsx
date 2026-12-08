@@ -13,7 +13,12 @@ import { toUpdateExperienceDto } from "./experience/toUpdateExperienceDto";
 import { toUpdateEducationDto } from "./education/toUpdateEducationDto";
 import { View, ScrollView, useWindowDimensions } from "react-native";
 import { ProfileStat } from "./ProfileStat";
-import { useEducations, useExperiences, useIndustries, useUserIndustries } from "api-client/hooks";
+import {
+  useEducations,
+  useExperiences,
+  useIndustries,
+  useUserIndustries,
+} from "api-client/hooks";
 import { useCurrentUser, useIdentifiedUser } from "@softsurgery/um";
 import { TabView, TabBar } from "react-native-tab-view";
 import { AboutTab } from "./sections/AboutTab";
@@ -417,7 +422,7 @@ export const InspectBaseProfile = ({
     >
       {isLandscape ? (
         <View
-          className="border-r border-border/40"
+          className="border-r-2 border-primary/25 dark:border-border"
           style={{ width: leftPaneWidth }}
         >
           <ScrollView
