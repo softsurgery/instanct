@@ -7,7 +7,6 @@ import { router } from "expo-router";
 import { ArrowDownNarrowWide, Bell, CalendarCog } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { LayoutChangeEvent, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { UserCard } from "./UserCard";
 import { Text } from "@softsurgery/mobile-ui";
 import { SessionCountdown } from "../session/SessionCountdown";
@@ -67,7 +66,6 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
     locale: i18n.language,
   });
 
-  const insets = useSafeAreaInsets();
   const { isLandscape } = useScreenOrientation();
 
   // The real size of the content area drives the card size and layout, so the
@@ -86,16 +84,7 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
     );
   }, []);
 
-  // In landscape, keep the cards clear of a notch on the left; the cards
-  // still bleed under the status bar at the top.
-  const cardsLeft = isLandscape ? insets.left : 0;
-  const cardSize = React.useMemo<Size | null>(
-    () =>
-      size
-        ? { width: Math.max(size.width - cardsLeft, 1), height: size.height }
-        : null,
-    [size, cardsLeft],
-  );
+  const cardSize = size;
 
   const filterCount = getExploreFilterCount(filters);
 
@@ -234,7 +223,7 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
         <ShuffleCardList
           data={users}
           extraData={listExtraData}
-          style={[StyleSheet.absoluteFill, { left: cardsLeft }]}
+          style={StyleSheet.absoluteFill}
           width={cardSize.width}
           height={cardSize.height}
           activeIndex={activeIndex}
@@ -264,42 +253,35 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
   };
 
   return (
-    <View className={cn("flex-1", className)}>
-      <View
-        style={{
-          paddingTop: insets.top,
-          paddingLeft: insets.left,
-          paddingRight: insets.right,
-        }}
-      >
-        <ApplicationHeader
-          title={
-            <View className="flex flex-col items-center">
-              <Text variant="h1" style={{ color: titleColor }}>
-                {t("screens.explore")}
-              </Text>
-              {activeSession && (
-                <SessionCountdown
-                  session={activeSession}
-                  isActive={isScreenActive}
-                  styles={{ text: { color: titleColor } }}
-                />
-              )}
-            </View>
-          }
-          classNames={{ wrapper: cn(activeSession && "items-start") }}
-          shortcuts={shortcuts}
-        />
-      </View>
+    <StableSafeAreaView
+      edges={["left", "right"]}
+      className={cn("flex-1", className)}
+    >
+      <ApplicationHeader
+        title={
+          <View className="flex flex-col items-center">
+            <Text variant="h1" style={{ color: titleColor }}>
+              {t("screens.explore")}
+            </Text>
+            {activeSession && (
+              <SessionCountdown
+                session={activeSession}
+                isActive={isScreenActive}
+                styles={{ text: { color: titleColor } }}
+              />
+            )}
+          </View>
+        }
+        classNames={{ wrapper: cn(activeSession && "items-start") }}
+        shortcuts={shortcuts}
+      />
       <View className="flex-1" onLayout={handleLayout}>
         {showCards ? (
           renderCards()
         ) : (
-          <StableSafeAreaView edges={["bottom", "left", "right"]}>
-            {renderEmptyState()}
-          </StableSafeAreaView>
+          <View className="flex-1">{renderEmptyState()}</View>
         )}
       </View>
-    </View>
+    </StableSafeAreaView>
   );
 };
