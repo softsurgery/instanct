@@ -1,8 +1,9 @@
 import React from "react";
-import { useCurrentUser } from "api-client/hooks";
+import { useCurrentUser } from "@softsurgery/um";
 import { identifyUser } from "@/lib/user";
 import { router } from "expo-router";
-import { Image } from "expo-image";
+import { clearAllImageCache, getAppVersionInfo } from "@softsurgery/mobile-lib";
+import { version as appPackageVersion } from "~/package.json";
 import { ChevronRight, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -17,8 +18,7 @@ import { SettingRow, SettingRowProps } from "./SettingsRow";
 import { useLogout } from "@/hooks/useLogout";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner-native";
-import { useApi } from "api-client/hooks";
-import { getAppVersionInfo } from "@/lib/app-version";
+import { useApi } from "@softsurgery/contexts";
 import { type ActionSheetRef } from "react-native-actions-sheet";
 import type { ServerErrorResponse } from "api-client";
 import { Separator, Switch, Text } from "@softsurgery/mobile-ui";
@@ -47,7 +47,10 @@ export const SettingsPortal = ({ className }: SettingsPortalProps) => {
   const api = useApi();
   const queryClient = useQueryClient();
   const { t: tSettings } = useTranslation("settings");
-  const { installedVersion } = React.useMemo(() => getAppVersionInfo(), []);
+  const { installedVersion } = React.useMemo(
+    () => getAppVersionInfo(appPackageVersion),
+    [],
+  );
   const { enabled: monitorEnabled, setEnabled: setMonitorEnabled } =
     useMonitorConfig();
   const {
@@ -71,7 +74,7 @@ export const SettingsPortal = ({ className }: SettingsPortalProps) => {
 
   const invalidateImageCache = async () => {
     try {
-      await Promise.all([Image.clearMemoryCache(), Image.clearDiskCache()]);
+      await clearAllImageCache();
       toast.success("Image cache invalidated", {
         description: `Cleared cache for policy "${imageCachePolicy}"`,
       });

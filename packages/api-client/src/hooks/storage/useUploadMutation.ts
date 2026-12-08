@@ -1,7 +1,7 @@
 import React from "react";
 import type { ServerErrorResponse, Upload } from "api-client";
 import { useMutation } from "@tanstack/react-query";
-import { useApi } from "../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 
 export type UploadProgressCallback = (percent: number) => void;
 

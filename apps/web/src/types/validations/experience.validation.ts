@@ -1,29 +1,29 @@
 import { z } from "zod";
-import { LocationTypes } from "@/types";
+import { LocationTypes, WorkTypes } from "@/types";
 
 const baseExperienceSchema = z.object({
   title: z
     .string()
     .min(2, {
-      message: "experience.validation.titleTooShort",
+      message: "userManagement.inspect.career.experience.validation.titleTooShort",
     })
     .max(100, {
-      message: "experience.validation.titleTooLong",
+      message: "userManagement.inspect.career.experience.validation.titleTooLong",
     }),
   company: z
     .string()
     .min(2, {
-      message: "experience.validation.companyTooShort",
+      message: "userManagement.inspect.career.experience.validation.companyTooShort",
     })
     .max(100, {
-      message: "experience.validation.companyTooLong",
+      message: "userManagement.inspect.career.experience.validation.companyTooLong",
     }),
   startDate: z
     .preprocess(
       (value) =>
         value === null || value === "" ? null : new Date(value as string),
       z.date({
-        message: "experience.validation.startDateRequired",
+        message: "userManagement.inspect.career.experience.validation.startDateRequired",
       }),
     )
     .refine(
@@ -32,7 +32,7 @@ const baseExperienceSchema = z.object({
         return date <= new Date();
       },
       {
-        message: "experience.validation.startDateFuture",
+        message: "userManagement.inspect.career.experience.validation.startDateFuture",
       },
     ),
   endDate: z
@@ -45,21 +45,24 @@ const baseExperienceSchema = z.object({
   description: z
     .string()
     .max(500, {
-      message: "experience.validation.descriptionTooLong",
+      message: "userManagement.inspect.career.experience.validation.descriptionTooLong",
     })
     .optional(),
 
   location: z
     .string()
     .min(4, {
-      message: "experience.validation.titleTooShort",
+      message: "userManagement.inspect.career.experience.validation.titleTooShort",
     })
     .max(20, {
-      message: "experience.validation.titleTooLong",
+      message: "userManagement.inspect.career.experience.validation.titleTooLong",
     })
     .optional(),
 
   locationType: z.enum(LocationTypes).optional(),
+  workType: z.enum(WorkTypes, {
+    message: "userManagement.inspect.career.experience.validation.workTypeRequired",
+  }),
 });
 
 const withConditionalLocation = baseExperienceSchema.superRefine(
@@ -68,7 +71,7 @@ const withConditionalLocation = baseExperienceSchema.superRefine(
       ctx.addIssue({
         path: ["location"],
         code: z.ZodIssueCode.custom,
-        message: "experience.validation.locationRequired",
+        message: "userManagement.inspect.career.experience.validation.locationRequired",
       });
     }
   },
@@ -83,7 +86,7 @@ const createExperienceSchema = withConditionalLocation
       return true;
     },
     {
-      message: "experience.validation.endDateBeforeStart",
+      message: "userManagement.inspect.career.experience.validation.endDateBeforeStart",
       path: ["endDate"],
     },
   )
@@ -95,7 +98,7 @@ const createExperienceSchema = withConditionalLocation
       return true;
     },
     {
-      message: "experience.validation.endDateFuture",
+      message: "userManagement.inspect.career.experience.validation.endDateFuture",
       path: ["endDate"],
     },
   );
@@ -109,7 +112,7 @@ const updateExperienceSchema = withConditionalLocation
       return true;
     },
     {
-      message: "experience.validation.endDateBeforeStart",
+      message: "userManagement.inspect.career.experience.validation.endDateBeforeStart",
       path: ["endDate"],
     },
   )
@@ -121,7 +124,7 @@ const updateExperienceSchema = withConditionalLocation
       return true;
     },
     {
-      message: "experience.validation.endDateFuture",
+      message: "userManagement.inspect.career.experience.validation.endDateFuture",
       path: ["endDate"],
     },
   );

@@ -42,7 +42,7 @@ export const Experience = ({ className, userId }: ExperienceProps) => {
     mutationFn: (experience: CreateExperienceDto) =>
       api.experience.create(userId, experience),
     onSuccess: () => {
-      toast(t("userManagement.experience.messages.createdSuccess"));
+      toast(t("userManagement.inspect.career.experience.messages.createdSuccess"));
       closeExperienceCreateSheet();
       experienceStore.reset();
       refetchExperiences();
@@ -57,7 +57,7 @@ export const Experience = ({ className, userId }: ExperienceProps) => {
     mutationFn: (data: { id: number; experience: UpdateExperienceDto }) =>
       api.experience.update(data.id, data.experience),
     onSuccess: () => {
-      toast(t("userManagement.experience.messages.updatedSuccess"));
+      toast(t("userManagement.inspect.career.experience.messages.updatedSuccess"));
       refetchExperiences();
       experienceStore.reset();
       closeExperienceUpdateSheet();
@@ -71,7 +71,7 @@ export const Experience = ({ className, userId }: ExperienceProps) => {
   const { mutate: deleteExperience, isPending: isDeletePending } = useMutation({
     mutationFn: (id: number) => api.experience.remove(id),
     onSuccess: () => {
-      toast(t("userManagement.experience.messages.deletedSuccess"));
+      toast(t("userManagement.inspect.career.experience.messages.deletedSuccess"));
       refetchExperiences();
     },
     onError: (error: ServerErrorResponse) => {
@@ -142,6 +142,7 @@ export const Experience = ({ className, userId }: ExperienceProps) => {
   const handleEditClick = (experience: ResponseExperienceDto) => {
     console.log("Editing experience: ", experience);
     experienceStore.set("response", experience);
+    experienceStore.set("present", experience.endDate == null);
     experienceStore.set<UpdateExperienceDto>("updateDto", {
       title: experience.title,
       company: experience.company,

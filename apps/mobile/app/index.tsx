@@ -1,5 +1,6 @@
 import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
 import { usePreferencePersistStore } from "@softsurgery/hooks";
+import { useQueryParam } from "@softsurgery/mobile-hooks";
 import { router } from "expo-router";
 import { useColorScheme } from "nativewind";
 import React from "react";
@@ -11,6 +12,8 @@ export default function Page() {
   const { i18n } = useTranslation();
   const { setColorScheme } = useColorScheme();
   const { isReady, theme, language } = usePreferencePersistStore();
+  const resolvedTheme = useQueryParam("theme", theme);
+  const resolvedLanguage = useQueryParam("lang", language);
 
   const hasBootstrapped = React.useRef(false);
 
@@ -18,14 +21,23 @@ export default function Page() {
     if (!isReady || hasBootstrapped.current) return;
     hasBootstrapped.current = true;
 
-    setColorScheme(theme);
+    if (resolvedTheme !== theme) {
+      usePreferencePersistStore.getState().setTheme(resolvedTheme);
+    }
+    if (resolvedLanguage !== language) {
+      usePreferencePersistStore.getState().setLanguage(resolvedLanguage);
+    }
+
+    setColorScheme(resolvedTheme);
     if (Platform.OS === "android") {
       const activeTheme =
-        theme === "system" ? (Appearance.getColorScheme() ?? "light") : theme;
+        resolvedTheme === "system"
+          ? (Appearance.getColorScheme() ?? "light")
+          : resolvedTheme;
       setAndroidNavigationBar(activeTheme === "dark" ? "dark" : "light");
     }
 
-    let lang = language;
+    let lang = resolvedLanguage;
     if (lang === "system") {
       lang =
         (Localization.getLocales()[0]?.languageCode as "en" | "fr" | "ar") ||
@@ -33,7 +45,15 @@ export default function Page() {
     }
     void i18n.changeLanguage(lang);
     router.replace("/main");
-  }, [isReady, theme, language, setColorScheme, i18n]);
+  }, [
+    isReady,
+    theme,
+    resolvedTheme,
+    language,
+    resolvedLanguage,
+    setColorScheme,
+    i18n,
+  ]);
 
   return <View className="flex-1" />;
 }

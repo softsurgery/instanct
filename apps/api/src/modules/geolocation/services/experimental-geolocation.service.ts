@@ -213,7 +213,11 @@ export class ExperimentalGeolocationService implements OnModuleInit {
 
   async connectUser(
     userId: string,
-    coords?: { latitude?: number; longitude?: number },
+    coords?: {
+      latitude?: number;
+      longitude?: number;
+      objectives?: number[];
+    },
   ): Promise<ExperimentalConnectedUserState> {
     this.experimentalUserIds.add(userId);
     this.userPresenceService.trackConnection(
@@ -227,15 +231,29 @@ export class ExperimentalGeolocationService implements OnModuleInit {
       {},
       userId,
     );
-    if (activeSessions.length === 0) {
+    let activeSession = activeSessions[0];
+    if (!activeSession) {
       const now = new Date();
-      await this.sessionService.save({
+      activeSession = await this.sessionService.save({
         userId,
         sessionType: SessionType.MAP_SESSION,
         plannedStart: now,
         plannedEnd: new Date(now.getTime() + EXPERIMENTAL_SESSION_DURATION_MS),
-        payload: { experimental: true },
+        payload: {
+          experimental: true,
+          ...(coords?.objectives?.length
+            ? { objectives: coords.objectives }
+            : {}),
+        },
       });
+    } else if (coords?.objectives !== undefined) {
+      const existingPayload =
+        (activeSession.payload as Record<string, unknown> | undefined) ?? {};
+      const nextPayload = { ...existingPayload, objectives: coords.objectives };
+      await this.sessionService.update(activeSession.id, {
+        payload: nextPayload,
+      });
+      activeSession.payload = nextPayload;
     }
 
     if (
@@ -250,7 +268,52 @@ export class ExperimentalGeolocationService implements OnModuleInit {
       relations: { user: true },
     });
 
-    return this.buildConnectedUserState(userId, geo, true, true);
+    return this.buildConnectedUserState(
+      userId,
+      geo,
+      true,
+      this.isExperimentalSession(activeSession),
+      activeSession,
+    );
+  }
+
+  async updateUserObjectives(
+    userId: string,
+    objectives: number[],
+  ): Promise<ExperimentalConnectedUserState> {
+    const activeSessions = await this.sessionService.findAllActiveUserSessions(
+      {},
+      userId,
+    );
+
+    const targetSession =
+      activeSessions.find((s) => this.isExperimentalSession(s)) ??
+      activeSessions[0];
+
+    if (!targetSession) {
+      return this.connectUser(userId, { objectives });
+    }
+
+    const existingPayload =
+      (targetSession.payload as Record<string, unknown> | undefined) ?? {};
+    const nextPayload = { ...existingPayload, objectives };
+    await this.sessionService.update(targetSession.id, {
+      payload: nextPayload,
+    });
+    targetSession.payload = nextPayload;
+
+    const geo = await this.geolocationRepository.findOne({
+      where: { userId },
+      relations: { user: true },
+    });
+
+    return this.buildConnectedUserState(
+      userId,
+      geo,
+      true,
+      this.isExperimentalSession(targetSession),
+      targetSession,
+    );
   }
 
   async disconnectUser(
@@ -417,6 +480,13 @@ export class ExperimentalGeolocationService implements OnModuleInit {
     isExperimental: boolean,
     activeSession?: SessionEntity,
   ): ExperimentalConnectedUserState {
+    const payload = activeSession?.payload as
+      | Record<string, unknown>
+      | undefined;
+    const objectives = Array.isArray(payload?.objectives)
+      ? payload.objectives.filter((id): id is number => typeof id === 'number')
+      : undefined;
+
     return {
       userId,
       isConnected: this.userPresenceService.isUserConnected(userId),
@@ -428,6 +498,7 @@ export class ExperimentalGeolocationService implements OnModuleInit {
         ? {
             plannedStart: activeSession.plannedStart,
             plannedEnd: activeSession.plannedEnd,
+            objectives,
           }
         : undefined,
       user: geo?.user

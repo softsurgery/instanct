@@ -1,5 +1,6 @@
 import type { AxiosInstance } from "axios";
 import type {
+  RequestClientCompleteOAuthDto,
   RequestClientOAuthDto,
   RequestClientSignInDto,
   RequestClientUpdateMailDto,
@@ -26,6 +27,16 @@ export function createClientAuthResource(http: AxiosInstance) {
   ): Promise<ResponseClientSigninDto> => {
     const response = await http.post<ResponseClientSigninDto>(
       "/client-auth/oauth",
+      payload,
+    );
+    return response.data;
+  };
+
+  const completeSsoSignUp = async (
+    payload: RequestClientCompleteOAuthDto,
+  ): Promise<ResponseClientSigninDto> => {
+    const response = await http.post<ResponseClientSigninDto>(
+      "/client-custom-auth/oauth/complete",
       payload,
     );
     return response.data;
@@ -64,6 +75,7 @@ export function createClientAuthResource(http: AxiosInstance) {
   return {
     signIn,
     ssoSignIn,
+    completeSsoSignUp,
     signUp,
     sendVerifyEmail,
     verifyEmail,

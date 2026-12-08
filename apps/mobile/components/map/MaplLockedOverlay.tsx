@@ -9,13 +9,7 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Map } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import {
-  Image,
-  Platform,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -69,8 +63,13 @@ export const MapLockedOverlay = ({
       <Image
         source={require("@/assets/images/map-lock.jpg")}
         resizeMode="cover"
-        blurRadius={Platform.OS === "ios" ? Math.max(blurRadius, 14) : blurRadius}
-        style={StyleSheet.absoluteFill}
+        blurRadius={
+          Platform.OS === "ios" ? Math.max(blurRadius, 14) : blurRadius
+        }
+        style={[
+          StyleSheet.absoluteFill,
+          isLandscape && { width: "100%", height: "100%" },
+        ]}
       />
       {/* Frost + scrim + bottom atmosphere (avoid real-time GPU BlurView on iOS under animated RadarRing) */}
       {Platform.OS === "ios" ? (

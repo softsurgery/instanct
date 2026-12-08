@@ -1,7 +1,18 @@
 import React from "react";
-import { Plus, Edit, Trash2, ChevronDown, Briefcase } from "lucide-react";
+import {
+  Plus,
+  Edit,
+  Trash2,
+  Briefcase,
+  CalendarDays,
+  Laptop,
+  MapPin,
+} from "lucide-react";
 import { Button } from "@softsurgery/ui";
+import { SeeMoreText } from "@softsurgery/components";
+import { MetaChip } from "../cards/MetaChip";
 import { ResponseExperienceDto } from "@/types";
+import { useTranslation } from "react-i18next";
 
 interface ExperienceSectionProps {
   experiences: ResponseExperienceDto[];
@@ -10,17 +21,13 @@ interface ExperienceSectionProps {
   onOpenDeleteDialog: (id: number) => void;
 }
 
-const MAX_DESCRIPTION_LENGTH = 150;
-
 export function ExperienceSection({
   experiences,
   onOpenAddSheet,
   onOpenEditSheet,
   onOpenDeleteDialog,
 }: ExperienceSectionProps) {
-  const [expandedDescriptions, setExpandedDescriptions] = React.useState<
-    Set<number>
-  >(new Set());
+  const { t } = useTranslation("user-management");
 
   const formatDate = (date?: Date) => {
     if (!date) return "";
@@ -31,152 +38,136 @@ export function ExperienceSection({
   };
 
   const formatDateRange = (experience: ResponseExperienceDto) => {
+    if (!experience.startDate) return null;
     const start = formatDate(experience.startDate);
-
-    if (!experience.endDate) {
-      return `${start} - Present`;
-    }
-
-    const end = formatDate(experience.endDate);
-    return `${start} - ${end}`;
-  };
-
-  const toggleDescription = (id: number) => {
-    setExpandedDescriptions((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(id)) {
-        newSet.delete(id);
-      } else {
-        newSet.add(id);
-      }
-      return newSet;
-    });
-  };
-
-  const handleAddClick = () => {
-    onOpenAddSheet();
-  };
-
-  const handleEditClick = (experience: ResponseExperienceDto) => {
-    onOpenEditSheet(experience);
-  };
-
-  const handleDeleteClick = (id: number) => {
-    if (id) {
-      onOpenDeleteDialog(id);
-    }
+    const end = experience.endDate
+      ? formatDate(experience.endDate)
+      : t("userManagement.inspect.career.experience.forms.present");
+    return `${start} — ${end}`;
   };
 
   return (
-    <section className="flex flex-col gap-4 h-full">
+    <section className="flex flex-col gap-5 h-full">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Briefcase className="h-5 w-5" />
-          <h2 className="text-xl font-bold text-foreground">Experience</h2>
+          <Briefcase className="h-5 w-5 text-primary" />
+          <h2 className="text-xl font-bold text-foreground">
+            {t("userManagement.inspect.career.experience.page.title")}
+          </h2>
         </div>
-        <Button onClick={handleAddClick} size="sm" className="gap-2">
-          <Plus className="h-4 w-4" />
-          Add Experience
+        <Button
+          type="button"
+          onClick={onOpenAddSheet}
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9 rounded-full border border-border hover:bg-primary/15 active:bg-primary/15"
+          aria-label={t(
+            "userManagement.inspect.career.experience.sheet.createTitle",
+          )}
+          title={t(
+            "userManagement.inspect.career.experience.sheet.createTitle",
+          )}
+        >
+          <Plus className="h-[18px] w-[18px] text-primary" />
         </Button>
       </div>
 
       {/* Experience Section */}
       {experiences && experiences.length > 0 ? (
-        <div className="flex flex-col gap-4 overflow-y-auto no-scrollbar">
-          {/* Display ALL experiences */}
+        <div className="flex flex-col gap-6 overflow-y-auto no-scrollbar">
           {experiences.map((experience) => {
-            const isExpanded = expandedDescriptions.has(experience.id);
-            const shouldShowExpandButton =
-              experience.description &&
-              experience.description.length > MAX_DESCRIPTION_LENGTH;
-
-            const displayedDescription = isExpanded
-              ? experience.description
-              : experience.description?.substring(0, MAX_DESCRIPTION_LENGTH);
+            const range = formatDateRange(experience);
+            const place = [
+              experience.location,
+              experience.locationType
+                ? t(
+                    `userManagement.inspect.career.experience.forms.locationTypes.${experience.locationType}`,
+                  )
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · ");
 
             return (
               <div
                 key={experience.id}
-                className="group relative flex flex-col gap-3 rounded-lg border border-border bg-card p-5 transition-colors hover:bg-secondary/5 h-fit"
+                className="group relative flex items-start gap-3 rounded-xl"
               >
+                {/* Role tile */}
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/50 text-white">
+                  <Briefcase className="h-5 w-5" />
+                </div>
+
                 {/* Main Content */}
-                <div className="flex-1 min-w-0">
-                  <div className="mb-3">
-                    <h3 className="text-base font-semibold text-foreground mb-1">
-                      {experience.title || "Untitled Position"}
-                    </h3>
+                <div className="flex-1 min-w-0 pr-16">
+                  <h3 className="text-[15px] font-bold text-foreground">
+                    {experience.title ||
+                      t("userManagement.inspect.career.experience.page.untitled")}
+                  </h3>
 
-                    {experience.company && (
-                      <p className="text-sm text-muted-foreground">
-                        {experience.company}
-                      </p>
-                    )}
+                  {experience.company && (
+                    <p className="mt-0.5 text-sm font-semibold text-muted-foreground">
+                      {experience.company}
+                    </p>
+                  )}
 
-                    <div className="mb-1 text-sm text-muted-foreground">
-                      <span>{formatDateRange(experience)}</span>
+                  {(range || experience.workType || place) && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {range && <MetaChip icon={CalendarDays} label={range} />}
+                      {experience.workType && (
+                        <MetaChip
+                          icon={Laptop}
+                          label={t(
+                            `userManagement.inspect.career.experience.forms.workTypes.${experience.workType}`,
+                          )}
+                        />
+                      )}
+                      {place && <MetaChip icon={MapPin} label={place} />}
                     </div>
-
-                    {(experience.location ||
-                      experience.locationType ||
-                      experience.workType) && (
-                      <div className="mt-1 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
-                        {experience.location && (
-                          <span>{experience.location} •</span>
-                        )}
-                        {experience.locationType && (
-                          <span>{experience.locationType}</span>
-                        )}
-                        {experience.workType && (
-                          <span>• {experience.workType}</span>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                  )}
 
                   {experience.description && (
-                    <div className="space-y-2">
-                      <p className="text-sm text-foreground leading-relaxed break-words">
-                        {displayedDescription}
-                        {shouldShowExpandButton && !isExpanded && "..."}
-                      </p>
-                      {shouldShowExpandButton && (
-                        <button
-                          onClick={() => toggleDescription(experience.id)}
-                          className="flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-                        >
-                          {isExpanded ? "Show less" : "Show more"}
-                          <ChevronDown
-                            className={`h-4 w-4 transition-transform ${
-                              isExpanded ? "rotate-180" : ""
-                            }`}
-                          />
-                        </button>
-                      )}
-                    </div>
+                    <SeeMoreText
+                      className="mt-2.5"
+                      showMoreLabel={t("userManagement.inspect.career.showMore")}
+                      showLessLabel={t("userManagement.inspect.career.showLess")}
+                    >
+                      {experience.description}
+                    </SeeMoreText>
                   )}
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 absolute top-4 right-4">
+                <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 absolute top-0 right-0">
                   <Button
-                    onClick={() => handleEditClick(experience)}
+                    onClick={() => onOpenEditSheet(experience)}
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8"
-                    aria-label="Edit experience"
-                    title="Edit"
+                    aria-label={t(
+                      "userManagement.inspect.career.experience.sheet.updateTitle",
+                    )}
+                    title={t(
+                      "userManagement.inspect.career.experience.sheet.updateTitle",
+                    )}
                   >
                     <Edit className="h-4 w-4" />
                   </Button>
 
                   <Button
-                    onClick={() => handleDeleteClick(experience.id)}
+                    onClick={() => {
+                      if (experience.id) onOpenDeleteDialog(experience.id);
+                    }}
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                    aria-label="Delete experience"
-                    title="Delete"
+                    aria-label={t(
+                      "userManagement.inspect.career.experience.dialogs.deleteTitle",
+                    )}
+                    title={t(
+                      "userManagement.inspect.career.experience.dialogs.deleteTitle",
+                    )}
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -186,12 +177,12 @@ export function ExperienceSection({
           })}
         </div>
       ) : (
-        <div className="rounded-lg border-2 border-dashed border-border bg-card/50 py-12 text-center">
-          <p className="text-sm text-muted-foreground">
-            No work experience added yet
+        <div className="rounded-2xl border border-dashed border-border bg-card/50 py-10 text-center">
+          <p className="text-sm italic text-muted-foreground">
+            {t("userManagement.inspect.career.experience.page.empty")}
           </p>
-          <Button onClick={handleAddClick} variant="link" className="mt-2">
-            Add your first experience
+          <Button onClick={onOpenAddSheet} variant="link" className="mt-2">
+            {t("userManagement.inspect.career.experience.page.addFirst")}
           </Button>
         </div>
       )}

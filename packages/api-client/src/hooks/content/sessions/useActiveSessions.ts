@@ -1,4 +1,4 @@
-import { useApi } from "../../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 import { Paginated, ResponseSessionDto, SessionType } from "../../../types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "@softsurgery/lib";

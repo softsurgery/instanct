@@ -21,7 +21,8 @@
       },
       "descriptions": {
         "objectives": "Sélectionnez les objectifs que vous recherchez.",
-        "industries": "Sélectionnez les secteurs d'activité qui vous intéressent."
+        "industries": "Sélectionnez les secteurs d'activité qui vous intéressent.",
+        "matchAny": "Correspondre aux objectifs ou aux secteurs plutôt que d'exiger les deux."
       },
       "toasts": {
         "filtersApplied": "Filtres appliqués avec succès",

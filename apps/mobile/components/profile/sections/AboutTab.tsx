@@ -1,16 +1,14 @@
-import { SeeMoreText } from "@softsurgery/mobile-components";
+import {
+  LinkImageIcon,
+  SeeMoreText,
+  WebsiteFavicon,
+} from "@softsurgery/mobile-components";
 import { Text, Icon } from "@softsurgery/mobile-ui";
 import { THEME } from "@/lib/theme";
 import { cn } from "@softsurgery/lib";
 import { ResponseUserDto } from "api-client";
-import {
-  ArrowUpRight,
-  Globe,
-  Linkedin,
-  Link2,
-  UserRound,
-  LucideIcon,
-} from "lucide-react-native";
+import { ArrowUpRight, Link2, UserRound, LucideIcon } from "lucide-react-native";
+import { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Linking,
@@ -59,7 +57,7 @@ const AboutLink = ({
   color,
   onPress,
 }: {
-  icon: LucideIcon;
+  icon: ReactNode;
   label: string;
   subtitle?: string;
   color: string;
@@ -70,7 +68,7 @@ const AboutLink = ({
     onPress={onPress}
     className="flex-row items-center gap-3 py-3 active:opacity-60"
   >
-    <Icon as={icon} size={20} color={color} />
+    {icon}
 
     <View className="min-w-0 flex-1 gap-1">
       <Text className="text-sm font-medium text-foreground" numberOfLines={1}>
@@ -154,7 +152,12 @@ export const AboutTab = ({
             <View>
               {user?.website && (
                 <AboutLink
-                  icon={Globe}
+                  icon={
+                    <WebsiteFavicon
+                      url={user.website}
+                      fallbackColor={primary}
+                    />
+                  }
                   label="Website"
                   subtitle={cleanUrl(user.website)}
                   color={primary}
@@ -164,7 +167,11 @@ export const AboutTab = ({
 
               {user?.linkedin && (
                 <AboutLink
-                  icon={Linkedin}
+                  icon={
+                    <LinkImageIcon
+                      source={require("~/assets/images/linkedIn.png")}
+                    />
+                  }
                   label={t("menu.tabs.about.links.linkedin")}
                   color={primary}
                   onPress={() => Linking.openURL(user.linkedin!)}

@@ -20,6 +20,7 @@ import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client
 import { focusManager } from "@tanstack/react-query";
 import { SplashScreen, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import * as Localization from "expo-localization";
 import * as SystemUI from "expo-system-ui";
 import { Image } from "expo-image";
 import React from "react";
@@ -46,20 +47,26 @@ import {
   shouldDehydrateQuery,
 } from "@/lib/queryClient";
 import { KeyboardProvider } from "react-native-keyboard-controller";
-import { ApiProvider } from "@/contexts/ApiContext";
+import { ApiProvider, type ApiClient } from "@softsurgery/contexts";
+import { api } from "@/lib/api";
 import { LoaderOverlay } from "@softsurgery/contexts/LoaderOverlay";
-import { usePreferencePersistStore } from "@softsurgery/hooks";
+import { useCustomCursor, usePreferencePersistStore } from "@softsurgery/hooks";
 import { useWebThemeSync } from "@softsurgery/mobile-hooks";
 import { useVersionPersistStore } from "@/stores/useVersionPersistStore";
 import { useAppVersionCheck } from "api-client/hooks/useAppVersionCheck";
 import { ForceUpdateGate } from "@/components/version/ForceUpdateGate";
 import { AppMonitorOverlay } from "@/components/monitor/AppMonitorOverlay";
 import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
-import { configureScreenOrientation } from "@softsurgery/mobile-lib";
+import {
+  clearImageMemoryCache,
+  configureScreenOrientation,
+} from "@softsurgery/mobile-lib";
 import {
   hslToHex,
   PaletteProvider,
   useColorPalette,
+  useQueryParam,
+  useScreenOrientation,
 } from "@softsurgery/mobile-hooks";
 
 export { ErrorBoundary } from "expo-router";
@@ -87,7 +94,66 @@ function RootLayoutContent({
   isVersionReady: boolean;
 }) {
   const { colorScheme, palette } = useColorPalette();
+  const { setColorScheme } = useColorScheme();
+  const { isLandscape } = useScreenOrientation();
+  const forcedTheme = useQueryParam<"light" | "dark" | "system">("theme");
+  const forcedLanguage = useQueryParam<"en" | "fr" | "ar" | "system">("lang");
   useWebThemeSync(colorScheme);
+
+  const applyLanguage = React.useCallback(
+    (nextLanguage: "en" | "fr" | "ar" | "system") => {
+      usePreferencePersistStore.getState().setLanguage(nextLanguage);
+      const resolvedLang =
+        nextLanguage === "system"
+          ? (Localization.getLocales()[0]?.languageCode as
+              "en" | "fr" | "ar") || "en"
+          : nextLanguage;
+      void i18n.changeLanguage(resolvedLang);
+    },
+    [],
+  );
+
+  React.useEffect(() => {
+    if (!isPreferenceReady || !forcedTheme) return;
+    setColorScheme(forcedTheme);
+    usePreferencePersistStore.getState().setTheme(forcedTheme);
+  }, [isPreferenceReady, forcedTheme, setColorScheme]);
+
+  React.useEffect(() => {
+    if (!isPreferenceReady || !forcedLanguage) return;
+    applyLanguage(forcedLanguage);
+  }, [isPreferenceReady, forcedLanguage, applyLanguage]);
+
+  React.useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") return;
+
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === "instanct:set-theme") {
+        const nextTheme = event.data.theme;
+        if (
+          nextTheme === "light" ||
+          nextTheme === "dark" ||
+          nextTheme === "system"
+        ) {
+          setColorScheme(nextTheme);
+          usePreferencePersistStore.getState().setTheme(nextTheme);
+        }
+      } else if (event.data?.type === "instanct:set-language") {
+        const nextLanguage = event.data.language;
+        if (
+          nextLanguage === "en" ||
+          nextLanguage === "fr" ||
+          nextLanguage === "ar" ||
+          nextLanguage === "system"
+        ) {
+          applyLanguage(nextLanguage);
+        }
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [setColorScheme, applyLanguage]);
   const { isChecking, hasConfirmedMandatoryUpdate } = useAppVersionCheck();
 
   React.useEffect(() => {
@@ -110,20 +176,30 @@ function RootLayoutContent({
     setAndroidNavigationBar(colorScheme === "dark" ? "dark" : "light");
   }, [colorScheme, palette.background]);
 
+  useCustomCursor({
+    shape: "circle",
+    color: hslToHex(palette.foreground),
+    enabled:
+      Platform.OS === "web" &&
+      typeof window !== "undefined" &&
+      window.self !== window.top,
+    injectGlobalStyle: true,
+  });
+
   React.useEffect(() => {
     focusManager.setFocused(AppState.currentState === "active");
     const subscription = AppState.addEventListener("change", (nextState) => {
       focusManager.setFocused(nextState === "active");
       if (nextState === "background") {
         clearVideoThumbnailMemoryCache();
-        void Image.clearMemoryCache();
+        void clearImageMemoryCache();
       }
     });
     const memorySubscription = AppState.addEventListener(
       "memoryWarning",
       () => {
         clearVideoThumbnailMemoryCache();
-        void Image.clearMemoryCache();
+        void clearImageMemoryCache();
         queryClient.removeQueries({ type: "inactive" });
       },
     );
@@ -144,9 +220,13 @@ function RootLayoutContent({
           <View pointerEvents="none" style={StyleSheet.absoluteFill}>
             <Image
               source={
-                colorScheme === "dark"
-                  ? require("~/assets/images/app-bg.png")
-                  : require("~/assets/images/app-bg-light.png")
+                isLandscape
+                  ? colorScheme === "dark"
+                    ? require("~/assets/images/app-bg-landscape.png")
+                    : require("~/assets/images/app-bg-light-landscape.png")
+                  : colorScheme === "dark"
+                    ? require("~/assets/images/app-bg.png")
+                    : require("~/assets/images/app-bg-light.png")
               }
               style={{
                 width: "100%",
@@ -154,6 +234,7 @@ function RootLayoutContent({
                 opacity: colorScheme === "dark" ? 0.3 : 1,
               }}
               contentFit="cover"
+              contentPosition="bottom"
               cachePolicy={APP_CONFIG.media.imageCachePolicy}
             />
           </View>
@@ -222,7 +303,7 @@ function RootLayout() {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <ApiProvider>
+      <ApiProvider value={api as unknown as ApiClient}>
         <PaletteProvider theme={THEME}>
           <ThemeProvider value={navTheme}>
             <PersistQueryClientProvider

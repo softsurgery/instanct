@@ -13,7 +13,7 @@ import { ServerErrorResponse, UpdateUserDto, Upload } from "api-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateUserSchema } from "@/types/validations/user.validation";
 import { Button, Text } from "@softsurgery/mobile-ui";
-import { useApi, useCurrentUser } from "api-client/hooks";
+import { useCurrentUser } from "@softsurgery/um";
 import React from "react";
 import { useRNServerImages } from "@softsurgery/mobile-hooks";
 import { identifyUserAvatar } from "@/lib/user";
@@ -21,7 +21,7 @@ import { useUploadMutation } from "api-client/hooks";
 import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { toast } from "sonner-native";
 import { useTranslation } from "react-i18next";
-import { useLayoutConfig } from "@softsurgery/contexts";
+import { useApi, useLayoutConfig } from "@softsurgery/contexts";
 import { useIsPickingPicture } from "@softsurgery/mobile-hooks";
 import { View } from "react-native";
 
@@ -141,15 +141,16 @@ export const UpdateProfile = ({ className }: UpdateProfileProps) => {
   });
 
   React.useEffect(() => {
-    if (
-      profileUploads &&
-      profileUploads[0] &&
-      !hasInitializedPicture
-    ) {
+    if (profileUploads && profileUploads[0] && !hasInitializedPicture) {
       setUserStore("picture", profileUploads[0] as string);
       setUserStore("hasInitializedPicture", true);
     }
-  }, [profileUploads, currentUser?.pictureId, hasInitializedPicture, setUserStore]);
+  }, [
+    profileUploads,
+    currentUser?.pictureId,
+    hasInitializedPicture,
+    setUserStore,
+  ]);
 
   return (
     <StableSafeAreaView classNames={safeAreaClassNames} className={className}>

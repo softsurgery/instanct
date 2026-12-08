@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useApi } from "../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 
 interface useCheckHealthProps {
   enabled?: boolean;

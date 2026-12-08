@@ -6,6 +6,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 export interface Filter {
   objectives: number[];
   industry: number[];
+  matchAny: boolean;
 }
 
 export interface ExploreFilterData {
@@ -28,6 +29,7 @@ export interface ExploreFilterStore extends ExploreFilterData {
 const emptyFilter: Filter = {
   objectives: [],
   industry: [],
+  matchAny: false,
 };
 
 const initialState: ExploreFilterData = {
@@ -40,11 +42,8 @@ export const useExploreFilterStore = create<ExploreFilterStore>()(
     (set, get) => ({
       ...initialState,
       set: (name, value) =>
-        set((state) => ({
-          dto: {
-            ...state.dto,
-            [name]: value,
-          },
+        set(() => ({
+          [name]: value,
         })),
       setNested: (path: string, value: unknown) => {
         if (!path.includes(".")) {
@@ -77,7 +76,7 @@ export const useExploreFilterStore = create<ExploreFilterStore>()(
       },
       apply: () =>
         set((state) => ({
-          filters: state.dto,
+          filters: structuredClone(state.dto),
         })),
 
       resetDto: () =>
@@ -87,7 +86,10 @@ export const useExploreFilterStore = create<ExploreFilterStore>()(
         })),
 
       reset: () => {
-        set({ ...initialState });
+        set({
+          dto: structuredClone(emptyFilter),
+          filters: structuredClone(emptyFilter),
+        });
       },
 
       getFilterExpression: () => {

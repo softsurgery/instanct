@@ -10,8 +10,7 @@ import "@softsurgery/ui/components/editor/style.css";
 import { SessionProvider } from "next-auth/react";
 import { AuthTokenSync } from "@/components/auth/AuthTokenSync";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AppProvider, ThemeProvider } from "@softsurgery/contexts";
-import { ApiProvider } from "api-client/hooks/context";
+import { ApiProvider, AppProvider, ThemeProvider } from "@softsurgery/contexts";
 import { api } from "@/lib/api";
 
 const inter = { className: "font-inter" };

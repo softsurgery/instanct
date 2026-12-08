@@ -22,10 +22,14 @@ import { SingleUserSheet } from "./SingleUserSheet";
 import { UsersMarker } from "./UsersMarker";
 import { UsersModalContent } from "./UsersModalContent";
 import { AndroidDarkMapStyle } from "./utils/AndroidDarkMapStyle";
-import { useCurrentUser } from "api-client/hooks";
+import { useCurrentUser } from "@softsurgery/um";
 import { useLiveGeolocationParameters } from "api-client/hooks/geolocation";
 import { MapModes } from "./MapModes";
 import { MapRendererService } from "./MapRendererService";
+
+export interface MapRendererHandle {
+  takeSnapshot: () => Promise<string | null>;
+}
 
 interface MapRendererProps {
   className?: string;
@@ -34,15 +38,28 @@ interface MapRendererProps {
   longitude: number;
   nearbyUsers?: NearbyUser[];
   isActive?: boolean;
+  initialRegion?: Region;
+  onMapReady?: () => void;
+  onRegionChangeComplete?: (region: Region) => void;
 }
 
-export const MapRenderer = ({
-  className,
-  style,
-  latitude,
-  longitude,
-  isActive = true,
-}: MapRendererProps) => {
+export const MapRenderer = React.forwardRef<
+  MapRendererHandle,
+  MapRendererProps
+>(
+  (
+    {
+      className,
+      style,
+      latitude,
+      longitude,
+      isActive = true,
+      initialRegion,
+      onMapReady: onMapReadyProp,
+      onRegionChangeComplete: onRegionChangeCompleteProp,
+    },
+    ref,
+  ) => {
   const { isLandscape } = useScreenOrientation();
   const insets = useSafeAreaInsets();
   const { currentUser } = useCurrentUser();
@@ -78,6 +95,40 @@ export const MapRenderer = ({
   const [unclusteredIds, setUnclusteredIds] =
     React.useState<Set<string> | null>(null);
   const isAndroid = Platform.OS === "android";
+
+  const resolvedInitialRegion = React.useMemo<Region>(
+    () =>
+      initialRegion ?? {
+        latitude,
+        longitude,
+        latitudeDelta: 0.02,
+        longitudeDelta: 0.02,
+      },
+    // Only capture the region at mount so panning does not reset MapView.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  React.useImperativeHandle(
+    ref,
+    () => ({
+      takeSnapshot: async () => {
+        const map = mapRef.current as any;
+        if (!map?.takeSnapshot) return null;
+        try {
+          const uri = await map.takeSnapshot({
+            format: "jpg",
+            quality: 0.8,
+            result: "file",
+          });
+          return typeof uri === "string" && uri.length > 0 ? uri : null;
+        } catch {
+          return null;
+        }
+      },
+    }),
+    [],
+  );
 
   service.attachRefs(mapRef, superCluster);
 
@@ -207,8 +258,9 @@ export const MapRenderer = ({
     (region: Region) => {
       service.setCurrentRegion(region);
       resumeAndroidPulse();
+      onRegionChangeCompleteProp?.(region);
     },
-    [service, resumeAndroidPulse],
+    [service, resumeAndroidPulse, onRegionChangeCompleteProp],
   );
 
   const markerCaptureItems = React.useMemo(() => {
@@ -256,12 +308,7 @@ export const MapRenderer = ({
         ref={mapRef}
         superClusterRef={superCluster}
         style={{ flex: 1, ...style }}
-        initialRegion={{
-          latitude,
-          longitude,
-          latitudeDelta: 0.02,
-          longitudeDelta: 0.02,
-        }}
+        initialRegion={resolvedInitialRegion}
         customMapStyle={
           colorScheme === "dark" ? AndroidDarkMapStyle : undefined
         }
@@ -270,14 +317,21 @@ export const MapRenderer = ({
         }}
         onMapReady={() => {
           service.attachRefs(mapRef, superCluster);
+          service.setCurrentRegion(resolvedInitialRegion);
           androidPulse.syncPoints();
           setTimeout(() => androidPulse.syncPoints(), 300);
           setTimeout(() => androidPulse.syncPoints(), 700);
+          onMapReadyProp?.();
         }}
         onRegionChange={handleRegionChange}
         onRegionChangeComplete={handleRegionChangeComplete}
         onMarkersChange={handleMarkersChange}
         showsCompass={false}
+        minZoomLevel={3}
+        maxZoomLevel={19}
+        minZoom={3}
+        maxZoom={17}
+        radius={Platform.OS === "web" ? 22 : undefined}
         mapType={mapMode === "map" ? "standard" : "satellite"}
         clusteringEnabled={true}
         renderCluster={(cluster) => {
@@ -408,4 +462,7 @@ export const MapRenderer = ({
       />
     </View>
   );
-};
+  },
+);
+
+MapRenderer.displayName = "MapRenderer";

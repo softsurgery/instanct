@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { useApi } from "../../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 
 interface useContentPagesResponse {
   enabled: boolean;

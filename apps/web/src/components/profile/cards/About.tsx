@@ -1,28 +1,14 @@
 import React from "react";
-import { Badge } from "@softsurgery/ui";
 import { useTranslation } from "react-i18next";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@softsurgery/ui";
 import { Separator } from "@softsurgery/ui";
+import { FormBuilder, mapToSelectOptions } from "@softsurgery/form-builder";
+import { useRoles } from "@softsurgery/um";
 import { useUpload } from "api-client/hooks/content/useUpload";
 import { useUserStore } from "@/hooks/stores/useUserStore";
+import { useUpdateUserFormStructure } from "@/components/administrative-tools/user-management/users/forms/useUpdateUserFormStructure";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
-import {
-  Calendar,
-  Car,
-  Eye,
-  EyeOff,
-  FileText,
-  Mail,
-  Shield,
-  User,
-} from "lucide-react";
+import { Gender, UpdateUserDto } from "@/types";
+import { Car, FileText } from "lucide-react";
 import { DocumentCard } from "./DocumentCard";
 
 interface AboutProps {
@@ -33,158 +19,106 @@ export const About = ({ className }: AboutProps) => {
   const { t } = useTranslation("user-management");
   const userStore = useUserStore();
   const user = userStore.response;
+  const { roles, isFetchRolesPending } = useRoles();
+
+  React.useEffect(() => {
+    if (user) {
+      const uploads = [...(user.uploads ?? [])].sort(
+        (a, b) => a.order - b.order,
+      );
+      userStore.set<UpdateUserDto>("updateDto", {
+        firstName: user.firstName,
+        lastName: user.lastName,
+        dateOfBirth: user.dateOfBirth,
+        isActive: user.isActive,
+        isApproved: user.isApproved,
+        username: user.username,
+        email: user.email,
+        password: "",
+        roleId: user.roleId,
+        pictureId: user.pictureId,
+        bio: user.bio,
+        gender: user.gender as Gender,
+        isPrivate: user.isPrivate,
+        officialDocumentId: user.officialDocumentId,
+        driverLicenseDocumentId: user.driverLicenseDocumentId,
+        uploads: uploads.map((upload) => ({
+          id: upload.id,
+          uploadId: upload.uploadId,
+        })),
+      });
+    }
+  }, [user]);
 
   const { upload: officialDocument, isUploadPending: isOfficialDocPending } =
     useUpload({
-      id: userStore.response?.officialDocumentId,
-      enabled: Boolean(userStore.response?.officialDocumentId),
+      id: user?.officialDocumentId,
+      enabled: Boolean(user?.officialDocumentId),
     });
 
   const { upload: driverLicenseDocument, isUploadPending: isDriverDocPending } =
     useUpload({
-      id: userStore.response?.driverLicenseDocumentId,
-      enabled: Boolean(userStore.response?.driverLicenseDocumentId),
+      id: user?.driverLicenseDocumentId,
+      enabled: Boolean(user?.driverLicenseDocumentId),
     });
 
+  const roleOptions = React.useMemo(() => {
+    if (!isFetchRolesPending && roles?.length) {
+      return mapToSelectOptions({
+        data: roles,
+        labelKey: "label",
+        valueKey: "id",
+      });
+    }
+    return user?.role ? [{ label: user.role.label, value: user.role.id }] : [];
+  }, [isFetchRolesPending, roles, user?.role]);
+
+  const { userUpdateFormStructure, profileUpdateFormStructure } =
+    useUpdateUserFormStructure({
+      userStore,
+      roles: roleOptions,
+      disabled: true,
+      hidePhoto: true,
+      hideTitles: true,
+      hidePassword: true,
+    });
+
+  const hasDocuments = Boolean(
+    officialDocument ||
+      user?.officialDocumentId ||
+      driverLicenseDocument ||
+      user?.driverLicenseDocumentId,
+  );
+
   return (
-    <Card className={cn(className, "flex flex-col mb-5")}>
-      <CardHeader>
-        <CardTitle>{t("userManagement.inspect.about.title")}</CardTitle>
-        <CardDescription>
-          {userStore.response?.bio
-            ? userStore.response?.bio
-            : t("userManagement.inspect.about.Bio")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <div className="flex flex-col lg:flex-row gap-6">
-          <div className="space-y-6 lg:w-1/2">
-            {/* Contact Information */}
-            <div className="space-y-3">
-              <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
-                {t("userManagement.inspect.about.contact")}
-              </h4>
-              <div className="grid gap-3">
-                <div className="flex items-center gap-3 text-sm">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-                  <span>{user?.email}</span>
-                  {user?.emailVerified && (
-                    <Badge variant="outline" className="text-xs">
-                      {t("userManagement.inspect.about.emailVerified")}
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            </div>
-            <Separator />
-            {/* Personal Details */}
-            <div className="space-y-3">
-              <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
-                {t("userManagement.inspect.about.personal")}
-              </h4>
-              <div className="grid gap-3">
-                {user?.gender && (
-                  <div className="flex items-center gap-3 text-sm">
-                    <User className="h-4 w-4 text-muted-foreground" />
-                    <span>
-                      <span className="font-bold">
-                        {t("userManagement.inspect.about.gender")}:{" "}
-                      </span>
-                      {user.gender === "Female"
-                        ? t("userManagement.inspect.about.female")
-                        : user.gender === "Male"
-                          ? t("about:male")
-                          : user.gender}
-                    </span>
-                  </div>
-                )}
-                <div className="flex items-center gap-3 text-sm">
-                  {user?.isPrivate ? (
-                    <EyeOff className="h-4 w-4 text-muted-foreground" />
-                  ) : (
-                    <Eye className="h-4 w-4 text-muted-foreground" />
-                  )}
-                  <span>
-                    <span className="font-bold">
-                      {t("userManagement.inspect.about.profile")}:{" "}
-                    </span>
-                    {user?.isPrivate
-                      ? t("userManagement.inspect.about.private")
-                      : t("userManagement.inspect.about.public")}
-                  </span>
-                </div>
-              </div>
-            </div>
-            <Separator />
-            {/* Account Information */}
-            <div className="space-y-3">
-              <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
-                {t("userManagement.inspect.about.account")}
-              </h4>
-              <div className="grid gap-3">
-                <div className="flex items-center gap-3 text-sm">
-                  <Shield className="h-4 w-4 text-muted-foreground" />
-                  <span>
-                    <span className="font-bold">
-                      {t("userManagement.inspect.about.role")}:{" "}
-                    </span>
-                    {user?.role.label}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                  {user?.createdAt && (
-                    <span>
-                      <span className="font-bold">
-                        {t("userManagement.inspect.about.memberSince")}:{" "}
-                      </span>
-                      {format(new Date(user?.createdAt), "yyyy-MM-dd")}
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                  {user?.updatedAt && (
-                    <span>
-                      <span className="font-bold">
-                        {t("userManagement.inspect.about.lastUpdated")}:{" "}
-                      </span>
-                      {format(new Date(user?.updatedAt), "yyyy-MM-dd")}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
+    <div className={cn("flex flex-col space-y-6 mb-5", className)}>
+      <FormBuilder structure={userUpdateFormStructure} />
+      <FormBuilder structure={profileUpdateFormStructure} />
 
-          <div className="lg:w-1/2 space-y-4">
-            <div className="flex items-center justify-between">
-              <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
-                {t("userManagement.inspect.about.documents")}
-              </h4>
-            </div>
-            <div className="flex flex-col 2xl:flex-row items-center justify-between gap-6">
-              {(officialDocument || user?.officialDocumentId) && (
-                <DocumentCard
-                  title={t("userManagement.inspect.about.officialDocument")}
-                  icon={FileText}
-                  src={officialDocument}
-                  isLoading={isOfficialDocPending}
-                />
-              )}
+      {hasDocuments && (
+        <>
+          <Separator />
+          <div className="flex flex-col 2xl:flex-row items-center justify-between gap-6">
+            {(officialDocument || user?.officialDocumentId) && (
+              <DocumentCard
+                title={t("userManagement.inspect.about.officialDocument")}
+                icon={FileText}
+                src={officialDocument}
+                isLoading={isOfficialDocPending}
+              />
+            )}
 
-              {(driverLicenseDocument || user?.driverLicenseDocumentId) && (
-                <DocumentCard
-                  title={t("userManagement.inspect.about.driverLicense")}
-                  icon={Car}
-                  src={driverLicenseDocument}
-                  isLoading={isDriverDocPending}
-                />
-              )}
-            </div>
+            {(driverLicenseDocument || user?.driverLicenseDocumentId) && (
+              <DocumentCard
+                title={t("userManagement.inspect.about.driverLicense")}
+                icon={Car}
+                src={driverLicenseDocument}
+                isLoading={isDriverDocPending}
+              />
+            )}
           </div>
-        </div>
-      </CardContent>
-    </Card>
+        </>
+      )}
+    </div>
   );
 };

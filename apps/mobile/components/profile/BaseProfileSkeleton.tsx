@@ -19,7 +19,7 @@ export const BaseProfileSkeleton = ({
     return (
       <View className={cn("flex-1 flex-row", className)}>
         <View
-          className="border-r border-border/40"
+          className="border-r-2 border-border/40"
           style={{ width: leftPaneWidth }}
         >
           <Skeleton className="h-28 w-full rounded-none bg-primary/25" />

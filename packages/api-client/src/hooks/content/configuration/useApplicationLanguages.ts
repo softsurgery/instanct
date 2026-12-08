@@ -1,7 +1,7 @@
 import type { SelectOption } from "@softsurgery/form-builder/types";
 import { useQuery } from "@tanstack/react-query";
 import React from "react";
-import { useApi } from "../../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 
 export function useApplicationLanguages() {
   const api = useApi();

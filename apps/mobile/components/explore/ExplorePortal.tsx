@@ -6,17 +6,16 @@ import { IconMessageChatbot } from "@tabler/icons-react-native";
 import { router } from "expo-router";
 import { ArrowDownNarrowWide, Bell, CalendarCog } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import {
-  LayoutChangeEvent,
-  StyleSheet,
-  View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LayoutChangeEvent, StyleSheet, View } from "react-native";
 import { UserCard } from "./UserCard";
 import { Text } from "@softsurgery/mobile-ui";
 import { SessionCountdown } from "../session/SessionCountdown";
 import { SessionStarter } from "../session/SessionStarter";
 import { useExploreFilterStore } from "@/stores/userExploreFilterStore";
+import {
+  filterExploreUsers,
+  getExploreFilterCount,
+} from "./users-filter/explore-filters";
 import {
   ApplicationHeader,
   NotFound,
@@ -33,7 +32,8 @@ import {
   useScreenActive,
   useScreenOrientation,
 } from "@softsurgery/mobile-hooks";
-import { useCurrentUser, useIndustries, useObjectives } from "api-client/hooks";
+import { useIndustries, useObjectives } from "api-client/hooks";
+import { useCurrentUser } from "@softsurgery/um";
 import { useLiveGeolocation } from "api-client/hooks/geolocation";
 
 const EXPLORE_JOIN = ["user", "user.industries", "user.sessions"];
@@ -44,28 +44,28 @@ interface ExplorePortalProps {
 
 type Size = { width: number; height: number };
 
-const matchesAny = (targets: number[] | undefined, values: number[]) =>
-  !targets?.length || values.some((value) => targets.includes(value));
-
 export const ExplorePortal = ({ className }: ExplorePortalProps) => {
   const isScreenActive = useScreenActive();
   const { palette } = useColorPalette();
   const { t, i18n } = useTranslation("common");
   const { t: tExplore } = useTranslation("explore");
-  const { currentUser } = useCurrentUser();
-  const { filters, dto } = useExploreFilterStore();
+  const { currentUser, isCurrentUserPending } = useCurrentUser();
+  const { filters } = useExploreFilterStore();
   const { count: notificationCount } = useNotificationContext();
   const { count: chatCount } = useChatContext();
-  const { activeSession } = useActiveMapSessionContext();
+  const { activeSession, initialized } = useActiveMapSessionContext();
   const { users: liveUsers } = useLiveGeolocation({
     enabled: Boolean(activeSession),
     join: EXPLORE_JOIN,
     subscribe: { users: true },
   });
-  useIndustries({ locale: i18n.language });
-  const { objectives } = useObjectives({ locale: i18n.language });
+  const { isIndustriesSubTypePending } = useIndustries({
+    locale: i18n.language,
+  });
+  const { objectives, isObjectivesSubTypePending } = useObjectives({
+    locale: i18n.language,
+  });
 
-  const insets = useSafeAreaInsets();
   const { isLandscape } = useScreenOrientation();
 
   // The real size of the content area drives the card size and layout, so the
@@ -84,37 +84,13 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
     );
   }, []);
 
-  // In landscape, keep the cards clear of a notch on the left; the cards
-  // still bleed under the status bar at the top.
-  const cardsLeft = isLandscape ? insets.left : 0;
-  const cardSize = React.useMemo<Size | null>(
-    () =>
-      size
-        ? { width: Math.max(size.width - cardsLeft, 1), height: size.height }
-        : null,
-    [size, cardsLeft],
-  );
+  const cardSize = size;
 
-  const filterCount =
-    (filters.industry?.length ?? 0) + (filters.objectives?.length ?? 0);
+  const filterCount = getExploreFilterCount(filters);
 
   const users = React.useMemo(
-    () =>
-      liveUsers.filter(
-        (user) =>
-          user.id !== currentUser?.id &&
-          matchesAny(
-            dto.industry,
-            (user.industries ?? []).map((industry) => industry.id),
-          ) &&
-          matchesAny(
-            dto.objectives,
-            (user.sessions ?? []).flatMap(
-              (session) => session.payload?.objectives ?? [],
-            ),
-          ),
-      ),
-    [liveUsers, currentUser?.id, dto],
+    () => filterExploreUsers(liveUsers, filters, currentUser?.id),
+    [liveUsers, currentUser?.id, filters],
   );
 
   // Live updates replace the users array often; clamp instead of resetting so
@@ -148,7 +124,12 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
     [objectives, isScreenActive],
   );
 
-  const showCards = !!activeSession && users.length > 0;
+  const isDataReady =
+    Boolean(initialized) &&
+    !isCurrentUserPending &&
+    !isIndustriesSubTypePending &&
+    !isObjectivesSubTypePending;
+  const showCards = !!activeSession && isDataReady && users.length > 0;
   const foreground = hslToHex(palette.foreground);
   const titleColor = foreground;
   const shortcutColor = foreground;
@@ -190,8 +171,24 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
   );
 
   const renderEmptyState = () => {
+    if (!initialized) {
+      return (
+        <View className="flex-1 items-center justify-center px-4">
+          <Loader isPending={isScreenActive} />
+        </View>
+      );
+    }
+
     if (!activeSession) {
       return <SessionStarter className="px-4" isActive={isScreenActive} />;
+    }
+
+    if (!isDataReady) {
+      return (
+        <View className="flex-1 items-center justify-center px-4">
+          <Loader isPending={isScreenActive} />
+        </View>
+      );
     }
 
     return (
@@ -210,6 +207,14 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
     );
   };
 
+  const listExtraData = React.useMemo(
+    () => ({
+      activeUserId: isScreenActive ? activeUserId : null,
+      objectives,
+    }),
+    [isScreenActive, activeUserId, objectives],
+  );
+
   const renderCards = () => {
     if (!cardSize) return null;
 
@@ -217,8 +222,8 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
       <>
         <ShuffleCardList
           data={users}
-          extraData={isScreenActive ? activeUserId : null}
-          style={[StyleSheet.absoluteFill, { left: cardsLeft }]}
+          extraData={listExtraData}
+          style={StyleSheet.absoluteFill}
           width={cardSize.width}
           height={cardSize.height}
           activeIndex={activeIndex}
@@ -248,42 +253,35 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
   };
 
   return (
-    <View className={cn("flex-1", className)}>
-      <View
-        style={{
-          paddingTop: insets.top,
-          paddingLeft: insets.left,
-          paddingRight: insets.right,
-        }}
-      >
-        <ApplicationHeader
-          title={
-            <View className="flex flex-col items-center">
-              <Text variant="h1" style={{ color: titleColor }}>
-                {t("screens.explore")}
-              </Text>
-              {activeSession && (
-                <SessionCountdown
-                  session={activeSession}
-                  isActive={isScreenActive}
-                  styles={{ text: { color: titleColor } }}
-                />
-              )}
-            </View>
-          }
-          classNames={{ wrapper: cn(activeSession && "items-start") }}
-          shortcuts={shortcuts}
-        />
-      </View>
+    <StableSafeAreaView
+      edges={["left", "right"]}
+      className={cn("flex-1", className)}
+    >
+      <ApplicationHeader
+        title={
+          <View className="flex flex-col items-center">
+            <Text variant="h1" style={{ color: titleColor }}>
+              {t("screens.explore")}
+            </Text>
+            {activeSession && (
+              <SessionCountdown
+                session={activeSession}
+                isActive={isScreenActive}
+                styles={{ text: { color: titleColor } }}
+              />
+            )}
+          </View>
+        }
+        classNames={{ wrapper: cn(activeSession && "items-start") }}
+        shortcuts={shortcuts}
+      />
       <View className="flex-1" onLayout={handleLayout}>
         {showCards ? (
           renderCards()
         ) : (
-          <StableSafeAreaView edges={["bottom", "left", "right"]}>
-            {renderEmptyState()}
-          </StableSafeAreaView>
+          <View className="flex-1">{renderEmptyState()}</View>
         )}
       </View>
-    </View>
+    </StableSafeAreaView>
   );
 };

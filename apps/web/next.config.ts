@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
     "@softsurgery/contexts",
     "@softsurgery/lib",
     "@softsurgery/template",
+    "@softsurgery/um",
   ],
   reactStrictMode: true,
   agentRules: false,

@@ -10,7 +10,7 @@ import { CreateUserUploadDto } from '../dtos/user-upload/create-user-upload.dto'
 import { UpdateUserUploadDto } from '../dtos/user-upload/update-user-upload.dto';
 import { AbstractUserService } from '@softsurgery/nsa-um/services/abstract-user.service';
 import { OAuthProvider } from '@softsurgery/nsa-auth/enums/oauth.enum';
-import { hashPassword } from '@softsurgery/nsa-helpers/hash.utils';
+import { hashPassword } from '@softsurgery/nsa-helpers/hash';
 import { RefParamRepository } from '@softsurgery/nsa-reference-types/repositories/ref-param.repository';
 import { RefParamEntity } from '@softsurgery/nsa-reference-types/entities/ref-param.entity';
 import { StorageService } from '@softsurgery/nsa-storage/services/storage.service';
@@ -219,6 +219,36 @@ export class UserService extends AbstractUserService {
 
     // Finally, soft-delete the user itself
     await this.userRepository.softDelete(id);
+    return user;
+  }
+
+  /**
+   * Permanently destroys a user and all associated records across the database.
+   */
+  @Transactional()
+  override async destroy(id: string): Promise<UserEntity> {
+    const user = await this.userRepository.findOne({
+      where: { id },
+      withDeleted: true,
+    });
+    if (!user) throw new UserNotFoundException();
+
+    const extraUploadIds = await this.userRepository.findUserUploadIds(id);
+    const uploadIds = [user.pictureId, user.coverId, ...extraUploadIds].filter(
+      (uploadId): uploadId is number => typeof uploadId === 'number',
+    );
+
+    await this.userRepository.destroy(id);
+
+    const uniqueUploadIds = Array.from(new Set(uploadIds));
+    if (uniqueUploadIds.length > 0) {
+      try {
+        await this.storageService.deleteMany(uniqueUploadIds);
+      } catch {
+        // Ignore missing/already-deleted storage assets
+      }
+    }
+
     return user;
   }
 }

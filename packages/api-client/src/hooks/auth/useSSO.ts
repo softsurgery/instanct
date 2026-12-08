@@ -3,9 +3,10 @@ import * as AuthSession from "expo-auth-session";
 import * as WebBrowser from "expo-web-browser";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { useMutation } from "@tanstack/react-query";
+import { useAuthStore } from "./useAuthStore";
 import { router } from "expo-router";
 import { toast } from "sonner-native";
-import { useApi } from "../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 import { OAuthProvider, ServerErrorResponse } from "api-client";
 import { Platform } from "react-native";
 
@@ -105,20 +106,36 @@ export function useSSO() {
       idToken,
       codeVerifier,
       redirectUri,
+      firstName,
+      lastName,
     }: {
       provider: OAuthProvider;
       idToken: string;
       codeVerifier?: string;
       redirectUri?: string;
+      firstName?: string;
+      lastName?: string;
     }) => {
       return api.clientAuth.ssoSignIn({
         provider,
         idToken,
         codeVerifier,
         redirectUri,
+        firstName,
+        lastName,
+        deferCreation: true,
       });
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      if (data.isNewUser && data.pendingProfile) {
+        useAuthStore.getState().set("ssoDraft", {
+          ...data.pendingProfile,
+          industries: [],
+          acceptedTerms: false,
+        });
+        router.push("/auth/sso-complete");
+        return;
+      }
       router.replace("/");
     },
     onError: (error: ServerErrorResponse) => {
@@ -249,6 +266,8 @@ export function useSSO() {
             provider: OAuthProvider.APPLE,
             idToken: credential.identityToken,
             redirectUri: backendRedirectUri,
+            firstName: credential.fullName?.givenName?.trim() || undefined,
+            lastName: credential.fullName?.familyName?.trim() || undefined,
           });
         } else {
           toast.error("Failed to obtain Apple credentials.");

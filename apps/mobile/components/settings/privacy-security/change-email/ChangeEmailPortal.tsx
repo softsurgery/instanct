@@ -9,9 +9,9 @@ import { useUserStore } from "@/stores/useUserStore";
 import { Text, Button, Icon } from "@softsurgery/mobile-ui";
 import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import * as Haptics from "expo-haptics";
-import { useCurrentUser } from "api-client/hooks";
+import { useCurrentUser } from "@softsurgery/um";
 import { useMutation } from "@tanstack/react-query";
-import { useApi } from "api-client/hooks";
+import { useApi } from "@softsurgery/contexts";
 import { toast } from "sonner-native";
 import { ServerErrorResponse } from "api-client";
 import {

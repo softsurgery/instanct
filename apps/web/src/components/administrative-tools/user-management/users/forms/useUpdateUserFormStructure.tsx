@@ -22,8 +22,12 @@ interface useUpdateUserFormStructureProps {
   userStore: UserStore;
   roles: SelectOption[];
 
-  uploadProfilePicture: ReturnType<typeof useUploadMutation>["uploadFiles"];
+  uploadProfilePicture?: ReturnType<typeof useUploadMutation>["uploadFiles"];
   isProfilePictureUploadPending?: boolean;
+  disabled?: boolean;
+  hidePhoto?: boolean;
+  hideTitles?: boolean;
+  hidePassword?: boolean;
 }
 
 export const useUpdateUserFormStructure = ({
@@ -32,6 +36,10 @@ export const useUpdateUserFormStructure = ({
 
   uploadProfilePicture,
   isProfilePictureUploadPending,
+  disabled,
+  hidePhoto,
+  hideTitles,
+  hidePassword,
 }: useUpdateUserFormStructureProps) => {
   const { t } = useTranslation("user-management");
 
@@ -51,7 +59,7 @@ export const useUpdateUserFormStructure = ({
       image: userStore.picture,
       progress: userStore.progress,
       placeholder: "/unknown-user.jpg",
-      disabled: !!isProfilePictureUploadPending,
+      disabled: Boolean(disabled || isProfilePictureUploadPending),
       fallback: identifyUserAvatar(userStore.response),
       onFileChange: (value) => {
         userStore.set("picture", value);
@@ -59,7 +67,7 @@ export const useUpdateUserFormStructure = ({
       },
       onUpload: (file, onProgress) => {
         userStore.set("progress", 0);
-        uploadProfilePicture({
+        uploadProfilePicture?.({
           files: [file],
           onProgress: (progress: number) => {
             userStore.set("progress", progress);
@@ -80,6 +88,7 @@ export const useUpdateUserFormStructure = ({
     description: t("userManagement.forms.firstNameDescription"),
     error: t(userStore.updateDtoErrors?.firstName?.[0]),
     props: {
+      disabled,
       value: userStore.updateDto.firstName || undefined,
       onChange: (value) => {
         userStore.setNested("updateDto.firstName", value);
@@ -98,6 +107,7 @@ export const useUpdateUserFormStructure = ({
     description: t("userManagement.forms.lastNameDescription"),
     error: t(userStore.updateDtoErrors?.lastName?.[0]),
     props: {
+      disabled,
       value: userStore.updateDto.lastName || undefined,
       onChange: (value) => {
         userStore.setNested("updateDto.lastName", value);
@@ -116,6 +126,7 @@ export const useUpdateUserFormStructure = ({
     description: t("userManagement.forms.emailDescription"),
     error: t(userStore.updateDtoErrors?.email?.[0]),
     props: {
+      disabled,
       value: userStore.updateDto.email || undefined,
       onChange: (value) => {
         userStore.setNested("updateDto.email", value);
@@ -134,6 +145,7 @@ export const useUpdateUserFormStructure = ({
     description: t("userManagement.forms.dateOfBirthDescription"),
     error: t(userStore.updateDtoErrors?.dateOfBirth?.[0]),
     props: {
+      disabled,
       value: userStore.updateDto.dateOfBirth || undefined,
       onDateChange: (value) => {
         userStore.setNested("updateDto.dateOfBirth", value?.toISOString());
@@ -153,6 +165,7 @@ export const useUpdateUserFormStructure = ({
     description: t("userManagement.forms.usernameDescription"),
     error: t(userStore.updateDtoErrors?.username?.[0]),
     props: {
+      disabled,
       value: userStore.updateDto.username || undefined,
       onChange: (value) => {
         userStore.setNested("updateDto.username", value);
@@ -168,6 +181,7 @@ export const useUpdateUserFormStructure = ({
     required: true,
     description: `${t("userManagement.forms.requirePasswordCheckDescription")}`,
     props: {
+      disabled,
       checked: userStore.setManualPassword,
       onCheckedChange: (e) => {
         userStore.set("setManualPassword", !!e);
@@ -186,6 +200,7 @@ export const useUpdateUserFormStructure = ({
     error: t(userStore.updateDtoErrors?.password?.[0]),
     hidden: !userStore.setManualPassword,
     props: {
+      disabled,
       value: userStore.updateDto.password || undefined,
       onChange: (value) => {
         userStore.setNested("updateDto.password", value);
@@ -205,6 +220,7 @@ export const useUpdateUserFormStructure = ({
     error: t(userStore.updateDtoErrors?.confirmPassword?.[0]),
     hidden: !userStore.setManualPassword,
     props: {
+      disabled,
       value: userStore.confirmPassword || undefined,
       onChange: (value) => {
         userStore.set("confirmPassword", value);
@@ -223,6 +239,7 @@ export const useUpdateUserFormStructure = ({
     placeholder: t("userManagement.forms.rolePlaceholder"),
     error: t(userStore.updateDtoErrors.roleId?.[0]),
     props: {
+      disabled,
       options: roles,
       value: userStore.updateDto.roleId,
       onValueChange: (value: string) => {
@@ -240,9 +257,9 @@ export const useUpdateUserFormStructure = ({
       {
         title: `${t("userManagement.forms.step1FieldTitle")}`,
         description: "",
-        includeHeader: true,
+        includeHeader: !hideTitles,
         rows: [
-          { fields: [photoField] },
+          ...(hidePhoto ? [] : [{ fields: [photoField] }]),
           {
             fields: [firstNameField, lastNameField],
           },
@@ -254,15 +271,19 @@ export const useUpdateUserFormStructure = ({
       {
         title: `${t("userManagement.forms.step1Title")}`,
         description: "",
-        includeHeader: true,
+        includeHeader: !hideTitles,
         rows: [
           {
             fields: [usernameField, roleField],
           },
-          { fields: [checkPasswordField] },
-          {
-            fields: [passwordField, confirmPasswordField],
-          },
+          ...(hidePassword
+            ? []
+            : [
+                { fields: [checkPasswordField] },
+                {
+                  fields: [passwordField, confirmPasswordField],
+                },
+              ]),
         ],
       },
     ],
@@ -279,6 +300,7 @@ export const useUpdateUserFormStructure = ({
     description: `${t("userManagement.forms.bioDescription")}`,
     error: t(userStore.updateDtoErrors?.bio?.[0]),
     props: {
+      disabled,
       value: userStore.updateDto?.bio,
       onChange: (value) => {
         userStore.setNested("updateDto.bio", value);
@@ -296,6 +318,7 @@ export const useUpdateUserFormStructure = ({
     description: `${t("userManagement.forms.genderDescription")}`,
     error: t(userStore.updateDtoErrors?.gender?.[0]),
     props: {
+      disabled,
       options: Object.entries(Gender).map(([value, label]) => ({
         value,
         label,
@@ -318,6 +341,7 @@ export const useUpdateUserFormStructure = ({
     placeholder: `${t("userManagement.forms.isPrivatePlaceholder")}`,
     description: `${t("userManagement.forms.isPrivateDescription")}`,
     props: {
+      disabled,
       defaultChecked,
       checked: userStore.updateDto?.isPrivate,
       onCheckedChange: (value) => {
@@ -335,7 +359,7 @@ export const useUpdateUserFormStructure = ({
       {
         title: `${t("userManagement.forms.step2FieldTitle")}`,
         description: "",
-        includeHeader: true,
+        includeHeader: !hideTitles,
         rows: [
           {
             fields: [genderField],

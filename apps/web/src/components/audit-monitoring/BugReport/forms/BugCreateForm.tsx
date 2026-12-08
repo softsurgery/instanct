@@ -2,13 +2,18 @@ import React from "react";
 import { useRouter } from "next/router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { useBreadcrumb, useFooter, useIntro, useUI } from "@softsurgery/contexts";
+import {
+  useBreadcrumb,
+  useFooter,
+  useIntro,
+  useUI,
+} from "@softsurgery/contexts";
 import { cn } from "@softsurgery/ui";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { CreateBugDto, ServerErrorResponse } from "@/types";
 import { useBugReportStore } from "@/hooks/stores/useBugReportStore";
-import { useUsers } from "api-client/hooks/content/user/useUsers";
+import { useUsers } from "@softsurgery/um";
 import { FormBuilder, SelectOption } from "@softsurgery/form-builder";
 import { Button } from "@softsurgery/ui";
 import { useCreateBugFormStructure } from "./useCreateBugFormStructure";
@@ -24,12 +29,12 @@ interface BugCreateFormProps {
   onCancel?: () => void;
 }
 
-export const BugCreateForm: React.FC<BugCreateFormProps> = ({
+export const BugCreateForm = ({
   className,
   createBug,
   isCreatePending,
   onCancel,
-}) => {
+}: BugCreateFormProps) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { t } = useTranslation("common");

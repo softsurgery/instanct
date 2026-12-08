@@ -7,12 +7,19 @@ import { ActivityIndicator, View } from "react-native";
 export default function Screen() {
   const { isAuthenticated, isReady: isAuthPersistStoreReady } =
     useAuthPersistStore();
+  const hasRedirected = React.useRef(false);
 
   React.useEffect(() => {
-    if (isAuthenticated && isAuthPersistStoreReady) {
+    if (
+      isAuthenticated &&
+      isAuthPersistStoreReady &&
+      !hasRedirected.current
+    ) {
+      hasRedirected.current = true;
+      if (router.canDismiss()) {
+        router.dismissAll?.();
+      }
       router.replace("/main/(tabs)");
-
-      if (router.canDismiss()) router.dismissAll?.();
     }
   }, [isAuthenticated, isAuthPersistStoreReady]);
 

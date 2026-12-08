@@ -15,7 +15,7 @@ import {
 } from "@softsurgery/mobile-components";
 import { useLayoutConfig } from "@softsurgery/contexts";
 import { Text, Icon } from "@softsurgery/mobile-ui";
-import { useApi } from "api-client/hooks";
+import { useApi } from "@softsurgery/contexts";
 import type {
   ResponseUserDeviceDto,
   ResponseUserConnectionHistoryDto,

@@ -1,4 +1,5 @@
 import {
+  CheckboxFieldProps,
   Field,
   FieldVariant,
   MultiSelectFieldProps,
@@ -51,6 +52,19 @@ export const useExploreFilterFormStructure = ({
     },
   };
 
+  const matchAnyField: Field<CheckboxFieldProps> = {
+    id: "matchAny",
+    label: "",
+    variant: FieldVariant.CHECKBOX,
+    required: false,
+    description: t("explore.filter.descriptions.matchAny"),
+    props: {
+      editable: !isPending,
+      checked: Boolean(store.dto.matchAny),
+      onCheckedChange: (value) => store.setNested("dto.matchAny", value),
+    },
+  };
+
   return {
     title: "Explore Filters",
     fieldsets: [
@@ -58,7 +72,15 @@ export const useExploreFilterFormStructure = ({
         rows: [
           {
             id: 1,
-            fields: [objectivesField, industryField],
+            fields: [objectivesField],
+          },
+          {
+            id: 2,
+            fields: [industryField],
+          },
+          {
+            id: 3,
+            fields: [matchAnyField],
           },
         ],
       },

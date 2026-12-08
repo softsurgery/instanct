@@ -5,7 +5,7 @@ import { useUpdateRoleFormStructure } from "./useUpdateRoleFormStructure";
 import { FormBuilder } from "@softsurgery/form-builder";
 import { Button } from "@softsurgery/ui";
 import { Save } from "lucide-react";
-import { usePermissions } from "api-client/hooks/content/usePermissions";
+import { usePermissions } from "@softsurgery/um";
 
 interface RoleFormProps {
   className?: string;
@@ -14,12 +14,12 @@ interface RoleFormProps {
   isPending?: boolean;
 }
 
-export const RoleUpdateForm: React.FC<RoleFormProps> = ({
+export const RoleUpdateForm = ({
   className,
   roleCallback,
   cancelCallback,
   isPending,
-}) => {
+}: RoleFormProps) => {
   const roleStore = useRoleStore();
   const { permissions } = usePermissions();
   const { roleUpdateFormStructure } = useUpdateRoleFormStructure({

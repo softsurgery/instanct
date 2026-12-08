@@ -8,7 +8,8 @@ import {
 import * as Haptics from "expo-haptics";
 import { Keyboard, Pressable } from "react-native";
 import { Eye, Camera } from "lucide-react-native";
-import { useApi, useUploadMutation } from "api-client/hooks";
+import { useUploadMutation } from "api-client/hooks";
+import { useApi } from "@softsurgery/contexts";
 import { useRNServerImages } from "@softsurgery/mobile-hooks";
 import { type ReactNativeUploadFile } from "@/lib/upload";
 import { useMutation, useQueryClient } from "@tanstack/react-query";

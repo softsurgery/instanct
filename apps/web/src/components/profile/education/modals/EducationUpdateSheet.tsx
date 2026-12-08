@@ -23,17 +23,21 @@ export const useEducationUpdateSheet = ({
     title: (
       <div className="flex items-center gap-2">
         <GraduationCap />
-        {t("userManagement.inspect.books.education.sheet.updateTitle")}
+        {t("userManagement.inspect.career.education.sheet.updateTitle")}
       </div>
     ),
     description: t(
-      "userManagement.inspect.books.education.sheet.updateDescription",
+      "userManagement.inspect.career.education.sheet.updateDescription",
     ),
     children: (
       <EducationUpdateForm
         className="mx-4"
         updateEducation={updateEducation}
         isUpdatePending={isUpdatePending}
+        onCancel={() => {
+          resetEducation?.();
+          closeEducationUpdateSheet();
+        }}
       />
     ),
     className: "min-w-[50vw] flex flex-col flex-1 overflow-hidden",

@@ -12,6 +12,7 @@
       "editUser": "Edit User",
       "createUser": "Create User",
       "deleteUser": "Delete User",
+      "destroyUser": "Destroy User",
       "notify": "Notify",
       "userDetails": "User Details",
       "connected": "Connected",
@@ -128,6 +129,8 @@
     "dialogs": {
       "deleteUserTitle": "Delete User",
       "deleteUserDescription": "This action is irreversible and permanent. Deleting the user will remove all associated roles and connections, affecting their access and permissions. Please proceed with caution.",
+      "destroyUserTitle": "Destroy User",
+      "destroyUserDescription": "This action permanently erases the user and all associated data (messages, sessions, requests, files, logs, notifications, and profile records) from the database. This cannot be undone.",
       "activateUserTitle": "Activate User",
       "activateUserDescription": "Activating a user will enable their account, allowing them to log in and access the platform.",
       "deactivateUserTitle": "Deactivate User",
@@ -161,6 +164,7 @@
       "userCreatedSuccess": "User Created Successfully",
       "userUpdatedSuccess": "User Updated Successfully",
       "userDeletedSuccess": "User Deleted Successfully",
+      "userDestroyedSuccess": "User Destroyed Successfully",
       "userActivatedSuccess": "User Activated Successfully",
       "userDeactivatedSuccess": "User Deactivated Successfully",
       "userApprovedSuccess": "User Approved Successfully",
@@ -170,7 +174,7 @@
     "inspect": {
       "tabs": {
         "about": "About",
-        "book": "Book",
+        "career": "Career",
         "activity": "Activity",
         "conversations": "Conversations",
         "notifications": "Notifications",
@@ -181,10 +185,15 @@
       "stats": {
         "services": "Services"
       },
-      "books": {
+      "career": {
+        "showMore": "Show more",
+        "showLess": "Show less",
         "education": {
           "page": {
-            "title": "Education"
+            "title": "Education",
+            "untitled": "Untitled Education",
+            "empty": "No education added yet",
+            "addFirst": "Add your first education"
           },
           "messages": {
             "createdSuccess": "Education created successfully",
@@ -201,6 +210,7 @@
             "startDate": "Start Date",
             "startDateDescription": "When you started this education",
             "endDate": "End Date",
+            "present": "Present",
             "endDateDescription": "When you completed this education (leave empty if current)",
             "description": "Description",
             "descriptionPlaceholder": "Describe your studies, achievements, or specialization",
@@ -226,13 +236,18 @@
             "startDateFuture": "Start date cannot be in the future",
             "endDateBeforeStart": "End date must be after start date",
             "endDateFuture": "End date cannot be in the future",
-            "descriptionTooLong": "Description cannot exceed 500 characters"
+            "descriptionTooLong": "Description cannot exceed 500 characters",
+            "locationRequired": "Location is required when not remote",
+            "workTypeRequired": "Employment type is required"
           }
         },
 
         "experience": {
           "page": {
-            "title": "Experience"
+            "title": "Experience",
+            "untitled": "Untitled Position",
+            "empty": "No work experience added yet",
+            "addFirst": "Add your first experience"
           },
           "messages": {
             "createdSuccess": "Experience created successfully",
@@ -249,7 +264,9 @@
             "startDate": "Start Date",
             "startDateDescription": "When you started this position",
             "endDate": "End Date",
+            "present": "Present",
             "endDateDescription": "When you left this position (leave empty if current)",
+            "stillWorkHere": "Currently work here? If checked, the end date will be set to 'Present'",
             "description": "Description",
             "descriptionPlaceholder": "Describe your responsibilities and achievements",
             "descriptionDescription": "Details about your role and accomplishments",
@@ -297,12 +314,16 @@
             "startDateFuture": "Start date cannot be in the future",
             "endDateBeforeStart": "End date must be after start date",
             "endDateFuture": "End date cannot be in the future",
-            "descriptionTooLong": "Description cannot exceed 500 characters"
+            "descriptionTooLong": "Description cannot exceed 500 characters",
+            "locationRequired": "Location is required when not remote",
+            "workTypeRequired": "Employment type is required"
           }
         },
 
         "ref-params": {
           "industry": {
+            "title": "Industries",
+            "placeholder": "Select industries...",
             "messages": {
               "updatedSuccess": "Industry updated successfully"
             },

@@ -1,6 +1,6 @@
 import React from "react";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
-import { useCurrentUser } from "api-client/hooks";
+import { useCurrentUser } from "@softsurgery/um";
 import {
   FloatingMonitor,
   Metric,

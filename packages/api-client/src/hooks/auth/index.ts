@@ -1,4 +1,7 @@
 export { useSSO } from "./useSSO";
 export { useAuthValidation } from "./useAuthValidation";
-export { useAuthStore } from "./useAuthStore";
-export type { AuthStore } from "./useAuthStore";
+export {
+  useAuthStore,
+  type AuthStore,
+  type SsoPendingDraft,
+} from "./useAuthStore";

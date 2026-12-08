@@ -4,6 +4,7 @@ export const site = {
     appStore: process.env.NEXT_PUBLIC_APP_STORE_URL ?? "",
     playStore: process.env.NEXT_PUBLIC_PLAY_STORE_URL ?? "",
     web: process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000",
+    mobileDemo: process.env.NEXT_PUBLIC_MOBILE_DEMO_URL ?? "",
     contact: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@instanct.com",
   },
 };

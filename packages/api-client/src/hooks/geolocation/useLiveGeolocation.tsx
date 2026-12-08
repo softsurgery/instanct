@@ -379,6 +379,29 @@ interface UseLiveGeolocationOptions {
   subscribe?: GeolocationSubscription;
 }
 
+export function refreshLiveGeolocationUsers(): void {
+  if (!sharedSocket?.connected) return;
+  const store = useMapStore.getState();
+  const radius = store.settings?.radius ?? 50;
+  const currentLoc = store.location;
+  if (currentLoc) {
+    lastEmittedRadius = radius;
+    lastEmittedPos = {
+      latitude: currentLoc.coords.latitude,
+      longitude: currentLoc.coords.longitude,
+      timestamp: Date.now(),
+    };
+    sharedSocket.emit("update_location", {
+      latitude: currentLoc.coords.latitude,
+      longitude: currentLoc.coords.longitude,
+      radius,
+      query: { join: Array.from(activeJoins).join(",") },
+    });
+  } else {
+    void performLocationUpdate(true);
+  }
+}
+
 export function useLiveGeolocation(
   { enabled = true, join = [], subscribe = true }: UseLiveGeolocationOptions = {
     enabled: true,
@@ -442,19 +465,7 @@ export function useLiveGeolocation(
   React.useEffect(() => {
     if (!enabled || !sharedSocket?.connected) return;
     if (lastEmittedRadius === radius) return;
-    lastEmittedRadius = radius;
-
-    const currentLoc = useMapStore.getState().location;
-    if (currentLoc) {
-      sharedSocket.emit("update_location", {
-        latitude: currentLoc.coords.latitude,
-        longitude: currentLoc.coords.longitude,
-        radius,
-        query: { join: Array.from(activeJoins).join(",") },
-      });
-    } else {
-      void performLocationUpdate(true);
-    }
+    refreshLiveGeolocationUsers();
   }, [enabled, radius]);
 
   const restartSocket = React.useCallback(async () => {
@@ -475,6 +486,7 @@ export function useLiveGeolocation(
     users,
     location,
     restartSocket,
+    refreshUsers: refreshLiveGeolocationUsers,
     refetchMapConfiguration,
   };
 }

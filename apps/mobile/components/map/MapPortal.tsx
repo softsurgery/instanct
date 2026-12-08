@@ -2,12 +2,14 @@ import { useNotificationContext } from "@/contexts/NotificationsContext";
 import { cn } from "@softsurgery/lib";
 import { useMapStore } from "@/stores/useMapStore";
 import { IconMapPinCog, IconMessageChatbot } from "@tabler/icons-react-native";
-import { router, useFocusEffect } from "expo-router";
+import { router } from "expo-router";
 import { Bell } from "lucide-react-native";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Image, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { MapRenderer } from "./MapRenderer";
+import { useMapSnapshot } from "./useMapSnapshot";
 import { useChatContext } from "@/contexts/ChatContext";
 import { useActiveMapSessionContext } from "@/contexts/ActiveMapSessionContext";
 import {
@@ -30,16 +32,18 @@ interface MapPortalProps {
 
 export const MapPortal = ({ className }: MapPortalProps) => {
   const isScreenActive = useScreenActive();
-  const [isFocused, setIsFocused] = React.useState(true);
-  useFocusEffect(
-    React.useCallback(() => {
-      setIsFocused(true);
-      return () => setIsFocused(false);
-    }, []),
-  );
   const mapMode = useMapStore((s) => s.settings.mode);
   const location = useMapStore((s) => s.location);
   const { activeSession, initialized } = useActiveMapSessionContext();
+  const {
+    mapRendererRef,
+    shouldMountMap,
+    snapshotUri,
+    snapshotAnimatedStyle,
+    initialRegion,
+    handleMapReady,
+    handleRegionChangeComplete,
+  } = useMapSnapshot({ enabled: Boolean(activeSession) });
   const { palette, colorScheme } = useColorPalette();
 
   const mapHeaderIconColors = React.useMemo(() => {
@@ -82,14 +86,34 @@ export const MapPortal = ({ className }: MapPortalProps) => {
             <Loader size="large" isPending={isScreenActive} />
           </View>
         ) : activeSession ? (
-          isFocused ? (
-            <MapRenderer
-              className="flex-1"
-              latitude={latitude}
-              longitude={longitude}
-              isActive={isScreenActive}
-            />
-          ) : null
+          <View className="flex-1">
+            {shouldMountMap && (
+              <MapRenderer
+                ref={mapRendererRef}
+                className="flex-1"
+                latitude={latitude}
+                longitude={longitude}
+                initialRegion={initialRegion}
+                isActive={isScreenActive}
+                onMapReady={handleMapReady}
+                onRegionChangeComplete={handleRegionChangeComplete}
+              />
+            )}
+            {snapshotUri && (
+              <Animated.View
+                pointerEvents="none"
+                style={snapshotAnimatedStyle}
+                className="absolute inset-0 z-10"
+              >
+                <Image
+                  source={{ uri: snapshotUri }}
+                  className="w-full h-full"
+                  resizeMode="cover"
+                  fadeDuration={0}
+                />
+              </Animated.View>
+            )}
+          </View>
         ) : (
           <MapLockedOverlay className="flex-1" isActive={isScreenActive} />
         )}

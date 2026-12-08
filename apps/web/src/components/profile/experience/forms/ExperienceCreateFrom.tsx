@@ -14,6 +14,7 @@ interface ExperienceCreateFormProps {
   className?: string;
   addExperience?: (experience: CreateExperienceDto) => void;
   isAddPending?: boolean;
+  onCancel?: () => void;
   // userId?: string;
 }
 
@@ -21,6 +22,7 @@ export const ExperienceCreateForm: React.FC<ExperienceCreateFormProps> = ({
   className,
   addExperience,
   isAddPending,
+  onCancel,
   // userId,
 }) => {
   const { t: tCommon } = useTranslation("common");
@@ -64,6 +66,16 @@ export const ExperienceCreateForm: React.FC<ExperienceCreateFormProps> = ({
 
       {/* Controls */}
       <div className="shrink-0 flex items-center justify-end gap-2 px-4 py-3 border-t">
+        {onCancel && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={isAddPending}
+          >
+            {tCommon("common.buttons.cancel")}
+          </Button>
+        )}
         <Button onClick={handleSubmit} disabled={isAddPending}>
           <Save /> {tCommon("common.buttons.save")}
           <Spinner show={isAddPending} />

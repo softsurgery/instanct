@@ -10,7 +10,7 @@ import {
 } from "@softsurgery/contexts";
 import { cn } from "@/lib/utils";
 import { useUserStore } from "@/hooks/stores/useUserStore";
-import { useRoles } from "api-client/hooks/content/useRoles";
+import { useRoles } from "@softsurgery/um";
 import { FormBuilder } from "@softsurgery/form-builder";
 import { mapToSelectOptions } from "@softsurgery/form-builder";
 import { useUpdateUserFormStructure } from "./useUpdateUserFormStructure";
@@ -49,12 +49,12 @@ interface UserUpdateFormProps {
   onCancel?: () => void;
 }
 
-const UserUpdateFormContent: React.FC<UserUpdateFormProps> = ({
+const UserUpdateFormContent = ({
   className,
   id,
   updateUser,
   isUpdatePending,
-}) => {
+}: UserUpdateFormProps) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const effectiveId = (id || (router.query.id as string)) ?? "";

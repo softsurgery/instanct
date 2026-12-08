@@ -2,7 +2,7 @@ import { Controller, Get, Logger } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Public } from '@softsurgery/nsa-auth/utils/public-strategy';
 import { ConfigurationNamespaceService } from '@softsurgery/nsa-configurations/services/configuration-namespace.service';
-import { ConfigurationNamespaces } from '../../app/enums/configuration-namespaces.enum';
+import { ConfigurationNamespaces } from '../enums/configuration-namespaces.enum';
 import * as semver from 'semver';
 
 export interface PlatformVersionPolicy {

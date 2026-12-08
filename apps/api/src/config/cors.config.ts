@@ -1,6 +1,6 @@
 import { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
 import { Logger } from '@nestjs/common';
-import { isOriginAllowed } from '../utils/cors.util';
+import { isOriginAllowed } from '@softsurgery/nsa-helpers/cors';
 
 export function corsConfig(
   allowedOrigins: string[],

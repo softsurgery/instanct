@@ -1,5 +1,5 @@
 import { useNotificationContext } from "@/contexts/NotificationsContext";
-import { useCurrentUser } from "api-client/hooks";
+import { useCurrentUser } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
 import { router } from "expo-router";
 import { Bell, FlaskConical, Settings } from "lucide-react-native";

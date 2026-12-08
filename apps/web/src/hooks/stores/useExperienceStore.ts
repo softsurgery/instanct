@@ -10,6 +10,7 @@ interface ExperienceStoreData {
   response?: ResponseExperienceDto;
   createDto: CreateExperienceDto;
   updateDto: UpdateExperienceDto;
+  present: boolean;
   createDtoErrors: Record<string, string[]>;
   updateDtoErrors: Record<string, string[]>;
 }
@@ -36,6 +37,7 @@ const initialState: ExperienceStoreData = {
     locationType: undefined,
     workType: undefined,
   },
+  present: false,
   createDtoErrors: {},
   updateDtoErrors: {},
 };

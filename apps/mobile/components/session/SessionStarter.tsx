@@ -126,11 +126,7 @@ export const SessionStarter = ({
           className={cn(isLandscape ? "text-left text-2xl" : "text-center")}
         >
           {t("session.starter.titlePrefix")}
-          <Text
-            variant={"h1"}
-            className={cn(isLandscape && "text-2xl")}
-            style={{ color: highlightColor }}
-          >
+          <Text className="text-primary">
             {t("session.starter.titleHighlight")}
           </Text>
           {t("session.starter.titleSuffix")}

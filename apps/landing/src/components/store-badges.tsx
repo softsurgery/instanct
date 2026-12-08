@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
 import { cn } from "@softsurgery/lib";
-import { site } from "@/lib/site";
+import { useData } from "@/contexts/data-context";
 
 type StoreBadgesProps = {
   className?: string;
@@ -12,37 +12,49 @@ type StoreBadgesProps = {
 
 export function StoreBadges({ className, badgeClassName }: StoreBadgesProps) {
   const { t } = useTranslation("landing");
-  const appleHref = site.urls.appStore || "/#get-started";
-  const googleHref = site.urls.playStore || "/#get-started";
+  const { iosStoreUrl, androidStoreUrl } = useData();
+
+  const badges = [
+    {
+      href: iosStoreUrl || "/#get-started",
+      isExternal: Boolean(iosStoreUrl),
+      ariaLabel: t("store.appStoreAria"),
+      src: "/get-apple.png",
+      alt: t("store.appStoreAlt"),
+      width: 1912,
+      height: 651,
+    },
+    {
+      href: androidStoreUrl || "/#get-started",
+      isExternal: Boolean(androidStoreUrl),
+      ariaLabel: t("store.playStoreAria"),
+      src: "/get-google.png",
+      alt: t("store.playStoreAlt"),
+      width: 1918,
+      height: 651,
+    },
+  ];
 
   return (
     <div className={cn("flex flex-wrap items-center gap-3", className)}>
-      <a
-        href={appleHref}
-        aria-label={t("store.appStoreAria")}
-        className="transition-opacity hover:opacity-90"
-      >
-        <Image
-          src="/get-apple.png"
-          alt={t("store.appStoreAlt")}
-          width={1912}
-          height={651}
-          className={cn("h-11 w-auto", badgeClassName)}
-        />
-      </a>
-      <a
-        href={googleHref}
-        aria-label={t("store.playStoreAria")}
-        className="transition-opacity hover:opacity-90"
-      >
-        <Image
-          src="/get-google.png"
-          alt={t("store.playStoreAlt")}
-          width={1918}
-          height={651}
-          className={cn("h-11 w-auto", badgeClassName)}
-        />
-      </a>
+      {badges.map((badge) => (
+        <a
+          key={badge.src}
+          href={badge.href}
+          target={badge.isExternal ? "_blank" : undefined}
+          rel={badge.isExternal ? "noopener noreferrer" : undefined}
+          aria-label={badge.ariaLabel}
+          className="transition-opacity hover:opacity-90"
+        >
+          <Image
+            src={badge.src}
+            alt={badge.alt}
+            width={badge.width}
+            height={badge.height}
+            className={cn("h-11 w-auto", badgeClassName)}
+          />
+        </a>
+      ))}
     </div>
   );
 }

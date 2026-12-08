@@ -12,7 +12,8 @@ import {
 } from "@softsurgery/mobile-components";
 import { useSignupDebugButton } from "./useSignupDebugButton";
 import React from "react";
-import { useApi, useIndustries, useUploadMutation } from "api-client/hooks";
+import { useIndustries, useUploadMutation } from "api-client/hooks";
+import { useApi } from "@softsurgery/contexts";
 import { useAuthStore, useAuthValidation } from "api-client/hooks/auth";
 import { ServerErrorResponse, Upload } from "api-client";
 import { toast } from "sonner-native";
@@ -200,6 +201,7 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
         classNames={{
           wrapper: applicationHeaderClassNames.wrapper,
         }}
+        title={t("auth.signUp.title")}
         titleVariant="large"
         reverse
         shortcuts={[
@@ -210,11 +212,12 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
         ]}
       />
       <View className="flex-1 rounded-b-xl">
-        <View className={cn("flex-1", className)}>
+        <View className={cn("flex-1 ")}>
           <Stepper
             classNames={{
               wrapper: "px-2",
               controlsWrapper: isLandscape ? "pb-2" : "pb-8",
+              progressWrapper: "pb-8",
             }}
             steps={[
               {

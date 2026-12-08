@@ -1,4 +1,4 @@
-import { useApi } from "api-client/hooks";
+import { useApi } from "@softsurgery/contexts";
 import { Button, Text } from "@softsurgery/mobile-ui";
 import { cn } from "@softsurgery/lib";
 import { ServerErrorResponse } from "api-client";
@@ -71,6 +71,7 @@ export const SigninLayout = ({ className }: SigninProps) => {
         classNames={{
           wrapper: applicationHeaderClassNames.wrapper,
         }}
+        title={t("auth.signIn.headerTitle")}
         titleVariant="large"
         reverse
         shortcuts={[
@@ -84,7 +85,7 @@ export const SigninLayout = ({ className }: SigninProps) => {
         <StableKeyboardAwareScrollView className="flex-1">
           <View
             className={cn(
-              "flex flex-col flex-1 justify-centers gap-5 p-4",
+              "flex flex-col flex-1 justify-center gap-5 p-4 mx-auto",
               className,
             )}
           >

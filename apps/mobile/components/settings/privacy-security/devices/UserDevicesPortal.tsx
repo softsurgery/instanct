@@ -15,7 +15,7 @@ import {
 } from "@softsurgery/mobile-components";
 import { useLayoutConfig } from "@softsurgery/contexts";
 import { Text, Badge, Button, Separator, Icon } from "@softsurgery/mobile-ui";
-import { useApi } from "api-client/hooks";
+import { useApi } from "@softsurgery/contexts";
 import { ResponseUserDeviceDto } from "api-client";
 import { useLogout } from "@/hooks/useLogout";
 import { getDeviceIcon } from "@/lib/device-icon";

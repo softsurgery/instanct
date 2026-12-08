@@ -30,6 +30,10 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { Icon, Text } from "@softsurgery/mobile-ui";
+import {
+  DraggableScrollView,
+  useDraggableScroll,
+} from "@softsurgery/mobile-components";
 import { useStartConversation } from "@softsurgery/chat-materials/mobile";
 import { useBookmarkActions } from "api-client/hooks/content/users/useBookmarkActions";
 import { useRNServerImages } from "@softsurgery/mobile-hooks";
@@ -43,7 +47,6 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
-import { ScrollView } from "react-native-gesture-handler";
 import { ImageBackground } from "expo-image";
 import { useTranslation } from "react-i18next";
 
@@ -59,6 +62,26 @@ interface UserCardProps {
   isActive?: boolean;
   // industries: ResponseRefParamDto[];
 }
+
+const HeroProfilePressable = ({
+  onPress,
+  children,
+}: {
+  onPress: () => void;
+  children: React.ReactNode;
+}) => {
+  const { consumeSuppressedPress } = useDraggableScroll();
+  const handlePress = React.useCallback(() => {
+    if (consumeSuppressedPress()) return;
+    onPress();
+  }, [consumeSuppressedPress, onPress]);
+
+  return (
+    <Pressable onPress={handlePress} className="gap-1">
+      {children}
+    </Pressable>
+  );
+};
 
 export const UserCard = React.memo(function UserCard({
   user,
@@ -299,9 +322,9 @@ export const UserCard = React.memo(function UserCard({
     <View
       className="flex-1 justify-end px-5"
       style={{ paddingBottom: isLandscape ? 16 : 30 }}
-      pointerEvents="box-none"
+      pointerEvents={isActive ? "box-none" : "none"}
     >
-      <Pressable onPress={openProfile} className="gap-1">
+      <HeroProfilePressable onPress={openProfile}>
         <Text
           className="text-3xl font-extrabold text-primary-foreground tracking-tight"
           style={isLandscape ? { fontSize: 20, lineHeight: 28 } : undefined}
@@ -312,7 +335,7 @@ export const UserCard = React.memo(function UserCard({
         <Text className="text-sm font-semibold text-primary-foreground tracking-wide">
           @{user.username}
         </Text>
-      </Pressable>
+      </HeroProfilePressable>
       {isLandscape ? <View className="mt-3">{actionButtons}</View> : null}
     </View>
   );
@@ -461,7 +484,7 @@ export const UserCard = React.memo(function UserCard({
         </View>
       ) : null}
 
-      <ScrollView
+      <DraggableScrollView
         className="flex-1 bg-transparent"
         showsVerticalScrollIndicator={false}
         onScroll={onScroll}
@@ -505,7 +528,7 @@ export const UserCard = React.memo(function UserCard({
             {detailsSections}
           </View>
         </View>
-      </ScrollView>
+      </DraggableScrollView>
     </View>
   );
 });

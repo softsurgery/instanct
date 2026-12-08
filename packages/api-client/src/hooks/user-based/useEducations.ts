@@ -1,4 +1,4 @@
-import { useApi } from "../context/ApiContext";
+import { useApi } from "@softsurgery/contexts";
 import { useQuery } from "@tanstack/react-query";
 
 interface useEducationsProps {
