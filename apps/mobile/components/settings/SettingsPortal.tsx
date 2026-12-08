@@ -3,6 +3,7 @@ import { useCurrentUser } from "@softsurgery/um";
 import { identifyUser } from "@/lib/user";
 import { router } from "expo-router";
 import { clearAllImageCache, getAppVersionInfo } from "@softsurgery/mobile-lib";
+import { version as appPackageVersion } from "~/package.json";
 import { ChevronRight, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -46,7 +47,10 @@ export const SettingsPortal = ({ className }: SettingsPortalProps) => {
   const api = useApi();
   const queryClient = useQueryClient();
   const { t: tSettings } = useTranslation("settings");
-  const { installedVersion } = React.useMemo(() => getAppVersionInfo(), []);
+  const { installedVersion } = React.useMemo(
+    () => getAppVersionInfo(appPackageVersion),
+    [],
+  );
   const { enabled: monitorEnabled, setEnabled: setMonitorEnabled } =
     useMonitorConfig();
   const {
