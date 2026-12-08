@@ -49,7 +49,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { ApiProvider, type ApiClient } from "@softsurgery/contexts";
 import { api } from "@/lib/api";
 import { LoaderOverlay } from "@softsurgery/contexts/LoaderOverlay";
-import { usePreferencePersistStore } from "@softsurgery/hooks";
+import { useCustomCursor, usePreferencePersistStore } from "@softsurgery/hooks";
 import { useWebThemeSync } from "@softsurgery/mobile-hooks";
 import { useVersionPersistStore } from "@/stores/useVersionPersistStore";
 import { useAppVersionCheck } from "api-client/hooks/useAppVersionCheck";
@@ -115,6 +115,16 @@ function RootLayoutContent({
     );
     setAndroidNavigationBar(colorScheme === "dark" ? "dark" : "light");
   }, [colorScheme, palette.background]);
+
+  useCustomCursor({
+    shape: "circle",
+    color: hslToHex(palette.foreground),
+    enabled:
+      Platform.OS === "web" &&
+      typeof window !== "undefined" &&
+      window.self !== window.top,
+    injectGlobalStyle: true,
+  });
 
   React.useEffect(() => {
     focusManager.setFocused(AppState.currentState === "active");
