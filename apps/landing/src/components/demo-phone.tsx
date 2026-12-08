@@ -11,7 +11,7 @@ import {
 import { site } from "@/lib/site";
 
 export function DemoPhone() {
-  const { t } = useTranslation("landing");
+  const { t, i18n } = useTranslation("landing");
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
   const iframeRef = React.useRef<HTMLIFrameElement | null>(null);
@@ -40,26 +40,35 @@ export function DemoPhone() {
       ? resolvedTheme
       : undefined;
 
-  const postTheme = React.useCallback(() => {
-    if (!theme) return;
-    iframeRef.current?.contentWindow?.postMessage(
-      { type: "instanct:set-theme", theme },
-      "*",
-    );
-  }, [theme]);
+  const baseLang = (i18n.resolvedLanguage ?? i18n.language)?.split("-")[0];
+  const language =
+    mounted && (baseLang === "en" || baseLang === "fr" || baseLang === "ar")
+      ? baseLang
+      : undefined;
+
+  const postParentState = React.useCallback(() => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    if (theme) {
+      win.postMessage({ type: "instanct:set-theme", theme }, "*");
+    }
+    if (language) {
+      win.postMessage({ type: "instanct:set-language", language }, "*");
+    }
+  }, [theme, language]);
 
   React.useEffect(() => {
-    postTheme();
-  }, [postTheme]);
+    postParentState();
+  }, [postParentState]);
 
   return (
     <SharedDemoPhone
       src={site.urls.mobileDemo}
       device={device}
       onDeviceChange={handleDeviceChange}
-      queryParams={theme ? { theme } : undefined}
+      queryParams={{ theme, lang: language }}
       iframeRef={iframeRef}
-      onIframeLoad={postTheme}
+      onIframeLoad={postParentState}
       title={t("demo.title")}
       subtitle={t("demo.subtitle")}
       labels={{

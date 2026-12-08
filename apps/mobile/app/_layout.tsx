@@ -20,6 +20,7 @@ import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client
 import { focusManager } from "@tanstack/react-query";
 import { SplashScreen, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import * as Localization from "expo-localization";
 import * as SystemUI from "expo-system-ui";
 import { Image } from "expo-image";
 import React from "react";
@@ -96,7 +97,21 @@ function RootLayoutContent({
   const { setColorScheme } = useColorScheme();
   const { isLandscape } = useScreenOrientation();
   const forcedTheme = useQueryParam<"light" | "dark" | "system">("theme");
+  const forcedLanguage = useQueryParam<"en" | "fr" | "ar" | "system">("lang");
   useWebThemeSync(colorScheme);
+
+  const applyLanguage = React.useCallback(
+    (nextLanguage: "en" | "fr" | "ar" | "system") => {
+      usePreferencePersistStore.getState().setLanguage(nextLanguage);
+      const resolvedLang =
+        nextLanguage === "system"
+          ? (Localization.getLocales()[0]?.languageCode as
+              "en" | "fr" | "ar") || "en"
+          : nextLanguage;
+      void i18n.changeLanguage(resolvedLang);
+    },
+    [],
+  );
 
   React.useEffect(() => {
     if (!isPreferenceReady || !forcedTheme) return;
@@ -105,24 +120,40 @@ function RootLayoutContent({
   }, [isPreferenceReady, forcedTheme, setColorScheme]);
 
   React.useEffect(() => {
+    if (!isPreferenceReady || !forcedLanguage) return;
+    applyLanguage(forcedLanguage);
+  }, [isPreferenceReady, forcedLanguage, applyLanguage]);
+
+  React.useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined") return;
 
     const handleMessage = (event: MessageEvent) => {
-      if (event.data?.type !== "instanct:set-theme") return;
-      const nextTheme = event.data.theme;
-      if (
-        nextTheme === "light" ||
-        nextTheme === "dark" ||
-        nextTheme === "system"
-      ) {
-        setColorScheme(nextTheme);
-        usePreferencePersistStore.getState().setTheme(nextTheme);
+      if (event.data?.type === "instanct:set-theme") {
+        const nextTheme = event.data.theme;
+        if (
+          nextTheme === "light" ||
+          nextTheme === "dark" ||
+          nextTheme === "system"
+        ) {
+          setColorScheme(nextTheme);
+          usePreferencePersistStore.getState().setTheme(nextTheme);
+        }
+      } else if (event.data?.type === "instanct:set-language") {
+        const nextLanguage = event.data.language;
+        if (
+          nextLanguage === "en" ||
+          nextLanguage === "fr" ||
+          nextLanguage === "ar" ||
+          nextLanguage === "system"
+        ) {
+          applyLanguage(nextLanguage);
+        }
       }
     };
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [setColorScheme]);
+  }, [setColorScheme, applyLanguage]);
   const { isChecking, hasConfirmedMandatoryUpdate } = useAppVersionCheck();
 
   React.useEffect(() => {

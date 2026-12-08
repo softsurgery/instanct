@@ -11,7 +11,7 @@ import {
 import { useBreadcrumb, useIntro, useUI } from "@softsurgery/contexts";
 
 export function AppSimulatorPortal() {
-  const { t } = useTranslation("service-management");
+  const { t, i18n } = useTranslation("service-management");
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
   const [isFullscreen, setIsFullscreen] = React.useState(false);
@@ -127,17 +127,26 @@ export function AppSimulatorPortal() {
       ? resolvedTheme
       : undefined;
 
-  const postTheme = React.useCallback(() => {
-    if (!theme) return;
-    iframeRef.current?.contentWindow?.postMessage(
-      { type: "instanct:set-theme", theme },
-      "*",
-    );
-  }, [theme]);
+  const baseLang = (i18n.resolvedLanguage ?? i18n.language)?.split("-")[0];
+  const language =
+    mounted && (baseLang === "en" || baseLang === "fr" || baseLang === "ar")
+      ? baseLang
+      : undefined;
+
+  const postParentState = React.useCallback(() => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    if (theme) {
+      win.postMessage({ type: "instanct:set-theme", theme }, "*");
+    }
+    if (language) {
+      win.postMessage({ type: "instanct:set-language", language }, "*");
+    }
+  }, [theme, language]);
 
   React.useEffect(() => {
-    postTheme();
-  }, [postTheme]);
+    postParentState();
+  }, [postParentState]);
 
   return (
     <DemoPhone
@@ -147,9 +156,9 @@ export function AppSimulatorPortal() {
       onDeviceChange={handleDeviceChange}
       onFullscreenChange={setIsFullscreen}
       hideHeader
-      queryParams={theme ? { theme } : undefined}
+      queryParams={{ theme, lang: language }}
       iframeRef={iframeRef}
-      onIframeLoad={postTheme}
+      onIframeLoad={postParentState}
       className="h-full min-h-0 flex-1"
       title={title}
       subtitle={subtitle}
