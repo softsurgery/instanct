@@ -8,6 +8,8 @@ import { site } from "@/lib/site";
 
 type DataContextType = {
   contactEmail: string;
+  iosStoreUrl: string;
+  androidStoreUrl: string;
 };
 
 const DataContext = React.createContext<DataContextType | null>(null);
@@ -16,6 +18,12 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const { data: config, isPending } = useQuery({
     queryKey: ["landing-configuration"],
     queryFn: () => api.landingConfiguration.getConfiguration(),
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const { data: appVersion } = useQuery({
+    queryKey: ["app-version-policy"],
+    queryFn: () => api.appVersion.getPolicy(),
     staleTime: 1000 * 60 * 5,
   });
 
@@ -43,9 +51,14 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   }, [isPending, minTimeElapsed, showSplash, isFadingOut]);
 
   const contactEmail = config?.contactEmail || site.urls.contact;
+  const iosStoreUrl = appVersion?.ios?.storeUrl?.trim() || site.urls.appStore;
+  const androidStoreUrl =
+    appVersion?.android?.storeUrl?.trim() || site.urls.playStore;
 
   return (
-    <DataContext.Provider value={{ contactEmail }}>
+    <DataContext.Provider
+      value={{ contactEmail, iosStoreUrl, androidStoreUrl }}
+    >
       {showSplash && (
         <div
           className={`fixed inset-0 z-100 flex flex-col items-center justify-center bg-background transition-opacity duration-500 ease-in-out ${
