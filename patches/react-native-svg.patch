@@ -1,0 +1,65 @@
+--- a/lib/module/web/utils/prepare.js
++++ b/lib/module/web/utils/prepare.js
+@@ -1,4 +1,3 @@
+-import { hasTouchableProperty } from './hasProperty';
+ import { parseTransformProp } from './parseTransform';
+ import { resolve } from '../../lib/resolve';
+ import { resolveAssetUri } from '../../lib/resolveAssetUri';
+@@ -26,17 +25,15 @@
+     gradientTransform,
+     patternTransform,
+     onPress,
++    onStartShouldSetResponder,
++    onResponderTerminationRequest,
++    onResponderGrant,
++    onResponderMove,
++    onResponderRelease,
++    onResponderTerminate,
+     ...rest
+   } = props;
+   const clean = {
+-    ...(hasTouchableProperty(props) ? {
+-      onStartShouldSetResponder: self.touchableHandleStartShouldSetResponder,
+-      onResponderTerminationRequest: self.touchableHandleResponderTerminationRequest,
+-      onResponderGrant: self.touchableHandleResponderGrant,
+-      onResponderMove: self.touchableHandleResponderMove,
+-      onResponderRelease: self.touchableHandleResponderRelease,
+-      onResponderTerminate: self.touchableHandleResponderTerminate
+-    } : null),
+     ...rest
+   };
+   if (origin != null) {
+--- a/lib/commonjs/web/utils/prepare.js
++++ b/lib/commonjs/web/utils/prepare.js
+@@ -4,7 +4,6 @@
+   value: true
+ });
+ exports.prepare = void 0;
+-var _hasProperty = require("./hasProperty");
+ var _parseTransform = require("./parseTransform");
+ var _resolve = require("../../lib/resolve");
+ var _resolveAssetUri = require("../../lib/resolveAssetUri");
+@@ -32,17 +31,15 @@
+     gradientTransform,
+     patternTransform,
+     onPress,
++    onStartShouldSetResponder,
++    onResponderTerminationRequest,
++    onResponderGrant,
++    onResponderMove,
++    onResponderRelease,
++    onResponderTerminate,
+     ...rest
+   } = props;
+   const clean = {
+-    ...((0, _hasProperty.hasTouchableProperty)(props) ? {
+-      onStartShouldSetResponder: self.touchableHandleStartShouldSetResponder,
+-      onResponderTerminationRequest: self.touchableHandleResponderTerminationRequest,
+-      onResponderGrant: self.touchableHandleResponderGrant,
+-      onResponderMove: self.touchableHandleResponderMove,
+-      onResponderRelease: self.touchableHandleResponderRelease,
+-      onResponderTerminate: self.touchableHandleResponderTerminate
+-    } : null),
+     ...rest
+   };
+   if (origin != null) {

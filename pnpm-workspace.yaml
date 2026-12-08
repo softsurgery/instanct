@@ -106,6 +106,7 @@ patchedDependencies:
   expo-dev-launcher: patches/expo-dev-launcher.patch
   react-native-actions-sheet: patches/react-native-actions-sheet.patch
   react-native-css-interop: patches/react-native-css-interop.patch
+  react-native-svg: patches/react-native-svg.patch
 
 # deploy --legacy re-resolves one app. This patch is mobile-only, so the API
 # production tree does not apply it and otherwise fails with ERR_PNPM_UNUSED_PATCH.
