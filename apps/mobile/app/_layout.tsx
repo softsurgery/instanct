@@ -64,6 +64,7 @@ import {
   hslToHex,
   PaletteProvider,
   useColorPalette,
+  useQueryParam,
   useScreenOrientation,
 } from "@softsurgery/mobile-hooks";
 
@@ -92,8 +93,36 @@ function RootLayoutContent({
   isVersionReady: boolean;
 }) {
   const { colorScheme, palette } = useColorPalette();
+  const { setColorScheme } = useColorScheme();
   const { isLandscape } = useScreenOrientation();
+  const forcedTheme = useQueryParam<"light" | "dark" | "system">("theme");
   useWebThemeSync(colorScheme);
+
+  React.useEffect(() => {
+    if (!isPreferenceReady || !forcedTheme) return;
+    setColorScheme(forcedTheme);
+    usePreferencePersistStore.getState().setTheme(forcedTheme);
+  }, [isPreferenceReady, forcedTheme, setColorScheme]);
+
+  React.useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") return;
+
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type !== "instanct:set-theme") return;
+      const nextTheme = event.data.theme;
+      if (
+        nextTheme === "light" ||
+        nextTheme === "dark" ||
+        nextTheme === "system"
+      ) {
+        setColorScheme(nextTheme);
+        usePreferencePersistStore.getState().setTheme(nextTheme);
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [setColorScheme]);
   const { isChecking, hasConfirmedMandatoryUpdate } = useAppVersionCheck();
 
   React.useEffect(() => {
