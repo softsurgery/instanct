@@ -61,6 +61,7 @@ import {
   hslToHex,
   PaletteProvider,
   useColorPalette,
+  useScreenOrientation,
 } from "@softsurgery/mobile-hooks";
 
 export { ErrorBoundary } from "expo-router";
@@ -88,6 +89,7 @@ function RootLayoutContent({
   isVersionReady: boolean;
 }) {
   const { colorScheme, palette } = useColorPalette();
+  const { isLandscape } = useScreenOrientation();
   useWebThemeSync(colorScheme);
   const { isChecking, hasConfirmedMandatoryUpdate } = useAppVersionCheck();
 
@@ -145,9 +147,13 @@ function RootLayoutContent({
           <View pointerEvents="none" style={StyleSheet.absoluteFill}>
             <Image
               source={
-                colorScheme === "dark"
-                  ? require("~/assets/images/app-bg.png")
-                  : require("~/assets/images/app-bg-light.png")
+                isLandscape
+                  ? colorScheme === "dark"
+                    ? require("~/assets/images/app-bg-landscape.png")
+                    : require("~/assets/images/app-bg-light-landscape.png")
+                  : colorScheme === "dark"
+                    ? require("~/assets/images/app-bg.png")
+                    : require("~/assets/images/app-bg-light.png")
               }
               style={{
                 width: "100%",
@@ -155,6 +161,7 @@ function RootLayoutContent({
                 opacity: colorScheme === "dark" ? 0.3 : 1,
               }}
               contentFit="cover"
+              contentPosition="bottom"
               cachePolicy={APP_CONFIG.media.imageCachePolicy}
             />
           </View>
