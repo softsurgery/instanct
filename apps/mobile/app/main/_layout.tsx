@@ -6,7 +6,10 @@ import {
 } from "@softsurgery/chat-materials/mobile";
 import { NotificationContext } from "@/contexts/NotificationsContext";
 import { useChat, useChatPendingSync } from "@softsurgery/chat-materials/mobile";
-import { useLiveGeolocation } from "api-client/hooks/geolocation";
+import {
+  refreshLiveGeolocationUsers,
+  useLiveGeolocation,
+} from "api-client/hooks/geolocation";
 import { useCheckHealth } from "api-client/hooks/content/useCheckHealth";
 import { useMobilePresence } from "@/hooks/content/users/useMobilePresence";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
@@ -86,6 +89,7 @@ export default function MainLayout() {
       },
       [NotificationType.REQUEST_ACCEPTED]: () => {
         queryClient.invalidateQueries({ queryKey: ["outgoing-requests"] });
+        refreshLiveGeolocationUsers();
       },
       [NotificationType.REQUEST_REJECTED]: () => {
         queryClient.invalidateQueries({ queryKey: ["outgoing-requests"] });

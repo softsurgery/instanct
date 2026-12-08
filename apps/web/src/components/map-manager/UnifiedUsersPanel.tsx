@@ -335,12 +335,11 @@ export const UnifiedUsersPanel: React.FC<UnifiedUsersPanelProps> = ({
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col p-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-4 p-3">
       <SearchInput
         value={searchTerm}
         onChange={onSearchTermChange}
         placeholder={t("map.users.searchPlaceholder", "Search users...")}
-        containerClassName="mb-2"
       />
 
       <div className="flex-1 space-y-1 overflow-y-auto pr-1">

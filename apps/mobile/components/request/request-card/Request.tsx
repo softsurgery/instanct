@@ -29,6 +29,7 @@ import { router } from "expo-router";
 import { useRNServerImages } from "@softsurgery/mobile-hooks";
 import { identifyUser, identifyUserAvatar } from "@/lib/user";
 import { RequestEvent, RequestStatus } from "api-client";
+import { refreshLiveGeolocationUsers } from "api-client/hooks/geolocation";
 import { toast } from "sonner-native";
 import { RequestLocationSection } from "../RequestLocationSection";
 import { useLayoutConfig } from "@softsurgery/contexts";
@@ -98,6 +99,9 @@ export const Request = ({
       ["request", "requests", "incoming-requests", "outgoing-requests"].forEach(
         (key) => queryClient.invalidateQueries({ queryKey: [key] }),
       );
+      if (event === RequestEvent.Accept) {
+        refreshLiveGeolocationUsers();
+      }
       toast.success(
         event === RequestEvent.Accept
           ? t("activities.incomming.request.toasts.accepted")
