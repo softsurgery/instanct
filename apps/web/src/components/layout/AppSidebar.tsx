@@ -22,6 +22,7 @@ import {
   MessageSquare,
   Map as MapIcon,
   ServerCog,
+  Smartphone,
 } from "lucide-react";
 import {
   Sidebar,
@@ -81,6 +82,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             title: t("common.sidebar.map", "Map"),
             url: "/map-manager",
             icon: MapIcon,
+          },
+          {
+            title: t("common.sidebar.appSimulator", "App Simulator"),
+            url: "/service-management/app-simulator",
+            icon: Smartphone,
           },
         ],
       },

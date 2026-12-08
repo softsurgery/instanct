@@ -71,6 +71,7 @@
       "permissions": "Permissions",
       "serviceManagement": "Service Management",
       "map": "Map",
+      "appSimulator": "App Simulator",
       "systemReports": "System Reports",
       "feedbacks": "Feedbacks",
       "bugs": "Bugs",

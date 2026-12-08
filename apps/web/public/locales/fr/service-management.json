@@ -1,7 +1,17 @@
 {
   "breadcrumbs": {
     "serviceManagement": "Gestion des services",
-    "map": "Carte"
+    "map": "Carte",
+    "appSimulator": "Simulateur d'application"
+  },
+  "appSimulator": {
+    "title": "Simulateur d'application",
+    "subtitle": "Testez et inspectez le client mobile en direct sur les formats iPhone et iPad.",
+    "iframeTitle": "Simulateur de l’application mobile Instanct",
+    "unavailable": "L’URL du simulateur en direct n’est pas configurée.",
+    "resizeNotice": "Veuillez redimensionner votre navigateur pour pouvoir utiliser l’application.",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran"
   },
   "map": {
     "tabs": {
