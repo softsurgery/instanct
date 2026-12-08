@@ -1,3 +1,4 @@
+import React from "react";
 import type { Metadata } from "next";
 import { DemoPhone } from "@/components/demo-phone";
 
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function DemoPage() {
-  return <DemoPhone />;
+  return (
+    <React.Suspense fallback={null}>
+      <DemoPhone />
+    </React.Suspense>
+  );
 }
