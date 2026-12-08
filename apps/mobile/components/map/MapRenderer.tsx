@@ -327,6 +327,11 @@ export const MapRenderer = React.forwardRef<
         onRegionChangeComplete={handleRegionChangeComplete}
         onMarkersChange={handleMarkersChange}
         showsCompass={false}
+        minZoomLevel={3}
+        maxZoomLevel={19}
+        minZoom={3}
+        maxZoom={17}
+        radius={Platform.OS === "web" ? 22 : undefined}
         mapType={mapMode === "map" ? "standard" : "satellite"}
         clusteringEnabled={true}
         renderCluster={(cluster) => {
