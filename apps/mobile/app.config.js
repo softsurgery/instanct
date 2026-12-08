@@ -176,6 +176,10 @@ export default ({ config }) => ({
 
   extra: {
     router: {},
-    eas: { projectId: "aaee4983-0da0-46f6-91d8-44bd838cc6ed" }
-  }
+    eas: { projectId: "aaee4983-0da0-46f6-91d8-44bd838cc6ed" },
+    googleMapsApiKey:
+      process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ||
+      process.env.GOOGLE_MAPS_API_KEY ||
+      "",
+  },
 });
