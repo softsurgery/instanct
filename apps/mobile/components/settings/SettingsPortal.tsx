@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentUser } from "@softsurgery/um";
 import { identifyUser } from "@/lib/user";
 import { router } from "expo-router";
-import { Image } from "expo-image";
+import { clearAllImageCache } from "@softsurgery/mobile-lib";
 import { ChevronRight, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -71,7 +71,7 @@ export const SettingsPortal = ({ className }: SettingsPortalProps) => {
 
   const invalidateImageCache = async () => {
     try {
-      await Promise.all([Image.clearMemoryCache(), Image.clearDiskCache()]);
+      await clearAllImageCache();
       toast.success("Image cache invalidated", {
         description: `Cleared cache for policy "${imageCachePolicy}"`,
       });

@@ -56,7 +56,10 @@ import { useAppVersionCheck } from "api-client/hooks/useAppVersionCheck";
 import { ForceUpdateGate } from "@/components/version/ForceUpdateGate";
 import { AppMonitorOverlay } from "@/components/monitor/AppMonitorOverlay";
 import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
-import { configureScreenOrientation } from "@softsurgery/mobile-lib";
+import {
+  clearImageMemoryCache,
+  configureScreenOrientation,
+} from "@softsurgery/mobile-lib";
 import {
   hslToHex,
   PaletteProvider,
@@ -119,14 +122,14 @@ function RootLayoutContent({
       focusManager.setFocused(nextState === "active");
       if (nextState === "background") {
         clearVideoThumbnailMemoryCache();
-        void Image.clearMemoryCache();
+        void clearImageMemoryCache();
       }
     });
     const memorySubscription = AppState.addEventListener(
       "memoryWarning",
       () => {
         clearVideoThumbnailMemoryCache();
-        void Image.clearMemoryCache();
+        void clearImageMemoryCache();
         queryClient.removeQueries({ type: "inactive" });
       },
     );
