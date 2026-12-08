@@ -27,13 +27,14 @@ export class UserRepository extends AbstractUserRepository<UserEntity> {
   }
 
   override async destroy(id: string): Promise<void> {
-    // Requests reference sessions, so delete request rows before base relations delete sessions
+    // Requests reference sessions, so delete request rows before base relations delete sessions.
+    // Remove receiver links for this user and any requests sent by this user or left without receivers.
     await this.rawQuery(
       'DELETE FROM request_receivers_users WHERE receiverUserId = ? OR requestId IN (SELECT id FROM (SELECT r.id FROM requests r INNER JOIN sessions s ON r.sessionId = s.id WHERE s.userId = ?) AS req_ids)',
       [id, id],
     );
     await this.rawQuery(
-      'DELETE FROM requests WHERE sessionId IN (SELECT id FROM sessions WHERE userId = ?)',
+      'DELETE FROM requests WHERE sessionId IN (SELECT id FROM sessions WHERE userId = ?) OR NOT EXISTS (SELECT 1 FROM request_receivers_users rru WHERE rru.requestId = requests.id)',
       [id],
     );
 
