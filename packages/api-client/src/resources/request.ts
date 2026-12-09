@@ -8,7 +8,7 @@ import type {
   ResponseRequestWorkflowDto,
   UpdateRequestDto,
 } from "../types";
-import { listParams } from "./query";
+import { listParams } from "@softsurgery/lib";
 
 export function createRequestResource(http: AxiosInstance) {
   const findAllPaginated = async (

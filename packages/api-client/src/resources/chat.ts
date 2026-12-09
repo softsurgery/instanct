@@ -7,7 +7,7 @@ import type {
   ResponseConversationDto,
   ResponseMessageDto,
 } from "../types";
-import { listParams } from "./query";
+import { listParams } from "@softsurgery/lib";
 
 export function createChatResource(http: AxiosInstance) {
   const findPaginatedUserConversations = async (

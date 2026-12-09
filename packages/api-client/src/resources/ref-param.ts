@@ -6,7 +6,7 @@ import type {
   ResponseRefParamDto,
   UpdateRefParamDto,
 } from "../types";
-import { filterParams, listParams } from "./query";
+import { filterParams, listParams } from "@softsurgery/lib";
 
 export function createRefParamResource(http: AxiosInstance) {
   const findPaginated = async (

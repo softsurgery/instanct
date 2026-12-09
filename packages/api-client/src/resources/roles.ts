@@ -6,7 +6,7 @@ import type {
   ResponseRoleDto,
   UpdateRoleDto,
 } from "../types";
-import { listParams } from "./query";
+import { listParams } from "@softsurgery/lib";
 
 export function createRoleResource(http: AxiosInstance) {
   const findPaginated = async (

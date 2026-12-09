@@ -4,7 +4,7 @@ import type {
   QueryParams,
   ResponseNotificationDto,
 } from "../types";
-import { listParams } from "./query";
+import { listParams } from "@softsurgery/lib";
 
 export function createNotificationResource(http: AxiosInstance) {
   const findPaginated = async (

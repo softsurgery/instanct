@@ -10,7 +10,7 @@ import type {
   ServerResponse,
   Upload,
 } from "../types";
-import { listParams } from "./query";
+import { listParams } from "@softsurgery/lib";
 
 export type { ReactNativeUploadFile, UploadFileInput };
 

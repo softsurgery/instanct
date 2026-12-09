@@ -6,7 +6,7 @@ import type {
   ResponseSessionDto,
   UpdateSessionDto,
 } from "../types";
-import { filterParams, listParams } from "./query";
+import { filterParams, listParams } from "@softsurgery/lib";
 
 export function createSessionResource(http: AxiosInstance) {
   const findAllPaginated = async (

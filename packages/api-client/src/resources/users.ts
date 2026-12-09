@@ -6,7 +6,7 @@ import type {
   ResponseUserDto,
   UpdateUserDto,
 } from "../types";
-import { filterParams, listParams } from "./query";
+import { filterParams, listParams } from "@softsurgery/lib";
 
 export function createUserResource(http: AxiosInstance) {
   const findPaginated = async (
