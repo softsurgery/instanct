@@ -1,4 +1,4 @@
-import { useChatConfig, useLayoutConfig } from "@softsurgery/contexts";
+import { useChatConfig } from "@softsurgery/contexts";
 import { ChatContext } from "@softsurgery/chat-materials/mobile";
 import {
   ChatConfigProvider,
@@ -19,7 +19,6 @@ import {
   Notifications,
   useNotificationResponseNavigation,
   useNotifications,
-  type NotificationConfig,
 } from "@softsurgery/notification-materials/mobile";
 import React from "react";
 import { ActiveMapSessionContext } from "@/contexts/ActiveMapSessionContext";
@@ -29,7 +28,8 @@ import { NotificationType } from "api-client";
 import {
   getChatNotificationDestination,
   getNotificationDestination,
-} from "@/lib/notification-destination";
+  useBootstrapNotificationConfig,
+} from "@/constants/notification-config";
 
 if (Notifications) {
   Notifications.setNotificationHandler({
@@ -113,21 +113,7 @@ export default function MainLayout() {
     getDestination: getNotificationDestination,
   });
 
-  const { safeAreaClassNames, applicationHeaderClassNames, hasBackground } =
-    useLayoutConfig();
-  const notificationConfig = React.useMemo<NotificationConfig>(
-    () => ({
-      hasBackground,
-      safeAreaClassNames,
-      applicationHeaderClassNames,
-      getNotificationDestination,
-      fallbackImageSource: require("@/assets/images/icon.png"),
-      typeImageSources: {
-        [NotificationType.NEW_SIGNIN]: require("@/assets/images/new-signin.png"),
-      },
-    }),
-    [hasBackground, safeAreaClassNames, applicationHeaderClassNames],
-  );
+  const notificationConfig = useBootstrapNotificationConfig();
 
   const activeMapSessionValue = React.useMemo(
     () => ({
