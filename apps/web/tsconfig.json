@@ -5,12 +5,6 @@
     "paths": {
       "@/*": ["./src/*"],
       "api-client/hooks": ["../../packages/api-client/src/hooks/index.ts"],
-      "api-client/hooks/content/useUpload": [
-        "../../packages/api-client/src/hooks/content/useUpload.ts"
-      ],
-      "api-client/hooks/content/useUploads": [
-        "../../packages/api-client/src/hooks/content/useUploads.ts"
-      ],
       "api-client/hooks/content/reference-types/useRefTypes": [
         "../../packages/api-client/src/hooks/reference-types/useRefTypes.ts"
       ],

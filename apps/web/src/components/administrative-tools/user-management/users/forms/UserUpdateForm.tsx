@@ -23,8 +23,7 @@ import {
 } from "@/types/validations/user.validation";
 import { Spinner } from "@softsurgery/components";
 import { useUploadMutation } from "@softsurgery/storage-consumer";
-import { useUploads } from "api-client/hooks/content/useUploads";
-import { useUpload } from "api-client/hooks/content/useUpload";
+import { useUpload, useUploads } from "@softsurgery/storage-consumer/web";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 

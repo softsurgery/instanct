@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Separator } from "@softsurgery/ui";
 import { FormBuilder, mapToSelectOptions } from "@softsurgery/form-builder";
 import { useRoles } from "@softsurgery/um";
-import { useUpload } from "api-client/hooks/content/useUpload";
+import { useUpload } from "@softsurgery/storage-consumer/web";
 import { useUserStore } from "@/hooks/stores/useUserStore";
 import { useUpdateUserFormStructure } from "@/components/administrative-tools/user-management/users/forms/useUpdateUserFormStructure";
 import { cn } from "@softsurgery/lib";
