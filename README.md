@@ -64,15 +64,20 @@ Do not use npm or Yarn. The root `packageManager` field pins `pnpm@11.25.0`. Nod
 `pnpm dev` runs the `dev` script of every app under `apps/` and every package under `packages/` (including `softsurgery-abstractions`). Prefer a filtered script when you only need one surface:
 
 ```sh
-pnpm dev:web         # Next.js on :3007
-pnpm dev:landing     # Next.js on :3008
-pnpm dev:mobile      # Expo dev client
-pnpm dev:api         # Nest watch mode
+pnpm dev:web              # Next.js on :3007
+pnpm dev:landing          # Next.js on :3008
+pnpm dev:mobile           # Expo dev client
+pnpm dev:api              # Nest watch mode
+pnpm dev:apps             # Only apps/*
+pnpm dev:packages         # Only packages/**
+pnpm dev:abstractions     # Only packages/softsurgery-abstractions/**
 pnpm build
 pnpm lint
-pnpm check-types        # syncs shared dependencies, then checks types
-pnpm check:shared-deps  # validates and syncs shared workspace dependency ranges
-pnpm check:expo         # validates Expo SDK and peer dependency alignment
+pnpm format
+pnpm check-types          # syncs shared dependencies, then checks types
+pnpm check:shared-deps    # validates and syncs shared workspace dependency ranges
+pnpm check:expo           # validates Expo SDK and peer dependency alignment
+pnpm remount:abstractions # re-mounts the softsurgery-abstractions submodule
 ```
 
 Copy each app's `.env.example` to `.env` before running it. Seed the API database only when you need it:
@@ -262,26 +267,29 @@ Runtime settings use the same shape. `ConfigurationNamespaceEntity` groups `Conf
 | `@softsurgery/nsa-um`                                                                                                                   | User table hierarchy, roles, permissions                                                       |
 | `@softsurgery/nsa-auth`                                                                                                                 | JWT guard, sign-in, devices                                                                    |
 | `@softsurgery/nsa-storage`                                                                                                              | Local and S3 file storage                                                                      |
-| `@softsurgery/nsa-chat`, `@softsurgery/nsa-sessions`, `@softsurgery/nsa-notifications`                                                  | Conversations, sessions, live alerts                                                           |
-| `@softsurgery/nsa-content`, `@softsurgery/nsa-templates`, `@softsurgery/nsa-configurations`, `@softsurgery/nsa-reference-types`         | CMS pages, layouts, settings, lookup trees                                                     |
+| `@softsurgery/nsa-chat`, `@softsurgery/nsa-sessions`, `@softsurgery/nsa-notifications`, `@softsurgery/nsa-socket` | Conversations, sessions, live alerts, Socket.IO gateway interfaces |
+| `@softsurgery/nsa-content`, `@softsurgery/nsa-templates`, `@softsurgery/nsa-configurations`, `@softsurgery/nsa-reference-types` | CMS pages, layouts, settings, lookup trees |
 | `@softsurgery/nsa-workflows`, `@softsurgery/nsa-mail`, `@softsurgery/nsa-logger`, `@softsurgery/nsa-sentry`, `@softsurgery/nsa-helpers` | Status machines, mail, request logs, error reporting, shared helpers and runtime binding slots |
-| `api-client`                                                                                                                            | Axios instance and one resource object per API area                                            |
-| `@softsurgery/form-builder`                                                                                                             | Declarative web forms                                                                          |
-| `@softsurgery/mobile-form-builder`                                                                                                      | The same form model for React Native                                                           |
-| `@softsurgery/datatable-builder`                                                                                                        | Server-driven admin tables                                                                     |
-| `@softsurgery/ui` / `@softsurgery/components`                                                                                           | Web primitives (Radix, editor, toasts) and composites                                          |
-| `@softsurgery/mobile-ui` / `@softsurgery/mobile-components`                                                                             | Native primitives and composites                                                               |
-| `@softsurgery/mobile-monitor`                                                                                                           | Floating CPU, GPU, and memory monitor overlay (`__DEV__` or Admin)                             |
-| `@softsurgery/template`                                                                                                                 | Template list, editor, and preview for the backoffice                                          |
-| `@softsurgery/hooks`                                                                                                                    | Persisted auth and preference stores, shared hooks                                             |
-| `@softsurgery/contexts`                                                                                                                 | Breadcrumb, intro, footer, theme, and `AppProvider`                                            |
-| `@softsurgery/lib`                                                                                                                      | `cn`, centralized socket management, nested stores, legal HTML cleanup                         |
-| `i18n`                                                                                                                                  | Shared `en` / `fr` config. Landing copies live here                                            |
-| `@repo/eslint-config`, `@repo/typescript-config`                                                                                        | Tooling                                                                                        |
+| `api-client` | Resource tree, React Query hooks, and types wrapping `createAxios` with auth store defaults |
+| `@softsurgery/form-builder` | Declarative web forms |
+| `@softsurgery/mobile-form-builder` | The same form model for React Native |
+| `@softsurgery/datatable-builder` | Server-driven admin tables |
+| `@softsurgery/ui` / `@softsurgery/components` | Web primitives (Radix, editor, toasts) and composites |
+| `@softsurgery/mobile-ui` / `@softsurgery/mobile-components` | Native primitives and composites |
+| `@softsurgery/mobile-monitor` | Floating CPU, GPU, and memory monitor overlay (`__DEV__` or Admin) |
+| `@softsurgery/chat-materials`, `@softsurgery/map-materials`, `@softsurgery/notification-materials` | Shared chat, map, and notification UI/helpers for web and mobile |
+| `@softsurgery/storage-consumer` | Shared upload and media-storage hooks, resource creators, and utilities |
+| `@softsurgery/um` | Shared user identification helpers and user hooks |
+| `@softsurgery/template` | Template list, editor, and preview for the backoffice |
+| `@softsurgery/hooks` / `@softsurgery/mobile-hooks` | Persisted auth, version, and preference stores, configuration, device, and presence hooks |
+| `@softsurgery/contexts` | Breadcrumb, intro, footer, theme, and `AppProvider` |
+| `@softsurgery/lib` / `@softsurgery/mobile-lib` | `cn`, `createAxios` (`@softsurgery/lib/axios`), socket management, query/device/semver helpers, Expo plugins |
+| `i18n` | Shared `en` / `fr` translations split into `i18n/web` (default) and `i18n/mobile` |
+| `@repo/eslint-config`, `@repo/typescript-config` | Tooling |
 
 ### API client
 
-`createApiClient({ baseURL, authAdapter })` builds one Axios instance and a tree of resources (`auth`, `admin.user`, `admin.role`, `upload`, `notification`, `experience`, `contentPage`, `chat`, `session`, and so on). The request interceptor attaches the bearer token from `useAuthPersistStore`, the `x-timezone` header, and `x-custom-lang` from `localStorage`. A 401 retries once against `/auth/refresh-token` or `/client-auth/refresh-token`, then calls `onUnauthorized`.
+`createApiClient({ baseURL, auth })` wraps `createAxios` (`@softsurgery/lib/axios`) and returns `{ http, ...createResources(http) }` — one Axios instance and a tree of resources (`auth`, `admin.user`, `admin.role`, `upload`, `notification`, `experience`, `contentPage`, `chat`, `session`, and so on). When `auth` is omitted, it defaults to `useAuthPersistStore`. The request interceptor attaches the bearer token, `x-timezone`, and `x-custom-lang` headers; a 401 retries once against `/auth/refresh-token` or `/client-auth/refresh-token`, then calls `logout`.
 
 Web (`apps/web/src/lib/api.ts`), landing (`apps/landing/src/lib/api.ts`), and mobile (`apps/mobile/lib/api.ts`) all use `api-client`. Web hooks into NextAuth session handling, landing reads public content pages, and mobile wires its persisted Zustand store (`useAuthPersistStore`). React Query hooks under `apps/mobile/hooks/content/` invoke these unified resource functions directly.
 
