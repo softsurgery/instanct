@@ -20,11 +20,7 @@ import { useApi } from "@softsurgery/contexts";
 import { ResponseUserDeviceDto } from "api-client";
 import { useLogout } from "@/hooks/useLogout";
 import { useCurrentDeviceMac } from "@softsurgery/mobile-hooks";
-import {
-  isCurrentDevice,
-  getDeviceDisplayName,
-  getDeviceSubtitle,
-} from "@/lib/device";
+import { device as deviceUtils } from "@softsurgery/mobile-lib";
 
 interface UserDevicesPortalProps {
   className?: string;
@@ -192,7 +188,10 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
         ) : (
           <View className="flex-col">
             {devices.map((device, index) => {
-              const isThisDevice = isCurrentDevice(device, currentMacAddress);
+              const isThisDevice = deviceUtils.common.isCurrent(
+                device,
+                currentMacAddress,
+              );
               const isLast = index === devices.length - 1;
 
               return (
@@ -219,7 +218,7 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
                             className="font-semibold text-base text-foreground"
                             numberOfLines={1}
                           >
-                            {getDeviceDisplayName(device)}
+                            {deviceUtils.common.getDisplayName(device)}
                           </Text>
 
                           {isThisDevice && (
@@ -242,7 +241,7 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
                             className="text-xs text-muted-foreground mt-0.5"
                             numberOfLines={1}
                           >
-                            {getDeviceSubtitle(device)}
+                            {deviceUtils.common.getSubtitle(device)}
                           </Text>
                         )}
                       </View>

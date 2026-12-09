@@ -28,11 +28,7 @@ import {
   ResponseUserConnectionHistoryDto,
 } from "api-client";
 import { useCurrentDeviceMac } from "@softsurgery/mobile-hooks";
-import {
-  isCurrentDevice,
-  parseDeviceCoordinates,
-  getDeviceDisplayName,
-} from "@/lib/device";
+import { device as deviceUtils } from "@softsurgery/mobile-lib";
 import { useLogout } from "@/hooks/useLogout";
 import { DeviceDetailsSection } from "./DeviceDetailsSection";
 import { ConnectionCard } from "./ConnectionCard";
@@ -95,13 +91,13 @@ export const DeviceDetailsPortal = ({
 
   // Extract coordinates from latest connection history
   const activeCoords = React.useMemo(
-    () => parseDeviceCoordinates(latestConnection),
+    () => deviceUtils.common.parseCoordinates(latestConnection),
     [latestConnection],
   );
 
   const displayLocation = latestConnection?.location;
 
-  const isThisDevice = isCurrentDevice(device, currentMacAddress);
+  const isThisDevice = deviceUtils.common.isCurrent(device, currentMacAddress);
 
   const visibleConnections = React.useMemo(
     () => history.slice(0, INITIAL_VISIBLE_CONNECTIONS),
@@ -221,7 +217,7 @@ export const DeviceDetailsPortal = ({
   };
 
   const screenTitle =
-    getDeviceDisplayName(device, "") ||
+    deviceUtils.common.getDisplayName(device, "") ||
     t(
       "settings.account.screens.privacy-security.screens.account-security.devices.details.title",
     );

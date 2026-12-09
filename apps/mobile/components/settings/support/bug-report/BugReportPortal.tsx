@@ -29,7 +29,7 @@ import {
   ResponseUserDeviceDto,
 } from "api-client";
 import * as Haptics from "expo-haptics";
-import { getCurrentDevice } from "@/lib/device";
+import { device as deviceUtils } from "@softsurgery/mobile-lib";
 import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface BugReportPortalProps {
@@ -51,7 +51,7 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
   });
 
   const currentDevice = React.useMemo(
-    () => getCurrentDevice(devices, currentMacAddress),
+    () => deviceUtils.common.getCurrent(devices, currentMacAddress),
     [devices, currentMacAddress],
   );
 

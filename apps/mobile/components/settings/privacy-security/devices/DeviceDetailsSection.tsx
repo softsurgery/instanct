@@ -13,10 +13,9 @@ import { cn, dateUtils } from "@softsurgery/lib";
 import { Text, Badge, Icon } from "@softsurgery/mobile-ui";
 import { DeviceIcon } from "@softsurgery/mobile-components";
 import {
-  getDeviceDisplayName,
-  getDeviceSubtitle,
+  device as deviceUtils,
   type DeviceLike,
-} from "@/lib/device";
+} from "@softsurgery/mobile-lib";
 import type { ResponseUserConnectionHistoryDto } from "api-client";
 
 export type DeviceDetailsData = DeviceLike;
@@ -147,7 +146,7 @@ export const DeviceDetailsSection = ({
         <View className="flex-1">
           <View className="flex-row items-center gap-2 flex-wrap">
             <Text className="font-bold text-lg text-foreground">
-              {getDeviceDisplayName(device, "Device Details")}
+              {deviceUtils.common.getDisplayName(device, "Device Details")}
             </Text>
             {isThisDevice && (
               <Badge
@@ -164,7 +163,7 @@ export const DeviceDetailsSection = ({
             )}
           </View>
           <Text className="text-xs text-muted-foreground mt-0.5">
-            {getDeviceSubtitle(device)}
+            {deviceUtils.common.getSubtitle(device)}
           </Text>
         </View>
       </View>

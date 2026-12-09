@@ -30,7 +30,7 @@ import {
 import { toast } from "sonner-native";
 import * as Haptics from "expo-haptics";
 
-import { getCurrentDevice } from "@/lib/device";
+import { device as deviceUtils } from "@softsurgery/mobile-lib";
 import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface SendFeedbackPortalProps {
@@ -52,7 +52,7 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
   });
 
   const currentDevice = React.useMemo(
-    () => getCurrentDevice(devices, currentMacAddress),
+    () => deviceUtils.common.getCurrent(devices, currentMacAddress),
     [devices, currentMacAddress],
   );
 
