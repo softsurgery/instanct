@@ -10,13 +10,14 @@ import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { Button, Card, Icon, Text } from "@softsurgery/mobile-ui";
 import { AlertCircle, Download } from "lucide-react-native";
-import { useAppVersionCheck } from "api-client/hooks/useAppVersionCheck";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useApplicationVersionCheck } from "@softsurgery/mobile-hooks";
 
 export const ForceUpdateGate = () => {
   const { t } = useTranslation("settings");
   const insets = useSafeAreaInsets();
-  const { hasConfirmedMandatoryUpdate, storeUrl } = useAppVersionCheck();
+  const { hasConfirmedMandatoryUpdate, storeUrl } =
+    useApplicationVersionCheck();
 
   const [openUrlError, setOpenUrlError] = React.useState<string | null>(null);
 
