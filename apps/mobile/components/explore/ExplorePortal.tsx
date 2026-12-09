@@ -1,5 +1,5 @@
 import React from "react";
-import { useNotificationContext } from "@/contexts/NotificationsContext";
+import { useNotificationContext } from "@softsurgery/notification-materials/mobile";
 import { cn } from "@softsurgery/lib";
 import { ResponseUserDto } from "api-client";
 import { IconMessageChatbot } from "@tabler/icons-react-native";

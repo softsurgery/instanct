@@ -1,4 +1,4 @@
-import { useNotificationContext } from "@/contexts/NotificationsContext";
+import { useNotificationContext } from "@softsurgery/notification-materials/mobile";
 import { useCurrentUser } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
 import { router } from "expo-router";

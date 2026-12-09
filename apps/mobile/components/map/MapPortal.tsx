@@ -1,4 +1,4 @@
-import { useNotificationContext } from "@/contexts/NotificationsContext";
+import { useNotificationContext } from "@softsurgery/notification-materials/mobile";
 import { cn } from "@softsurgery/lib";
 import { useMapStore } from "api-client/hooks/stores/useMapStore";
 import { IconMapPinCog, IconMessageChatbot } from "@tabler/icons-react-native";

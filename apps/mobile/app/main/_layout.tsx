@@ -4,7 +4,7 @@ import {
   ChatConfigProvider,
   presentChatMessageNotification,
 } from "@softsurgery/chat-materials/mobile";
-import { NotificationContext } from "@/contexts/NotificationsContext";
+import { NotificationContext } from "@softsurgery/notification-materials/mobile";
 import { useChat, useChatPendingSync } from "@softsurgery/chat-materials/mobile";
 import {
   refreshLiveGeolocationUsers,

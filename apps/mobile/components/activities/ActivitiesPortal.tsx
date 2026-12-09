@@ -10,7 +10,7 @@ import { View } from "react-native";
 import Animated from "react-native-reanimated";
 import { ActivitiesDetailContent } from "./ActivitiesDetailContent";
 import { useTranslation } from "react-i18next";
-import { useNotificationContext } from "@/contexts/NotificationsContext";
+import { useNotificationContext } from "@softsurgery/notification-materials/mobile";
 import { IconMessageChatbot } from "@tabler/icons-react-native";
 import { useScrollableElement } from "@softsurgery/mobile-hooks";
 import { useChatContext } from "@softsurgery/chat-materials/mobile";
