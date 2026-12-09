@@ -95,6 +95,7 @@
     "expo-system-ui": "~58.0.7",
     "expo-video": "58.0.14",
     "expo-web-browser": "~58.1.0",
+    "i18n": "workspace:*",
     "i18next": "^25.6.0",
     "lodash": "^4.17.21",
     "lottie-react-native": "^7.5.0",

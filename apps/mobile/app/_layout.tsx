@@ -35,7 +35,7 @@ import {
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { enableScreens } from "react-native-screens";
 import "../global.css";
-import i18n from "../i18n";
+import i18n from "i18n/mobile";
 import { I18nextProvider } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toaster } from "sonner-native";

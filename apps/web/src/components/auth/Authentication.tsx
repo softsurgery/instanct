@@ -6,7 +6,7 @@ import { signIn } from "next-auth/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
-import { authEn, authFr } from "i18n";
+import { authEn, authFr } from "i18n/web";
 import { LanguageSwitcher, ThemeSwitcher } from "@softsurgery/components";
 import { Button, Input, Label } from "@softsurgery/ui";
 import { PasswordField } from "@softsurgery/form-builder";

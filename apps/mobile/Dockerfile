@@ -50,6 +50,7 @@ RUN --mount=type=cache,id=pnpm,target=/root/.cache/pnpm \
 
 # Copy workspace packages mobile depends on
 COPY packages/api-client ./packages/api-client
+COPY packages/i18n ./packages/i18n
 COPY packages/softsurgery-abstractions/hooks ./packages/softsurgery-abstractions/hooks
 COPY packages/softsurgery-abstractions/lib ./packages/softsurgery-abstractions/lib
 COPY packages/softsurgery-abstractions/map-materials ./packages/softsurgery-abstractions/map-materials
