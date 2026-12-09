@@ -1,3 +1,5 @@
+"use client";
+
 export * from "./content/useCheckHealth";
 export * from "./content/useServerUploads";
 export * from "./content/useUpload";
