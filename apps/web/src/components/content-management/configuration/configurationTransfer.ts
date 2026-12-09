@@ -1,7 +1,7 @@
 import {
   ResponseConfigurationNamespaceDto,
   UpdateConfigurationParameterDto,
-} from "@/types";
+} from "api-client";
 
 export const CONFIGURATION_EXPORT_VERSION = 1;
 

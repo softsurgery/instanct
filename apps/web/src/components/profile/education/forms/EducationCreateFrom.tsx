@@ -7,7 +7,7 @@ import { useCreateEducationFormStructure } from "./useCreateEducationFormStructu
 import { Save } from "lucide-react";
 import { createEducationSchema } from "@/types/validations/education.validation";
 import { Spinner } from "@softsurgery/components";
-import { CreateEducationDto } from "@/types";
+import { CreateEducationDto } from "api-client";
 import { useTranslation } from "react-i18next";
 
 interface EducationCreateFormProps {

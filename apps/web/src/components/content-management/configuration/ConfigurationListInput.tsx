@@ -4,7 +4,7 @@ import {
   ConfigurationListFieldSchema,
   ParamVariant,
   ResponseConfigurationParamDto,
-} from "@/types";
+} from "api-client";
 import { Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

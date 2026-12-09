@@ -5,7 +5,7 @@ import {
   ResponseFollowDto,
   ResponseUserDto,
   UpdateUserDto,
-} from "@/types";
+} from "api-client";
 import { objectUtils } from "@softsurgery/lib";
 import { ImageFile } from "@softsurgery/form-builder";
 

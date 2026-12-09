@@ -20,7 +20,7 @@ import {
 import { SearchInput, Spinner } from "@softsurgery/components";
 import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import { api } from "@/lib/api";
-import type { ResponseUserDto } from "@/types";
+import type { ResponseUserDto } from "api-client";
 import type {
   ExperimentalConnectedUserState,
   ResponseRefParamDto,

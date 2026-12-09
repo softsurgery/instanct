@@ -11,7 +11,7 @@ import {
 import { Button } from "@softsurgery/ui";
 import { SeeMoreText } from "@softsurgery/components";
 import { MetaChip } from "../cards/MetaChip";
-import { ResponseExperienceDto } from "@/types";
+import { ResponseExperienceDto } from "api-client";
 import { useTranslation } from "react-i18next";
 
 interface ExperienceSectionProps {

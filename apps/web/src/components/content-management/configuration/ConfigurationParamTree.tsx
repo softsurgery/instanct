@@ -1,5 +1,5 @@
 import React from "react";
-import { ResponseConfigurationParamDto } from "@/types";
+import { ResponseConfigurationParamDto } from "api-client";
 import { Badge, cn } from "@softsurgery/ui";
 import {
   Folder,

@@ -5,7 +5,7 @@ import {
   DataTableRowActions,
   DataTableConfig,
 } from "@softsurgery/datatable-builder";
-import { ResponseConfigurationParamDto } from "@/types";
+import { ResponseConfigurationParamDto } from "api-client";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@softsurgery/ui";
 import { parseArrayValue, formatArrayItem } from "./formatConfigParam";

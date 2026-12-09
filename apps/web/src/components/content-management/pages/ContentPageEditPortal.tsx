@@ -17,7 +17,7 @@ import {
   ResponseContentPageDto,
   ServerErrorResponse,
   UpdateContentPageDto,
-} from "@/types";
+} from "api-client";
 import { useContentPageStore } from "@/hooks/stores/useContentPageStore";
 import { ImportExportActions } from "../ImportExportActions";
 import { useContentPageFormStructure } from "./useContentPageFormStructure";

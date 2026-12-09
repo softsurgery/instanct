@@ -5,7 +5,7 @@ import { Badge } from "@softsurgery/ui";
 import { format } from "date-fns";
 import { DataTableColumnHeader } from "@softsurgery/datatable-builder";
 import { DataTableRowActions } from "@softsurgery/datatable-builder";
-import { ResponseUserDto } from "@/types";
+import { ResponseUserDto } from "api-client";
 import { DataTableCell } from "@softsurgery/datatable-builder";
 import { useTranslation } from "react-i18next";
 import UserAvatarCell from "./UserAvatarCell";

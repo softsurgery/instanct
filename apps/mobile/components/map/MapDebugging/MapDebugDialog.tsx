@@ -7,7 +7,7 @@ import {
   Icon,
   Text,
 } from "@softsurgery/mobile-ui";
-import { useMapStore } from "@/stores/useMapStore";
+import { useMapStore } from "api-client/hooks/stores/useMapStore";
 import { Cog } from "lucide-react-native";
 
 interface MapDebugDialogProps {

@@ -6,7 +6,7 @@ import {
   DataTableConfig,
 } from "@softsurgery/datatable-builder";
 import { Badge } from "@softsurgery/ui";
-import { ResponseUserDeviceDto } from "@/types";
+import { ResponseUserDeviceDto } from "api-client";
 import { useTranslation } from "react-i18next";
 
 const formatDateSafe = (date?: string | Date | null): string => {

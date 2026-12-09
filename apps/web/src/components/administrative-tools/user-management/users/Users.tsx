@@ -12,7 +12,7 @@ import { useUserDestroyDialog } from "./modals/UserDestroyDialog";
 import { useActivateUserDialog } from "./modals/UserActivateDialog";
 import { useDeactivateUserDialog } from "./modals/UserDeactivateDialog";
 import { useUserStore } from "@/hooks/stores/useUserStore";
-import { ResponseUserDto, ServerErrorResponse } from "@/types";
+import { ResponseUserDto, ServerErrorResponse } from "api-client";
 import { useIntro } from "@softsurgery/contexts";
 import { ArrowDown, ArrowUp, BellPlus, Flame } from "lucide-react";
 import { useApproveUserDialog } from "./modals/UserApproveDialog";

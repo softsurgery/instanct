@@ -11,7 +11,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@softsurgery/ui";
 import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import { BugReportStore } from "@/hooks/stores/useBugReportStore";
-import { BugVariant, BugStatus } from "@/types";
+import { BugVariant, BugStatus } from "api-client";
 
 interface UseUpdateBugFormStructureProps {
   bugReportStore: BugReportStore;

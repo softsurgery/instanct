@@ -9,7 +9,7 @@ import {
   TextareaFieldProps,
 } from "@softsurgery/form-builder";
 import { ExperienceStore } from "@/hooks/stores/useExperienceStore";
-import { LocationTypes, WorkTypes } from "@/types";
+import { LocationTypes, WorkTypes } from "api-client";
 import { useTranslation } from "react-i18next";
 
 interface useUpdateExperienceFormStructureProps {

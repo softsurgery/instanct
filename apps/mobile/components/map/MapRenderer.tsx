@@ -1,5 +1,5 @@
 import { cn } from "@softsurgery/lib";
-import { useMapStore } from "@/stores/useMapStore";
+import { useMapStore } from "api-client/hooks/stores/useMapStore";
 import { NearbyUser } from "@/types";
 import { useColorScheme } from "nativewind";
 import React from "react";

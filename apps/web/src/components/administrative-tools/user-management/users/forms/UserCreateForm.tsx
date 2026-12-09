@@ -21,7 +21,7 @@ import {
   profileSchema,
 } from "@/types/validations/user.validation";
 import { Spinner } from "@softsurgery/components";
-import { CreateUserDto, ServerErrorResponse, Upload } from "@/types";
+import { CreateUserDto, ServerErrorResponse, Upload } from "api-client";
 import { useUploadMutation } from "@softsurgery/storage-consumer";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

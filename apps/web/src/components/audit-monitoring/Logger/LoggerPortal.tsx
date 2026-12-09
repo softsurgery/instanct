@@ -5,7 +5,7 @@ import { cn } from "@softsurgery/lib";
 import { useDebounce } from "@softsurgery/lib";
 import { useBreadcrumb } from "@softsurgery/contexts";
 import { useIntro } from "@softsurgery/contexts";
-import { ResponseLogDto } from "@/types";
+import { ResponseLogDto } from "api-client";
 import { useTranslation } from "react-i18next";
 import { useLoggerColumns } from "./useLoggerColumns";
 import { DataTableConfig } from "@softsurgery/datatable-builder";

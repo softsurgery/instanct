@@ -5,7 +5,7 @@ import {
   DataTableConfig,
 } from "@softsurgery/datatable-builder";
 import { Trans } from "@softsurgery/components";
-import { ResponseNotificationDto } from "@/types";
+import { ResponseNotificationDto } from "api-client";
 import { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";

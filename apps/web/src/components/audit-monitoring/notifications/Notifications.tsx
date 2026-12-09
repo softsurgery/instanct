@@ -7,7 +7,7 @@ import { useNotificationColumns } from "./columns";
 import { DataTable } from "@softsurgery/datatable-builder";
 import { DataTableConfig } from "@softsurgery/datatable-builder";
 import { useTranslation } from "react-i18next";
-import { ResponseNotificationDto } from "@/types";
+import { ResponseNotificationDto } from "api-client";
 
 interface NotifcationsProps {
   className?: string;

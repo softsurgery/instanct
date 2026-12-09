@@ -22,7 +22,7 @@ import { useDebounce } from "@softsurgery/lib";
 import { Spinner } from "@softsurgery/components";
 import { api } from "@/lib/api";
 import { useObjectives } from "api-client/hooks";
-import { ResponseUserDto } from "@/types";
+import { ResponseUserDto } from "api-client";
 import {
   ExperimentalConnectedUserState,
   ServerErrorResponse,

@@ -9,7 +9,7 @@ import {
   ResponseEducationDto,
   ServerErrorResponse,
   UpdateEducationDto,
-} from "@/types";
+} from "api-client";
 import { updateEducationSchema } from "@/types/validations/education.validation";
 import { useTranslation } from "react-i18next";
 import { useEducationCreateSheet } from "./modals/EducationCreateSheet";

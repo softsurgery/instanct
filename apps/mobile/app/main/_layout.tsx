@@ -1,5 +1,5 @@
 import { useChatConfig, useLayoutConfig } from "@softsurgery/contexts";
-import { ChatContext } from "@/contexts/ChatContext";
+import { ChatContext } from "@softsurgery/chat-materials/mobile";
 import {
   ChatConfigProvider,
   presentChatMessageNotification,

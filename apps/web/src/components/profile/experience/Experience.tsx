@@ -9,7 +9,7 @@ import {
   ResponseExperienceDto,
   ServerErrorResponse,
   UpdateExperienceDto,
-} from "@/types";
+} from "api-client";
 import { updateExperienceSchema } from "@/types/validations/experience.validation";
 import { useTranslation } from "react-i18next";
 import { useExperienceCreateSheet } from "./modals/ExperienceCreateSheet";

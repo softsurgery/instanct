@@ -24,7 +24,7 @@ import {
   StableSafeAreaView,
   Loader,
 } from "@softsurgery/mobile-components";
-import { useChatContext } from "@/contexts/ChatContext";
+import { useChatContext } from "@softsurgery/chat-materials/mobile";
 import { useActiveMapSessionContext } from "@/contexts/ActiveMapSessionContext";
 import {
   hslToHex,

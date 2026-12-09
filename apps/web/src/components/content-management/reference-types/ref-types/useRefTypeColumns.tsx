@@ -1,7 +1,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "@softsurgery/datatable-builder";
 import { DataTableRowActions } from "@softsurgery/datatable-builder";
-import { ResponseRefTypeDto } from "@/types";
+import { ResponseRefTypeDto } from "api-client";
 import { useTranslation } from "react-i18next";
 import {
   DataTableCellVariant,

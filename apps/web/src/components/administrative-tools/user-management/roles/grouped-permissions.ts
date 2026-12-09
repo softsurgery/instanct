@@ -1,4 +1,4 @@
-import { ResponsePermissionDto } from "@/types";
+import { ResponsePermissionDto } from "api-client";
 
 export const groupedPermissions = (permissions: ResponsePermissionDto[]) =>
   permissions?.reduce(

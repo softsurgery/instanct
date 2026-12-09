@@ -3,7 +3,7 @@ import { Card, CardContent } from "@softsurgery/ui";
 import { Badge } from "@softsurgery/ui";
 
 import { cn } from "@softsurgery/lib";
-import { ResponseUserDto } from "@/types";
+import { ResponseUserDto } from "api-client";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import React from "react";

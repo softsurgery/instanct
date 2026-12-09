@@ -11,7 +11,7 @@ import {
 import { cn } from "@softsurgery/ui";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { ServerErrorResponse, UpdateBugDto } from "@/types";
+import { ServerErrorResponse, UpdateBugDto } from "api-client";
 import { useBugReportStore } from "@/hooks/stores/useBugReportStore";
 import { useUsers } from "@softsurgery/um";
 import { FormBuilder, SelectOption } from "@softsurgery/form-builder";

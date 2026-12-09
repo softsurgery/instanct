@@ -1,4 +1,4 @@
-import { useMapStore } from "@/stores/useMapStore";
+import { useMapStore } from "api-client/hooks/stores/useMapStore";
 import {
   Field,
   FieldVariant,

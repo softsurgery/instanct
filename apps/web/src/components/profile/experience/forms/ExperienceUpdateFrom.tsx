@@ -7,7 +7,7 @@ import { useUpdateExperienceFormStructure } from "./useUpdateExperienceFormStruc
 import { Save } from "lucide-react";
 import { updateExperienceSchema } from "@/types/validations/experience.validation";
 import { Spinner } from "@softsurgery/components";
-import { UpdateExperienceDto } from "@/types";
+import { UpdateExperienceDto } from "api-client";
 import { useTranslation } from "react-i18next";
 
 interface ExperienceUpdateFormProps {

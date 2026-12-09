@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 import { useNotificationContext } from "@/contexts/NotificationsContext";
 import { IconMessageChatbot } from "@tabler/icons-react-native";
 import { useScrollableElement } from "@softsurgery/mobile-hooks";
-import { useChatContext } from "@/contexts/ChatContext";
+import { useChatContext } from "@softsurgery/chat-materials/mobile";
 
 interface ActivitiesPortalProps {
   className?: string;

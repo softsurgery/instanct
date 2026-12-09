@@ -1,4 +1,4 @@
-import { UpdateContentPageDto } from "@/types";
+import { UpdateContentPageDto } from "api-client";
 
 export const CONTENT_PAGE_EXPORT_VERSION = 1;
 

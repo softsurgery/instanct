@@ -20,7 +20,7 @@ import {
   ResponseRoleDto,
   ServerErrorResponse,
   UpdateRoleDto,
-} from "@/types";
+} from "api-client";
 import { DataTableConfig } from "@softsurgery/datatable-builder";
 
 interface RolesProps {

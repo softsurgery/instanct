@@ -7,7 +7,7 @@ import {
   DataTableCellVariant,
   DataTableConfig,
 } from "@softsurgery/datatable-builder";
-import { ResponseContentPageDto } from "@/types";
+import { ResponseContentPageDto } from "api-client";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@softsurgery/ui";
 

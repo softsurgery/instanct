@@ -13,7 +13,7 @@ import {
   ResponseRefTypeDto,
   ServerErrorResponse,
   UpdateRefTypeDto,
-} from "@/types";
+} from "api-client";
 import { DataTableConfig } from "@softsurgery/datatable-builder";
 import { useReferenceTypesStore } from "@/hooks/stores/useReferenceTypesStore";
 import { useRefTypeColumns } from "./useRefTypeColumns";

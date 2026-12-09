@@ -10,7 +10,7 @@ import { authEn, authFr } from "i18n";
 import { LanguageSwitcher, ThemeSwitcher } from "@softsurgery/components";
 import { Button, Input, Label } from "@softsurgery/ui";
 import { PasswordField } from "@softsurgery/form-builder";
-import { ServerErrorResponse } from "@/types";
+import { ServerErrorResponse } from "api-client";
 import { AuthBackgroundCurves } from "./AuthBackgroundCurves";
 
 export const Authentication = () => {
