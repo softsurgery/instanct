@@ -1,5 +1,5 @@
 import React from "react";
-import { ConfigurationNamespaces } from "api-client";
+import { ConfigurationNamespaces } from "api-client/types";
 import { useConfigurationByName } from "@softsurgery/hooks";
 
 interface UseGlobalMapConfigurationProps {

@@ -1,4 +1,4 @@
-import { SessionType } from "api-client";
+import { SessionType } from "api-client/types";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import React from "react";
 import { useApi } from "@softsurgery/contexts";
