@@ -50,8 +50,10 @@ import { ApiProvider, type ApiClient } from "@softsurgery/contexts";
 import { api } from "@/lib/api";
 import { LoaderOverlay } from "@softsurgery/contexts/LoaderOverlay";
 import { useCustomCursor, usePreferencePersistStore } from "@softsurgery/hooks";
-import { useWebThemeSync } from "@softsurgery/mobile-hooks";
-import { useVersionPersistStore } from "@/stores/useVersionPersistStore";
+import {
+  useWebThemeSync,
+  useVersionPersistStore,
+} from "@softsurgery/mobile-hooks";
 import { ForceUpdateGate } from "@/components/version/ForceUpdateGate";
 import { AppMonitorOverlay } from "@/components/monitor/AppMonitorOverlay";
 import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
