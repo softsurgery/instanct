@@ -4,7 +4,7 @@ import type { AppVersionPolicyDto } from "../types/configuration";
 import { useApi } from "@softsurgery/contexts";
 import { useVersionPersistStore } from "./stores/useVersionPersistStore";
 import { getAppVersionInfo } from "@softsurgery/mobile-lib";
-import { isVersionOutdated } from "./lib/semver";
+import { isVersionOutdated } from "@softsurgery/lib";
 
 export interface UseAppVersionCheckReturn {
   isChecking: boolean;
