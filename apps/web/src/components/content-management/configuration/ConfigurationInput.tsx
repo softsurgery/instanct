@@ -7,7 +7,7 @@ import {
   SelectValue,
 } from "@softsurgery/ui";
 import { useConfigStore } from "@/hooks/stores/userConfigStore";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { ParamVariant, ResponseConfigurationParamDto } from "@/types";
 import { useTranslation } from "react-i18next";
 import { ConfigurationListInput } from "./ConfigurationListInput";

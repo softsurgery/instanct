@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@softsurgery/ui";
 import { Card, CardContent } from "@softsurgery/ui";
 import { Badge } from "@softsurgery/ui";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { ResponseUserDto } from "@/types";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";

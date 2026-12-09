@@ -8,7 +8,7 @@ import {
   useIntro,
   useUI,
 } from "@softsurgery/contexts";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useUserStore } from "@/hooks/stores/useUserStore";
 import { useRoles } from "@softsurgery/um";
 import { FormBuilder } from "@softsurgery/form-builder";

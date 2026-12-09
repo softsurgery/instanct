@@ -12,7 +12,7 @@ import {
 } from "@softsurgery/ui";
 import { useRouter } from "next/router";
 import { signOut } from "next-auth/react";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useTranslation } from "react-i18next";

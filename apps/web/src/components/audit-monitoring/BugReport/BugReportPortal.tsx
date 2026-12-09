@@ -2,7 +2,7 @@ import React from "react";
 import { useRouter } from "next/router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useDebounce } from "@softsurgery/lib";
 import { useBreadcrumb } from "@softsurgery/contexts";
 import { useIntro } from "@softsurgery/contexts";

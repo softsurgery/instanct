@@ -6,7 +6,7 @@ import { useRoles } from "@softsurgery/um";
 import { useUpload } from "api-client/hooks/content/useUpload";
 import { useUserStore } from "@/hooks/stores/useUserStore";
 import { useUpdateUserFormStructure } from "@/components/administrative-tools/user-management/users/forms/useUpdateUserFormStructure";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { Gender, UpdateUserDto } from "@/types";
 import { Car, FileText } from "lucide-react";
 import { DocumentCard } from "./DocumentCard";

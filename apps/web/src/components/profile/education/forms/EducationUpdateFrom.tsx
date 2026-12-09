@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useEducationStore } from "../../../../hooks/stores/useEducation.store";
 import { FormBuilder } from "@softsurgery/form-builder";
 import { Button } from "@softsurgery/ui";

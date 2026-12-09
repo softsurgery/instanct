@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { api } from "@/lib/api";
 import { useBreadcrumb } from "@softsurgery/contexts";
 import { useDebounce } from "@softsurgery/lib";

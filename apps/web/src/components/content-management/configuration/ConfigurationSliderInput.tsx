@@ -1,6 +1,6 @@
 import React from "react";
 import { Input, Slider } from "@softsurgery/ui";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { ResponseConfigurationParamDto } from "@/types";
 import { useTranslation } from "react-i18next";
 

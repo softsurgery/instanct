@@ -1,6 +1,6 @@
 import React from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { Badge } from "@softsurgery/ui";
 import { format } from "date-fns";
 import { DataTableColumnHeader } from "@softsurgery/datatable-builder";
