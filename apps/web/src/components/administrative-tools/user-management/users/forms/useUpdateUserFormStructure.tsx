@@ -13,7 +13,7 @@ import {
   TextFieldProps,
 } from "@softsurgery/form-builder";
 import { UserStore } from "@/hooks/stores/useUserStore";
-import { useUploadMutation } from "api-client/hooks";
+import { useUploadMutation } from "@softsurgery/storage-consumer";
 import { Gender } from "@/types";
 import { useTranslation } from "react-i18next";
 import { identifyUserAvatar } from "@softsurgery/um";

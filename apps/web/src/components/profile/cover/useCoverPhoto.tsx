@@ -1,6 +1,7 @@
 import React from "react";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { useUploadMutation } from "api-client/hooks";
+import { useUploadMutation } from "@softsurgery/storage-consumer";
+import type { Upload } from "api-client";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useUserStore } from "@/hooks/stores/useUserStore";
@@ -11,7 +12,7 @@ export const useCoverPhoto = (userId: string | undefined) => {
   const userStore = useUserStore();
 
   const { uploadFiles: uploadCover, isUploadPending: isCoverUploadPending } =
-    useUploadMutation({
+    useUploadMutation<Upload>({
       onSuccess: (response) => {
         if (response?.[0]?.id) {
           updateCoverMutation.mutate(response[0].id);

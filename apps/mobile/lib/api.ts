@@ -1,10 +1,16 @@
 import "./persist-storage";
-import { createApiClient, type AxiosAuthAdapter } from "api-client";
+import {
+  createApiClient,
+  type AxiosAuthAdapter,
+  type Upload,
+} from "api-client";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
+import {
+  createMobileMediaStorageResource,
+  createMobileUploadResource,
+} from "@softsurgery/storage-consumer/mobile";
 import { bindMobileClientAuth } from "@/lib/client-auth";
 import { performLogout } from "@/lib/logout";
-import { createMobileUpload } from "@/lib/upload";
-import { createMobileMediaStorage } from "@/lib/media-storage";
 
 const baseURL = process.env.EXPO_PUBLIC_API_BASE_URL || "";
 const delayMs = process.env.EXPO_PUBLIC_GLOBAL_DELAY
@@ -40,8 +46,8 @@ export function createMobileApi() {
   return {
     ...client,
     clientAuth: bindMobileClientAuth(client.clientAuth),
-    upload: createMobileUpload(client.http),
-    mediaStorage: createMobileMediaStorage(baseURL),
+    upload: createMobileUploadResource<Upload>(client.http),
+    mediaStorage: createMobileMediaStorageResource(baseURL),
   };
 }
 

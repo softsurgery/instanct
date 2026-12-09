@@ -12,7 +12,7 @@ import { View } from "react-native";
 import { router } from "expo-router";
 import { useIdentifiedUser } from "@softsurgery/um";
 import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
-import { useRNServerImages } from "@softsurgery/mobile-hooks";
+import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
 import { cn } from "@softsurgery/lib";
 import { FormBuilder } from "@softsurgery/mobile-form-builder";
 import { useCreateNewRequestFormStructure } from "./forms/useCreateRequestFormStructure";

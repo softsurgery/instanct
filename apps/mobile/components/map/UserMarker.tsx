@@ -7,7 +7,7 @@ import React from "react";
 import { Platform, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { type AnimatedStyle } from "react-native-reanimated";
 import { Text } from "@softsurgery/mobile-ui";
-import { useRNServerImages } from "@softsurgery/mobile-hooks";
+import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
 
 const MARKER_AVATAR_SIZE = { width: 40, height: 40 };
 

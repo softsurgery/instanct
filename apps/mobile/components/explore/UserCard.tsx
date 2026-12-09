@@ -36,7 +36,7 @@ import {
 } from "@softsurgery/mobile-components";
 import { useStartConversation } from "@softsurgery/chat-materials/mobile";
 import { useBookmarkActions } from "api-client/hooks/content/users/useBookmarkActions";
-import { useRNServerImages } from "@softsurgery/mobile-hooks";
+import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
 import { useAppConfig } from "@softsurgery/contexts";
 import { IconMoodPlus } from "@tabler/icons-react-native";
 import Animated, {

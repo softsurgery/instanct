@@ -22,7 +22,7 @@ import {
   updateUserSchema,
 } from "@/types/validations/user.validation";
 import { Spinner } from "@softsurgery/components";
-import { useUploadMutation } from "api-client/hooks";
+import { useUploadMutation } from "@softsurgery/storage-consumer";
 import { useUploads } from "api-client/hooks/content/useUploads";
 import { useUpload } from "api-client/hooks/content/useUpload";
 import { useTranslation } from "react-i18next";

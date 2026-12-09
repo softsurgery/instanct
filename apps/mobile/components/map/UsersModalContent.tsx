@@ -5,7 +5,7 @@ import { Icon, Text } from "@softsurgery/mobile-ui";
 import { formatDistanceToNow } from "date-fns";
 import { NearbyUser } from "@/types";
 import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
-import { useRNServerImages } from "@softsurgery/mobile-hooks";
+import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
 import { getDateFnsLocale } from "@softsurgery/lib";
 import { resolveRefLabel } from "api-client";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,4 @@
-import { useRNServerImages } from "@softsurgery/mobile-hooks";
+import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
 import { identifyUserAvatar } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
 import { useMapStore } from "@/stores/useMapStore";

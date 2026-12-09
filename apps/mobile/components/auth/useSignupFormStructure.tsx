@@ -1,4 +1,4 @@
-import { type UploadFilesMutate } from "api-client/hooks";
+import { type UploadFilesMutate } from "@softsurgery/storage-consumer";
 import {
   Field,
   FieldVariant,

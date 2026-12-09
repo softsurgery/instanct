@@ -11,7 +11,8 @@ import {
   AppHeaderBack,
 } from "@softsurgery/mobile-components";
 import React from "react";
-import { useIndustries, useUploadMutation } from "api-client/hooks";
+import { useIndustries } from "api-client/hooks";
+import { useUploadMutation } from "@softsurgery/storage-consumer";
 import { useApi } from "@softsurgery/contexts";
 import {
   useAuthStore,

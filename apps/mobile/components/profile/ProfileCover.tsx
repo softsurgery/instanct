@@ -9,9 +9,9 @@ import * as Haptics from "expo-haptics";
 import { Keyboard, Pressable, View } from "react-native";
 import { cn } from "@softsurgery/lib";
 import { Eye, Camera } from "lucide-react-native";
-import { useUploadMutation } from "api-client/hooks";
+import { useUploadMutation } from "@softsurgery/storage-consumer";
 import { useApi } from "@softsurgery/contexts";
-import { type ReactNativeUploadFile } from "@/lib/upload";
+import { type ReactNativeUploadFile } from "@softsurgery/storage-consumer/mobile";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { useTranslation } from "react-i18next";
@@ -22,10 +22,8 @@ import {
   UpdateUserCoverDto,
   ServerErrorResponse,
 } from "api-client";
-import {
-  useIsPickingPicture,
-  useRNServerImages,
-} from "@softsurgery/mobile-hooks";
+import { useIsPickingPicture } from "@softsurgery/mobile-hooks";
+import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
 import { Image, ImageSource } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLuminance, useScreenOrientation } from "@softsurgery/mobile-hooks";

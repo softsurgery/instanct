@@ -8,10 +8,10 @@ import {
 import * as Haptics from "expo-haptics";
 import { Keyboard, Pressable } from "react-native";
 import { Eye, Camera } from "lucide-react-native";
-import { useUploadMutation } from "api-client/hooks";
+import { useUploadMutation } from "@softsurgery/storage-consumer";
 import { useApi } from "@softsurgery/contexts";
-import { useRNServerImages } from "@softsurgery/mobile-hooks";
-import { type ReactNativeUploadFile } from "@/lib/upload";
+import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
+import { type ReactNativeUploadFile } from "@softsurgery/storage-consumer/mobile";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { useTranslation } from "react-i18next";

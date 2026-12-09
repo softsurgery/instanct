@@ -24,6 +24,7 @@
     "@softsurgery/hooks": "workspace:*",
     "@softsurgery/lib": "workspace:*",
     "@softsurgery/map-materials": "workspace:*",
+    "@softsurgery/storage-consumer": "workspace:*",
     "@softsurgery/template": "workspace:*",
     "@softsurgery/ui": "workspace:*",
     "@softsurgery/um": "workspace:*",

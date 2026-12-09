@@ -2,7 +2,7 @@ import React from "react";
 import { Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { Text, Icon } from "@softsurgery/mobile-ui";
-import { useRNServerImages } from "@softsurgery/mobile-hooks";
+import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
 import { identifyUserAvatar, identifyUser } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
 import { RequestStatus, ResponseRequestDto } from "api-client";

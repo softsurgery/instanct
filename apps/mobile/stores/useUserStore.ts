@@ -1,5 +1,5 @@
 import { objectUtils } from "@softsurgery/lib";
-import { type UploadFileInput } from "@/lib/upload";
+import { type UploadFileInput } from "@softsurgery/storage-consumer/mobile";
 import { create } from "zustand";
 import {
   CreateEducationDto,
