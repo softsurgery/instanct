@@ -4,7 +4,7 @@ import { ChevronRight, X } from "lucide-react-native";
 import { Icon, Text } from "@softsurgery/mobile-ui";
 import { formatDistanceToNow } from "date-fns";
 import { NearbyUser } from "@/types";
-import { identifyUser, identifyUserAvatar } from "@/lib/user";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import { useRNServerImages } from "@softsurgery/mobile-hooks";
 import { getDateFnsLocale } from "@softsurgery/lib";
 import { resolveRefLabel } from "api-client";

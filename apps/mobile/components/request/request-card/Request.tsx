@@ -27,7 +27,7 @@ import { type ActionSheetRef } from "react-native-actions-sheet";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { useRNServerImages } from "@softsurgery/mobile-hooks";
-import { identifyUser, identifyUserAvatar } from "@/lib/user";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import { RequestEvent, RequestStatus } from "api-client";
 import { refreshLiveGeolocationUsers } from "api-client/hooks/geolocation";
 import { toast } from "sonner-native";

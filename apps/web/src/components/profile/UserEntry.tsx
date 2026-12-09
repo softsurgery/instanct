@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { ResponseUserDto } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@softsurgery/ui";
 import { api } from "@/lib/api";
-import { identifyUser, identifyUserAvatar } from "@softsurgery/lib";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 
 interface UserEntryProps {
   className?: string;

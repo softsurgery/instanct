@@ -8,7 +8,7 @@ import {
 import { ResponseBugDto, ResponseUserDeviceDto } from "api-client";
 import { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
-import { identifyUser } from "@softsurgery/lib";
+import { identifyUser } from "@softsurgery/um";
 import { Badge, Button } from "@softsurgery/ui";
 import { DataTableRowActions } from "@softsurgery/datatable-builder";
 

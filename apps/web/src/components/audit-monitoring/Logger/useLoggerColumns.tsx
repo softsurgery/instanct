@@ -10,7 +10,7 @@ import { ResponseLogDto } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { identifyUser } from "@softsurgery/lib";
+import { identifyUser } from "@softsurgery/um";
 
 const renderLink = (href?: string | null) => {
   if (!href) return <span className="font-medium" />;

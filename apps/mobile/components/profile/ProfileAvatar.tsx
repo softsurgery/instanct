@@ -23,7 +23,7 @@ import {
   ServerErrorResponse,
 } from "api-client";
 import { useIsPickingPicture } from "@softsurgery/mobile-hooks";
-import { identifyUserAvatar } from "@/lib/user";
+import { identifyUserAvatar } from "@softsurgery/um";
 
 interface ProfileAvatarProps {
   user: ResponseUserDto;

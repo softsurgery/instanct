@@ -18,7 +18,7 @@ import {
   useComboboxAnchor,
 } from "@softsurgery/ui";
 import { SearchInput, Spinner } from "@softsurgery/components";
-import { identifyUser, identifyUserAvatar } from "@softsurgery/lib";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import { api } from "@/lib/api";
 import type { ResponseUserDto } from "@/types";
 import type {

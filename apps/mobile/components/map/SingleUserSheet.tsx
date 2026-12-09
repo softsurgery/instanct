@@ -12,7 +12,7 @@ import {
 import { ThreeDotsActionSheet } from "@softsurgery/mobile-components";
 import { Text } from "@softsurgery/mobile-ui";
 import { NearbyUser } from "@/types";
-import { identifyUser, identifyUserAvatar } from "@/lib/user";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import { useRNServerImages } from "@softsurgery/mobile-hooks";
 import { useStartConversation } from "@softsurgery/chat-materials/mobile";
 import { useBookmarkActions } from "api-client/hooks/content/users/useBookmarkActions";

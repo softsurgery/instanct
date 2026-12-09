@@ -1,6 +1,6 @@
 //Deprecated
 import { useCurrentUser } from "@softsurgery/um";
-import { identifyUser, identifyUserAvatar } from "@/lib/user";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
 import { router } from "expo-router";
 import { Edit, Verified } from "lucide-react-native";

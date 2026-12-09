@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { Text, Icon } from "@softsurgery/mobile-ui";
 import { useRNServerImages } from "@softsurgery/mobile-hooks";
-import { identifyUserAvatar, identifyUser } from "@/lib/user";
+import { identifyUserAvatar, identifyUser } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
 import { RequestStatus, ResponseRequestDto } from "api-client";
 import { ArrowDownLeft, ArrowUpRight, ChevronRight } from "lucide-react-native";

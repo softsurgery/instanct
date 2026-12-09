@@ -1,6 +1,6 @@
 import { useIdentifiedUser } from "@softsurgery/um";
 import { usePulseAnimation } from "@softsurgery/mobile-hooks";
-import { identifyUserAvatar } from "@/lib/user";
+import { identifyUserAvatar } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
 import { useMapStore } from "@/stores/useMapStore";
 import React from "react";

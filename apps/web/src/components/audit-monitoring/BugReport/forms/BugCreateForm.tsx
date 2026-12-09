@@ -20,7 +20,7 @@ import { useCreateBugFormStructure } from "./useCreateBugFormStructure";
 import { Save } from "lucide-react";
 import { createBugSchema } from "@/types/validations/bug.validation";
 import { Spinner } from "@softsurgery/components";
-import { identifyUser } from "@softsurgery/lib";
+import { identifyUser } from "@softsurgery/um";
 
 interface BugCreateFormProps {
   className?: string;

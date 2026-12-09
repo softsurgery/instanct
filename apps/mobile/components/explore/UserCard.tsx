@@ -1,5 +1,5 @@
 import React from "react";
-import { identifyUser, identifyUserAvatar } from "@/lib/user";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import {
   hslToHex,
   useColorPalette,

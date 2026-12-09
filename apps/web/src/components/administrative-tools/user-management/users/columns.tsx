@@ -13,7 +13,7 @@ import {
   DataTableCellVariant,
   DataTableConfig,
 } from "@softsurgery/datatable-builder";
-import { identifyUserAvatar } from "@softsurgery/lib";
+import { identifyUserAvatar } from "@softsurgery/um";
 import { UserConnectionStatus } from "@/hooks/content/user/useUserConnection";
 
 export const useUserColumns = (

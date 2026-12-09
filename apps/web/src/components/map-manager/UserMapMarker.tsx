@@ -1,11 +1,7 @@
 import React from "react";
 import type { ExperimentalConnectedUserState } from "api-client";
-import {
-  cn,
-  identifyUser,
-  identifyUserAvatar,
-  useCountdown,
-} from "@softsurgery/lib";
+import { cn, useCountdown } from "@softsurgery/lib";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 
 interface UserMapMarkerProps {
   item: ExperimentalConnectedUserState;

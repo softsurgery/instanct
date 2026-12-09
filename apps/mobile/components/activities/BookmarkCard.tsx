@@ -4,7 +4,7 @@ import * as Haptics from "expo-haptics";
 import { type ActionSheetRef } from "react-native-actions-sheet";
 import { Icon, Text } from "@softsurgery/mobile-ui";
 import { resolveRefLabel, ResponseUserDto } from "api-client";
-import { identifyUser, identifyUserAvatar } from "@/lib/user";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import { useRNServerImages } from "@softsurgery/mobile-hooks";
 import { useBookmarkActions } from "api-client/hooks/content/users/useBookmarkActions";
 import { useStartConversation } from "@softsurgery/chat-materials/mobile";

@@ -16,7 +16,7 @@ import { Button, Text } from "@softsurgery/mobile-ui";
 import { useCurrentUser } from "@softsurgery/um";
 import React from "react";
 import { useRNServerImages } from "@softsurgery/mobile-hooks";
-import { identifyUserAvatar } from "@/lib/user";
+import { identifyUserAvatar } from "@softsurgery/um";
 import { useUploadMutation } from "api-client/hooks";
 import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { toast } from "sonner-native";

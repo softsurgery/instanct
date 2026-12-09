@@ -1,6 +1,6 @@
 import React from "react";
 import { useCurrentUser } from "@softsurgery/um";
-import { identifyUser } from "@/lib/user";
+import { identifyUser } from "@softsurgery/um";
 import { router } from "expo-router";
 import { clearAllImageCache, getAppVersionInfo } from "@softsurgery/mobile-lib";
 import { version as appPackageVersion } from "~/package.json";
