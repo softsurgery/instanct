@@ -56,7 +56,7 @@ import {
 } from "@softsurgery/mobile-hooks";
 import { ForceUpdateGate } from "@/components/version/ForceUpdateGate";
 import { AppMonitorOverlay } from "@/components/monitor/AppMonitorOverlay";
-import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
+import { setAndroidNavigationBar } from "@softsurgery/mobile-components/lib/android-navigation-bar";
 import {
   clearImageMemoryCache,
   configureScreenOrientation,

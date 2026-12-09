@@ -1,4 +1,4 @@
-import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
+import { setAndroidNavigationBar } from "@softsurgery/mobile-components/lib/android-navigation-bar";
 import { usePreferencePersistStore } from "@softsurgery/hooks";
 import { useQueryParam } from "@softsurgery/mobile-hooks";
 import { router } from "expo-router";
