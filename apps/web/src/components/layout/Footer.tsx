@@ -1,5 +1,5 @@
 import { useFooter } from "@softsurgery/contexts";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 
 interface FooterProps {
   className?: string;

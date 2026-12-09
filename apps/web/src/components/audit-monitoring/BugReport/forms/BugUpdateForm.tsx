@@ -11,7 +11,7 @@ import {
 import { cn } from "@softsurgery/ui";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { ServerErrorResponse, UpdateBugDto } from "@/types";
+import { ServerErrorResponse, UpdateBugDto } from "api-client";
 import { useBugReportStore } from "@/hooks/stores/useBugReportStore";
 import { useUsers } from "@softsurgery/um";
 import { FormBuilder, SelectOption } from "@softsurgery/form-builder";
@@ -20,7 +20,7 @@ import { useUpdateBugFormStructure } from "./useUpdateBugFormStructure";
 import { Save } from "lucide-react";
 import { updateBugSchema } from "@/types/validations/bug.validation";
 import { Spinner } from "@softsurgery/components";
-import { identifyUser } from "@softsurgery/lib";
+import { identifyUser } from "@softsurgery/um";
 
 interface BugUpdateFormProps {
   className?: string;

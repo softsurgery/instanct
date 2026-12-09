@@ -1,6 +1,6 @@
 import React from "react";
 import { cn } from "@softsurgery/lib";
-import { useMapStore } from "@/stores/useMapStore";
+import { useMapStore } from "api-client/hooks/stores/useMapStore";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";

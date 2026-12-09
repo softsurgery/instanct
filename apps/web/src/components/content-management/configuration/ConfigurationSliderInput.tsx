@@ -1,7 +1,7 @@
 import React from "react";
 import { Input, Slider } from "@softsurgery/ui";
-import { cn } from "@/lib/utils";
-import { ResponseConfigurationParamDto } from "@/types";
+import { cn } from "@softsurgery/lib";
+import { ResponseConfigurationParamDto } from "api-client";
 import { useTranslation } from "react-i18next";
 
 export const DEFAULT_MIN_INT = -2147483648;

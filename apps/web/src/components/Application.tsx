@@ -2,7 +2,7 @@ import React from "react";
 import { AppProps } from "next/app";
 import { useSession } from "next-auth/react";
 import { Layout } from "./layout/Layout";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { Toaster } from "@softsurgery/ui";
 import { Spinner } from "@softsurgery/components";
 import { NextRouter } from "next/router";

@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useExperienceStore } from "@/hooks/stores/useExperienceStore";
 import { FormBuilder } from "@softsurgery/form-builder";
 import { Button } from "@softsurgery/ui";
@@ -7,7 +7,7 @@ import { useCreateExperienceFormStructure } from "./useCreateExperienceFormStruc
 import { Save } from "lucide-react";
 import { createExperienceSchema } from "@/types/validations/experience.validation";
 import { Spinner } from "@softsurgery/components";
-import { CreateExperienceDto } from "@/types";
+import { CreateExperienceDto } from "api-client";
 import { useTranslation } from "react-i18next";
 
 interface ExperienceCreateFormProps {

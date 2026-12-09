@@ -3,7 +3,7 @@ import {
   CreateContentPageDto,
   ResponseContentPageDto,
   UpdateContentPageDto,
-} from "@/types";
+} from "api-client";
 import { objectUtils } from "@softsurgery/lib";
 
 interface ContentPageStoreData {

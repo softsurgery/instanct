@@ -2,12 +2,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@softsurgery/ui";
 import { Card, CardContent } from "@softsurgery/ui";
 import { Badge } from "@softsurgery/ui";
 
-import { cn } from "@/lib/utils";
-import { ResponseUserDto } from "@/types";
+import { cn } from "@softsurgery/lib";
+import { ResponseUserDto } from "api-client";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import React from "react";
-import { identifyUser, identifyUserAvatar } from "@softsurgery/lib";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 
 interface UserCardProps {
   className?: string;

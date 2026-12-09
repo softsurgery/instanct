@@ -9,7 +9,7 @@ import type {
   UpdateUserDto,
   UpdateUserMapConfigurationDto,
 } from "../types";
-import { listParams } from "./query";
+import { listParams } from "@softsurgery/lib";
 
 export function createCurrentUserResource(http: AxiosInstance) {
   const find = async (): Promise<ResponseUserDto> => {

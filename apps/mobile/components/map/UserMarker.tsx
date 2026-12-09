@@ -1,13 +1,13 @@
 import { useIdentifiedUser } from "@softsurgery/um";
 import { usePulseAnimation } from "@softsurgery/mobile-hooks";
-import { identifyUserAvatar } from "@/lib/user";
+import { identifyUserAvatar } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
-import { useMapStore } from "@/stores/useMapStore";
+import { useMapStore } from "api-client/hooks/stores/useMapStore";
 import React from "react";
 import { Platform, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { type AnimatedStyle } from "react-native-reanimated";
 import { Text } from "@softsurgery/mobile-ui";
-import { useRNServerImages } from "@softsurgery/mobile-hooks";
+import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
 
 const MARKER_AVATAR_SIZE = { width: 40, height: 40 };
 

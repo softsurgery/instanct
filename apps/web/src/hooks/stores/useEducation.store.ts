@@ -3,7 +3,7 @@ import {
   CreateEducationDto,
   ResponseEducationDto,
   UpdateEducationDto,
-} from "@/types";
+} from "api-client";
 import { objectUtils } from "@softsurgery/lib";
 
 interface EducationStoreData {

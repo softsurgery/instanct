@@ -2,7 +2,7 @@ import React from "react";
 import { Plus, Edit, Trash2, GraduationCap } from "lucide-react";
 import { Button } from "@softsurgery/ui";
 import { SeeMoreText } from "@softsurgery/components";
-import { ResponseEducationDto } from "@/types";
+import { ResponseEducationDto } from "api-client";
 import { useTranslation } from "react-i18next";
 
 interface EducationSectionProps {

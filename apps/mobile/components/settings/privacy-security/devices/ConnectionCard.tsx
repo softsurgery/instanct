@@ -6,7 +6,7 @@ import { Network } from "lucide-react-native";
 import { cn } from "@softsurgery/lib";
 import { Text, Icon } from "@softsurgery/mobile-ui";
 import type { ResponseUserConnectionHistoryDto } from "api-client";
-import type { DeviceLike } from "@/lib/device";
+import type { DeviceLike } from "@softsurgery/mobile-lib";
 import { ActiveLocationBadge } from "@softsurgery/mobile-components";
 import { TimelineNode } from "./TimelineNode";
 

@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@softsurgery/ui";
 import { ChartRadialLabel } from "./charts/ChartRadial";
 import LineChartExample from "./charts/LineChart";

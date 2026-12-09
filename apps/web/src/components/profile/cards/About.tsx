@@ -3,11 +3,11 @@ import { useTranslation } from "react-i18next";
 import { Separator } from "@softsurgery/ui";
 import { FormBuilder, mapToSelectOptions } from "@softsurgery/form-builder";
 import { useRoles } from "@softsurgery/um";
-import { useUpload } from "api-client/hooks/content/useUpload";
+import { useUpload } from "@softsurgery/storage-consumer/web";
 import { useUserStore } from "@/hooks/stores/useUserStore";
 import { useUpdateUserFormStructure } from "@/components/administrative-tools/user-management/users/forms/useUpdateUserFormStructure";
-import { cn } from "@/lib/utils";
-import { Gender, UpdateUserDto } from "@/types";
+import { cn } from "@softsurgery/lib";
+import { Gender, UpdateUserDto } from "api-client";
 import { Car, FileText } from "lucide-react";
 import { DocumentCard } from "./DocumentCard";
 

@@ -1,4 +1,4 @@
-import { ResponsePermissionDto } from "@/types";
+import { ResponsePermissionDto } from "api-client";
 import { sortedGroupedPermissions } from "./grouped-permissions";
 import {
   Accordion,

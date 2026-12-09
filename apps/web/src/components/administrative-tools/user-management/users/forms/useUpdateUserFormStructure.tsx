@@ -13,10 +13,10 @@ import {
   TextFieldProps,
 } from "@softsurgery/form-builder";
 import { UserStore } from "@/hooks/stores/useUserStore";
-import { useUploadMutation } from "api-client/hooks";
-import { Gender } from "@/types";
+import { useUploadMutation } from "@softsurgery/storage-consumer";
+import { Gender } from "api-client";
 import { useTranslation } from "react-i18next";
-import { identifyUserAvatar } from "@softsurgery/lib";
+import { identifyUserAvatar } from "@softsurgery/um";
 
 interface useUpdateUserFormStructureProps {
   userStore: UserStore;

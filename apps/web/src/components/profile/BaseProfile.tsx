@@ -17,7 +17,7 @@ import { Activity } from "./cards/Activity";
 import { Conversations } from "./cards/Conversations";
 import { Devices } from "./cards/devices/Devices";
 import { Connections } from "./cards/connections/Connections";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useUserStore } from "@/hooks/stores/useUserStore";
 import { Avatar, AvatarFallback, AvatarImage } from "@softsurgery/ui";
 import { useQuery } from "@tanstack/react-query";
@@ -34,7 +34,7 @@ import { useRouter } from "next/router";
 import { Edit } from "lucide-react";
 import { Button } from "@softsurgery/ui";
 import { useCoverPhoto } from "./cover/useCoverPhoto";
-import { identifyUserAvatar } from "@softsurgery/lib";
+import { identifyUserAvatar } from "@softsurgery/um";
 
 interface BaseProfileProps {
   className?: string;

@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { api } from "@/lib/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import {
   ResponseEducationDto,
   ServerErrorResponse,
   UpdateEducationDto,
-} from "@/types";
+} from "api-client";
 import { updateEducationSchema } from "@/types/validations/education.validation";
 import { useTranslation } from "react-i18next";
 import { useEducationCreateSheet } from "./modals/EducationCreateSheet";

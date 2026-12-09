@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useEducationStore } from "../../../../hooks/stores/useEducation.store";
 import { FormBuilder } from "@softsurgery/form-builder";
 import { Button } from "@softsurgery/ui";
@@ -7,7 +7,7 @@ import { useCreateEducationFormStructure } from "./useCreateEducationFormStructu
 import { Save } from "lucide-react";
 import { createEducationSchema } from "@/types/validations/education.validation";
 import { Spinner } from "@softsurgery/components";
-import { CreateEducationDto } from "@/types";
+import { CreateEducationDto } from "api-client";
 import { useTranslation } from "react-i18next";
 
 interface EducationCreateFormProps {

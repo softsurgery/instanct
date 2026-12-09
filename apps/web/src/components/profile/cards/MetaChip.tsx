@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 
 export interface MetaChipProps {
   icon?: React.ComponentType<{ className?: string }>;

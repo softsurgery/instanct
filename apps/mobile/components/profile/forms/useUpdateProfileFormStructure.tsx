@@ -1,5 +1,5 @@
 import { Gender } from "api-client";
-import { type UploadFilesMutate } from "api-client/hooks";
+import { type UploadFilesMutate } from "@softsurgery/storage-consumer";
 import {
   CustomFieldProps,
   DateFieldProps,

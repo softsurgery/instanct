@@ -1,4 +1,4 @@
-import { useNotificationContext } from "@/contexts/NotificationsContext";
+import { useNotificationContext } from "@softsurgery/notification-materials/mobile";
 import { useCurrentUser } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
 import { router } from "expo-router";
@@ -13,7 +13,7 @@ import {
 import { useScreenOrientation } from "@softsurgery/mobile-hooks";
 import { IconMessageChatbot } from "@tabler/icons-react-native";
 import React from "react";
-import { useChatContext } from "@/contexts/ChatContext";
+import { useChatContext } from "@softsurgery/chat-materials/mobile";
 
 interface MenuPortalProps {
   className?: string;

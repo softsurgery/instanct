@@ -9,9 +9,9 @@ import {
   TextareaFieldProps,
 } from "@softsurgery/form-builder";
 import { Avatar, AvatarFallback, AvatarImage } from "@softsurgery/ui";
-import { identifyUser, identifyUserAvatar } from "@softsurgery/lib";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import { BugReportStore } from "@/hooks/stores/useBugReportStore";
-import { BugVariant } from "@/types";
+import { BugVariant } from "api-client";
 
 interface UseCreateBugFormStructureProps {
   bugReportStore: BugReportStore;

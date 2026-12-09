@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LocationTypes, WorkTypes } from "@/types";
+import { LocationTypes, WorkTypes } from "api-client";
 
 const baseExperienceSchema = z.object({
   title: z

@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useTranslation } from "react-i18next";
 import {
   Card,

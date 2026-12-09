@@ -1,6 +1,6 @@
 import React from "react";
-import { useRNServerImages } from "@softsurgery/mobile-hooks";
-import { identifyUserAvatar } from "@/lib/user";
+import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
+import { identifyUserAvatar } from "@softsurgery/um";
 import { NearbyUser } from "@/types";
 import { Platform, View } from "react-native";
 import { File as ExpoFile } from "expo-file-system";

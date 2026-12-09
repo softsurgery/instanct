@@ -4,7 +4,7 @@ import type {
   QueryParams,
   ResponsePermissionDto,
 } from "../types";
-import { listParams } from "./query";
+import { listParams } from "@softsurgery/lib";
 
 export function createPermissionResource(http: AxiosInstance) {
   const findPaginated = async (

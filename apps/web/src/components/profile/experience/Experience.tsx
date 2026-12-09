@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { api } from "@/lib/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import {
   ResponseExperienceDto,
   ServerErrorResponse,
   UpdateExperienceDto,
-} from "@/types";
+} from "api-client";
 import { updateExperienceSchema } from "@/types/validations/experience.validation";
 import { useTranslation } from "react-i18next";
 import { useExperienceCreateSheet } from "./modals/ExperienceCreateSheet";

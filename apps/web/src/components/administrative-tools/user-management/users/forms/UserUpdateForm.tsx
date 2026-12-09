@@ -8,7 +8,7 @@ import {
   useIntro,
   useUI,
 } from "@softsurgery/contexts";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useUserStore } from "@/hooks/stores/useUserStore";
 import { useRoles } from "@softsurgery/um";
 import { FormBuilder } from "@softsurgery/form-builder";
@@ -16,15 +16,14 @@ import { mapToSelectOptions } from "@softsurgery/form-builder";
 import { useUpdateUserFormStructure } from "./useUpdateUserFormStructure";
 import { Button, defineStepper } from "@softsurgery/ui";
 import { ArrowLeft, ArrowRight, Save } from "lucide-react";
-import { Gender, ServerErrorResponse, UpdateUserDto, Upload } from "@/types";
+import { Gender, ServerErrorResponse, UpdateUserDto, Upload } from "api-client";
 import {
   profileSchema,
   updateUserSchema,
 } from "@/types/validations/user.validation";
 import { Spinner } from "@softsurgery/components";
-import { useUploadMutation } from "api-client/hooks";
-import { useUploads } from "api-client/hooks/content/useUploads";
-import { useUpload } from "api-client/hooks/content/useUpload";
+import { useUploadMutation } from "@softsurgery/storage-consumer";
+import { useUpload, useUploads } from "@softsurgery/storage-consumer/web";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 

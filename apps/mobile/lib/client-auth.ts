@@ -8,8 +8,7 @@ import type {
   RequestClientVerifyEmailDto,
 } from "api-client";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
-import { getClientDeviceInfo } from "@/lib/device-info";
-import { getDeviceMacAddress } from "@/lib/device-mac";
+import { device as deviceUtils } from "@softsurgery/mobile-lib";
 
 const saveClientTokens = (accessToken: string, refreshToken: string) => {
   useAuthPersistStore.getState().setTokens(accessToken, refreshToken);
@@ -24,8 +23,8 @@ export function bindMobileClientAuth(clientAuth: ClientAuthResource) {
   return {
     ...clientAuth,
     signIn: async (payload: RequestClientSignInDto) => {
-      const deviceInfo = getClientDeviceInfo();
-      const macAddress = await getDeviceMacAddress();
+      const deviceInfo = deviceUtils.info.getClientInfo();
+      const macAddress = await deviceUtils.info.getMacAddress();
       const response = await clientAuth.signIn({
         device: deviceInfo.device,
         os: deviceInfo.os,
@@ -36,8 +35,8 @@ export function bindMobileClientAuth(clientAuth: ClientAuthResource) {
       return response;
     },
     ssoSignIn: async (payload: RequestClientOAuthDto) => {
-      const deviceInfo = getClientDeviceInfo();
-      const macAddress = await getDeviceMacAddress();
+      const deviceInfo = deviceUtils.info.getClientInfo();
+      const macAddress = await deviceUtils.info.getMacAddress();
       const response = await clientAuth.ssoSignIn({
         device: deviceInfo.device,
         os: deviceInfo.os,
@@ -50,8 +49,8 @@ export function bindMobileClientAuth(clientAuth: ClientAuthResource) {
       return response;
     },
     completeSsoSignUp: async (payload: RequestClientCompleteOAuthDto) => {
-      const deviceInfo = getClientDeviceInfo();
-      const macAddress = await getDeviceMacAddress();
+      const deviceInfo = deviceUtils.info.getClientInfo();
+      const macAddress = await deviceUtils.info.getMacAddress();
       const response = await clientAuth.completeSsoSignUp({
         device: deviceInfo.device,
         os: deviceInfo.os,

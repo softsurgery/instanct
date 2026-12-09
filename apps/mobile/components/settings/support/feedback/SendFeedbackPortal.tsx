@@ -18,7 +18,10 @@ import {
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSendFeedbackStore } from "@/stores/useFeedbackStore";
-import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
+import {
+  useCurrentDeviceMac,
+  useKeyboardVisible,
+} from "@softsurgery/mobile-hooks";
 import {
   ServerErrorResponse,
   ResponseUserDeviceDto,
@@ -27,8 +30,7 @@ import {
 import { toast } from "sonner-native";
 import * as Haptics from "expo-haptics";
 
-import { useCurrentDeviceMac } from "@/hooks/useCurrentDeviceMac";
-import { getCurrentDevice } from "@/lib/device";
+import { device as deviceUtils } from "@softsurgery/mobile-lib";
 import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface SendFeedbackPortalProps {
@@ -50,7 +52,7 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
   });
 
   const currentDevice = React.useMemo(
-    () => getCurrentDevice(devices, currentMacAddress),
+    () => deviceUtils.common.getCurrent(devices, currentMacAddress),
     [devices, currentMacAddress],
   );
 

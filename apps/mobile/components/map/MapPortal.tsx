@@ -1,6 +1,6 @@
-import { useNotificationContext } from "@/contexts/NotificationsContext";
+import { useNotificationContext } from "@softsurgery/notification-materials/mobile";
 import { cn } from "@softsurgery/lib";
-import { useMapStore } from "@/stores/useMapStore";
+import { useMapStore } from "api-client/hooks/stores/useMapStore";
 import { IconMapPinCog, IconMessageChatbot } from "@tabler/icons-react-native";
 import { router } from "expo-router";
 import { Bell } from "lucide-react-native";
@@ -10,7 +10,7 @@ import { Image, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { MapRenderer } from "./MapRenderer";
 import { useMapSnapshot } from "./useMapSnapshot";
-import { useChatContext } from "@/contexts/ChatContext";
+import { useChatContext } from "@softsurgery/chat-materials/mobile";
 import { useActiveMapSessionContext } from "@/contexts/ActiveMapSessionContext";
 import {
   Loader,

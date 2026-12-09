@@ -40,6 +40,7 @@ COPY packages/softsurgery-abstractions/mobile-lib/package.json ./packages/softsu
 COPY packages/softsurgery-abstractions/mobile-monitor/package.json ./packages/softsurgery-abstractions/mobile-monitor/package.json
 COPY packages/softsurgery-abstractions/mobile-ui/package.json ./packages/softsurgery-abstractions/mobile-ui/package.json
 COPY packages/softsurgery-abstractions/notification-materials/package.json ./packages/softsurgery-abstractions/notification-materials/package.json
+COPY packages/softsurgery-abstractions/storage-consumer/package.json ./packages/softsurgery-abstractions/storage-consumer/package.json
 
 RUN pnpm install --frozen-lockfile --filter instanct-ui... --ignore-scripts
 
@@ -66,6 +67,7 @@ COPY packages/softsurgery-abstractions/mobile-hooks ./packages/softsurgery-abstr
 COPY packages/softsurgery-abstractions/mobile-lib ./packages/softsurgery-abstractions/mobile-lib
 COPY packages/softsurgery-abstractions/mobile-ui ./packages/softsurgery-abstractions/mobile-ui
 COPY packages/softsurgery-abstractions/notification-materials ./packages/softsurgery-abstractions/notification-materials
+COPY packages/softsurgery-abstractions/storage-consumer ./packages/softsurgery-abstractions/storage-consumer
 
 ENV npm_config_ignore_scripts=true
 

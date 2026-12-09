@@ -1,4 +1,4 @@
-import { type UploadFilesMutate } from "api-client/hooks";
+import { type UploadFilesMutate } from "@softsurgery/storage-consumer";
 import {
   Field,
   FieldVariant,
@@ -10,7 +10,8 @@ import {
   UploadFileInput,
   UploadProgressCallback,
 } from "@softsurgery/mobile-form-builder";
-import { cn, identifyUserAvatar } from "@softsurgery/lib";
+import { cn } from "@softsurgery/lib";
+import { identifyUserAvatar } from "@softsurgery/um";
 import { useTranslation } from "react-i18next";
 import type { AuthStore } from "api-client/hooks/auth";
 import {

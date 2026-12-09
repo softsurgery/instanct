@@ -6,7 +6,7 @@ import { Button } from "@softsurgery/ui";
 import { Card, CardContent } from "@softsurgery/ui";
 import { FileText, Download, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useTranslation } from "react-i18next";
 
 interface DocumentCardProps {

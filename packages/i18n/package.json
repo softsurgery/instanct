@@ -7,6 +7,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./web": "./src/web/index.ts",
+    "./mobile": "./src/mobile/index.ts",
     "./*": [
       "./src/*.ts",
       "./src/*.tsx",
@@ -16,9 +18,29 @@
     ]
   },
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc --pretty false && node -e \"console.log(require('./package.json').name + ': typecheck ok')\"",
+    "build": "tsc --noEmit",
+    "dev": "tsc --noEmit --pretty false && node -e \"console.log(require('./package.json').name + ': typecheck ok')\"",
     "check-types": "tsc --noEmit",
     "clean": "rm -rf node_modules .next dist build .turbo"
+  },
+  "peerDependencies": {
+    "@softsurgery/chat-materials": "workspace:*",
+    "expo-localization": "*",
+    "i18next": "*",
+    "react-i18next": "*"
+  },
+  "peerDependenciesMeta": {
+    "@softsurgery/chat-materials": {
+      "optional": true
+    },
+    "expo-localization": {
+      "optional": true
+    },
+    "i18next": {
+      "optional": true
+    },
+    "react-i18next": {
+      "optional": true
+    }
   }
 }

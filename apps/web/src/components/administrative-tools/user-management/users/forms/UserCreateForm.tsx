@@ -8,7 +8,7 @@ import {
   useIntro,
   useUI,
 } from "@softsurgery/contexts";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useUserStore } from "@/hooks/stores/useUserStore";
 import { useRoles } from "@softsurgery/um";
 import { FormBuilder } from "@softsurgery/form-builder";
@@ -21,8 +21,8 @@ import {
   profileSchema,
 } from "@/types/validations/user.validation";
 import { Spinner } from "@softsurgery/components";
-import { CreateUserDto, ServerErrorResponse, Upload } from "@/types";
-import { useUploadMutation } from "api-client/hooks";
+import { CreateUserDto, ServerErrorResponse, Upload } from "api-client";
+import { useUploadMutation } from "@softsurgery/storage-consumer";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 

@@ -1,11 +1,11 @@
 import React from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { Badge } from "@softsurgery/ui";
 import { format } from "date-fns";
 import { DataTableColumnHeader } from "@softsurgery/datatable-builder";
 import { DataTableRowActions } from "@softsurgery/datatable-builder";
-import { ResponseUserDto } from "@/types";
+import { ResponseUserDto } from "api-client";
 import { DataTableCell } from "@softsurgery/datatable-builder";
 import { useTranslation } from "react-i18next";
 import UserAvatarCell from "./UserAvatarCell";
@@ -13,7 +13,7 @@ import {
   DataTableCellVariant,
   DataTableConfig,
 } from "@softsurgery/datatable-builder";
-import { identifyUserAvatar } from "@softsurgery/lib";
+import { identifyUserAvatar } from "@softsurgery/um";
 import { UserConnectionStatus } from "@/hooks/content/user/useUserConnection";
 
 export const useUserColumns = (

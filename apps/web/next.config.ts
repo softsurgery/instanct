@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
   transpilePackages: [
     "@softsurgery/chat-materials",
     "@softsurgery/map-materials",
+    "@softsurgery/storage-consumer",
     "@softsurgery/ui",
     "@softsurgery/components",
     "@softsurgery/form-builder",
@@ -22,6 +23,7 @@ const nextConfig: NextConfig = {
     "@softsurgery/lib",
     "@softsurgery/template",
     "@softsurgery/um",
+    "i18n",
   ],
   reactStrictMode: true,
   agentRules: false,

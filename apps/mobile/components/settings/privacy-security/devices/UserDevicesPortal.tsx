@@ -11,6 +11,7 @@ import {
   ApplicationHeader,
   StableSafeAreaView,
   AppHeaderBack,
+  DeviceIcon,
   StableScrollView,
 } from "@softsurgery/mobile-components";
 import { useLayoutConfig } from "@softsurgery/contexts";
@@ -18,13 +19,8 @@ import { Text, Badge, Button, Separator, Icon } from "@softsurgery/mobile-ui";
 import { useApi } from "@softsurgery/contexts";
 import { ResponseUserDeviceDto } from "api-client";
 import { useLogout } from "@/hooks/useLogout";
-import { getDeviceIcon } from "@/lib/device-icon";
-import { useCurrentDeviceMac } from "@/hooks/useCurrentDeviceMac";
-import {
-  isCurrentDevice,
-  getDeviceDisplayName,
-  getDeviceSubtitle,
-} from "@/lib/device";
+import { useCurrentDeviceMac } from "@softsurgery/mobile-hooks";
+import { device as deviceUtils } from "@softsurgery/mobile-lib";
 
 interface UserDevicesPortalProps {
   className?: string;
@@ -192,8 +188,10 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
         ) : (
           <View className="flex-col">
             {devices.map((device, index) => {
-              const isThisDevice = isCurrentDevice(device, currentMacAddress);
-              const DeviceIcon = getDeviceIcon(device.os, device.deviceName);
+              const isThisDevice = deviceUtils.common.isCurrent(
+                device,
+                currentMacAddress,
+              );
               const isLast = index === devices.length - 1;
 
               return (
@@ -206,8 +204,9 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
                     {/* Left: Device Icon & Name */}
                     <View className="flex-row items-center gap-3 flex-1 pr-3">
                       <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center">
-                        <Icon
-                          as={DeviceIcon}
+                        <DeviceIcon
+                          os={device.os}
+                          name={device.deviceName}
                           className="text-primary"
                           size={20}
                         />
@@ -219,7 +218,7 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
                             className="font-semibold text-base text-foreground"
                             numberOfLines={1}
                           >
-                            {getDeviceDisplayName(device)}
+                            {deviceUtils.common.getDisplayName(device)}
                           </Text>
 
                           {isThisDevice && (
@@ -242,7 +241,7 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
                             className="text-xs text-muted-foreground mt-0.5"
                             numberOfLines={1}
                           >
-                            {getDeviceSubtitle(device)}
+                            {deviceUtils.common.getSubtitle(device)}
                           </Text>
                         )}
                       </View>

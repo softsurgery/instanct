@@ -2,7 +2,7 @@ import { create } from "zustand";
 import {
   ResponseConfigurationParamDto,
   UpdateConfigurationParameterDto,
-} from "@/types";
+} from "api-client";
 import { objectUtils } from "@softsurgery/lib";
 
 interface ConfigStoreData {

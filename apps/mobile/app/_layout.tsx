@@ -9,6 +9,7 @@ import {
   LayoutConfigProvider,
   LoaderProvider,
   MonitorConfigProvider,
+  useLayoutConfig,
 } from "@softsurgery/contexts";
 import { splashPrevented } from "@/lib/splash-screen";
 import { NAV_THEME, THEME } from "@/lib/theme";
@@ -29,13 +30,12 @@ import {
   AppState,
   Platform,
   StyleSheet,
-  TurboModuleRegistry,
   View,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { enableScreens } from "react-native-screens";
 import "../global.css";
-import i18n from "../i18n";
+import i18n from "i18n/mobile";
 import { I18nextProvider } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toaster } from "sonner-native";
@@ -51,34 +51,27 @@ import { ApiProvider, type ApiClient } from "@softsurgery/contexts";
 import { api } from "@/lib/api";
 import { LoaderOverlay } from "@softsurgery/contexts/LoaderOverlay";
 import { useCustomCursor, usePreferencePersistStore } from "@softsurgery/hooks";
-import { useWebThemeSync } from "@softsurgery/mobile-hooks";
-import { useVersionPersistStore } from "@/stores/useVersionPersistStore";
-import { useAppVersionCheck } from "api-client/hooks/useAppVersionCheck";
+import {
+  useWebThemeSync,
+  useVersionPersistStore,
+} from "@softsurgery/mobile-hooks";
 import { ForceUpdateGate } from "@/components/version/ForceUpdateGate";
 import { AppMonitorOverlay } from "@/components/monitor/AppMonitorOverlay";
-import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
+import { setAndroidNavigationBar } from "@softsurgery/mobile-components/lib/android-navigation-bar";
 import {
   clearImageMemoryCache,
   configureScreenOrientation,
+  isAndroidEdgeToEdgeNativelyEnabled,
 } from "@softsurgery/mobile-lib";
 import {
   hslToHex,
   PaletteProvider,
+  useApplicationVersionCheck,
   useColorPalette,
   useQueryParam,
-  useScreenOrientation,
 } from "@softsurgery/mobile-hooks";
 
 export { ErrorBoundary } from "expo-router";
-
-function isAndroidEdgeToEdgeNativelyEnabled(): boolean {
-  if (Platform.OS !== "android") return true;
-  if (TurboModuleRegistry.get("RNEdgeToEdge") != null) return true;
-  const deviceInfo = TurboModuleRegistry.get<{
-    getConstants?: () => { isEdgeToEdge?: boolean };
-  }>("DeviceInfo");
-  return deviceInfo?.getConstants?.()?.isEdgeToEdge === true;
-}
 
 const ANDROID_EDGE_TO_EDGE_NATIVE = isAndroidEdgeToEdgeNativelyEnabled();
 
@@ -86,16 +79,18 @@ if (Platform.OS === "web") {
   enableScreens(true);
 }
 
+interface RootLayoutContentProps {
+  isPreferenceReady: boolean;
+  isVersionReady: boolean;
+}
+
 function RootLayoutContent({
   isPreferenceReady,
   isVersionReady,
-}: {
-  isPreferenceReady: boolean;
-  isVersionReady: boolean;
-}) {
+}: RootLayoutContentProps) {
   const { colorScheme, palette } = useColorPalette();
   const { setColorScheme } = useColorScheme();
-  const { isLandscape } = useScreenOrientation();
+  const { hasAppBackground, appBackgroundImages } = useLayoutConfig();
   const forcedTheme = useQueryParam<"light" | "dark" | "system">("theme");
   const forcedLanguage = useQueryParam<"en" | "fr" | "ar" | "system">("lang");
   useWebThemeSync(colorScheme);
@@ -154,7 +149,8 @@ function RootLayoutContent({
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
   }, [setColorScheme, applyLanguage]);
-  const { isChecking, hasConfirmedMandatoryUpdate } = useAppVersionCheck();
+  const { isChecking, hasConfirmedMandatoryUpdate } =
+    useApplicationVersionCheck();
 
   React.useEffect(() => {
     if (!isPreferenceReady || !isVersionReady || isChecking) return;
@@ -217,27 +213,25 @@ function RootLayoutContent({
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
         <View className={cn("flex-1 light dark:dark bg-background")}>
-          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-            <Image
-              source={
-                isLandscape
-                  ? colorScheme === "dark"
-                    ? require("~/assets/images/app-bg-landscape.png")
-                    : require("~/assets/images/app-bg-light-landscape.png")
-                  : colorScheme === "dark"
-                    ? require("~/assets/images/app-bg.png")
-                    : require("~/assets/images/app-bg-light.png")
-              }
-              style={{
-                width: "100%",
-                height: "100%",
-                opacity: colorScheme === "dark" ? 0.3 : 1,
-              }}
-              contentFit="cover"
-              contentPosition="bottom"
-              cachePolicy={APP_CONFIG.media.imageCachePolicy}
-            />
-          </View>
+          {hasAppBackground && appBackgroundImages ? (
+            <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+              <Image
+                source={
+                  colorScheme === "dark"
+                    ? appBackgroundImages.dark
+                    : appBackgroundImages.light
+                }
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  opacity: colorScheme === "dark" ? 0.3 : 1,
+                }}
+                contentFit="cover"
+                contentPosition="bottom"
+                cachePolicy={APP_CONFIG.media.imageCachePolicy}
+              />
+            </View>
+          ) : null}
           <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
           {isChecking ? (
             <View className="flex-1 items-center justify-center">

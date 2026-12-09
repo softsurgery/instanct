@@ -1,6 +1,6 @@
 //Deprecated
 import { useCurrentUser } from "@softsurgery/um";
-import { identifyUser, identifyUserAvatar } from "@/lib/user";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
 import { router } from "expo-router";
 import { Edit, Verified } from "lucide-react-native";
@@ -8,7 +8,7 @@ import React from "react";
 import { View } from "react-native";
 import { PremiumCarousel } from "../deprecated/premium/PremiumCarousel";
 import { Button, Icon, Text } from "@softsurgery/mobile-ui";
-import { useRNServerImages } from "@softsurgery/mobile-hooks";
+import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
 
 interface ProfileEntryProps {
   className?: string;

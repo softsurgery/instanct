@@ -1,6 +1,6 @@
 import React from "react";
 import { Text } from "@softsurgery/mobile-ui";
-import { identifyUser } from "@/lib/user";
+import { identifyUser } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
 import { createClientStore, useUserStore } from "@/stores/useUserStore";
 import {

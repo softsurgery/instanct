@@ -1,6 +1,6 @@
 import type { AxiosInstance } from "axios";
 import type { Paginated, QueryParams, ResponseLogDto } from "../types";
-import { listParams } from "./query";
+import { listParams } from "@softsurgery/lib";
 
 export function createLoggerResource(http: AxiosInstance) {
   const findPaginated = async (

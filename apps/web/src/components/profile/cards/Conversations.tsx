@@ -1,5 +1,5 @@
 import { useCurrentUser } from "@/hooks/content/user/useCurrentUser";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import {
   ChatBubble,
   ChatFileBubble,

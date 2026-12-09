@@ -9,7 +9,7 @@ import { ResponseFeedbackDto } from "api-client";
 import { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { identifyUser } from "@softsurgery/lib";
+import { identifyUser } from "@softsurgery/um";
 
 export const useFeedbackColumns = (
   context: DataTableConfig<ResponseFeedbackDto>,

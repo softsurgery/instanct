@@ -1,11 +1,11 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useDebounce } from "@softsurgery/lib";
 import { DataTable, DataTableConfig } from "@softsurgery/datatable-builder";
 import { useTranslation } from "react-i18next";
-import { ResponseUserConnectionHistoryDto } from "@/types";
+import { ResponseUserConnectionHistoryDto } from "api-client";
 import { useConnectionColumns } from "./useConnectionColumns";
 
 interface ConnectionsProps {

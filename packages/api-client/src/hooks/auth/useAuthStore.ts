@@ -1,5 +1,5 @@
 import { objectUtils } from "@softsurgery/lib";
-import { type UploadFileInput } from "../lib/upload-types";
+import { type UploadFileInput } from "@softsurgery/storage-consumer";
 import {
   PendingSsoProfile,
   RequestClientSignInDto,

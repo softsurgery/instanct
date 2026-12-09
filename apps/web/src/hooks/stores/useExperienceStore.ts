@@ -3,7 +3,7 @@ import {
   CreateExperienceDto,
   ResponseExperienceDto,
   UpdateExperienceDto,
-} from "@/types";
+} from "api-client";
 import { objectUtils } from "@softsurgery/lib";
 
 interface ExperienceStoreData {

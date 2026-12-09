@@ -1,11 +1,11 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
-import { ResponseUserDto } from "@/types";
+import { cn } from "@softsurgery/lib";
+import { ResponseUserDto } from "api-client";
 import { Avatar, AvatarFallback, AvatarImage } from "@softsurgery/ui";
 import { api } from "@/lib/api";
-import { identifyUser, identifyUserAvatar } from "@softsurgery/lib";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 
 interface UserEntryProps {
   className?: string;

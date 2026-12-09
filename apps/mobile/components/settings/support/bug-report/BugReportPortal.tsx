@@ -18,8 +18,10 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { createBugSchema } from "@/types/validations/system-reports.validation";
 import { useReportBugStore } from "@/stores/useReportBugStore";
-import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
-import { useCurrentDeviceMac } from "@/hooks/useCurrentDeviceMac";
+import {
+  useCurrentDeviceMac,
+  useKeyboardVisible,
+} from "@softsurgery/mobile-hooks";
 import { toast } from "sonner-native";
 import {
   CreateBugDto,
@@ -27,7 +29,7 @@ import {
   ResponseUserDeviceDto,
 } from "api-client";
 import * as Haptics from "expo-haptics";
-import { getCurrentDevice } from "@/lib/device";
+import { device as deviceUtils } from "@softsurgery/mobile-lib";
 import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface BugReportPortalProps {
@@ -49,7 +51,7 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
   });
 
   const currentDevice = React.useMemo(
-    () => getCurrentDevice(devices, currentMacAddress),
+    () => deviceUtils.common.getCurrent(devices, currentMacAddress),
     [devices, currentMacAddress],
   );
 

@@ -12,7 +12,8 @@ import {
 } from "@softsurgery/mobile-components";
 import { useSignupDebugButton } from "./useSignupDebugButton";
 import React from "react";
-import { useIndustries, useUploadMutation } from "api-client/hooks";
+import { useIndustries } from "api-client/hooks";
+import { useUploadMutation } from "@softsurgery/storage-consumer";
 import { useApi } from "@softsurgery/contexts";
 import { useAuthStore, useAuthValidation } from "api-client/hooks/auth";
 import { ServerErrorResponse, Upload } from "api-client";

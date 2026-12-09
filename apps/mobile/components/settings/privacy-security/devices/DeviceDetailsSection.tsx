@@ -11,12 +11,11 @@ import {
 import { useTranslation } from "react-i18next";
 import { cn, dateUtils } from "@softsurgery/lib";
 import { Text, Badge, Icon } from "@softsurgery/mobile-ui";
-import { getDeviceIcon } from "@/lib/device-icon";
+import { DeviceIcon } from "@softsurgery/mobile-components";
 import {
-  getDeviceDisplayName,
-  getDeviceSubtitle,
+  device as deviceUtils,
   type DeviceLike,
-} from "@/lib/device";
+} from "@softsurgery/mobile-lib";
 import type { ResponseUserConnectionHistoryDto } from "api-client";
 
 export type DeviceDetailsData = DeviceLike;
@@ -61,10 +60,6 @@ export const DeviceDetailsSection = ({
   className,
 }: DeviceDetailsSectionProps) => {
   const { t } = useTranslation("settings");
-
-  const DeviceIcon = device
-    ? getDeviceIcon(device.os || "", device.deviceName || "")
-    : SmartphoneNfc;
 
   const allConnections = connections;
   const activeConnection = connection ?? allConnections?.[0];
@@ -140,12 +135,18 @@ export const DeviceDetailsSection = ({
       {/* Device Header */}
       <View className="flex-row items-center gap-3 pb-1">
         <View className="w-12 h-12 rounded-full bg-primary/10 items-center justify-center">
-          <Icon as={DeviceIcon} className="text-primary" size={24} />
+          <DeviceIcon
+            os={device?.os}
+            name={device?.deviceName}
+            fallback={SmartphoneNfc}
+            className="text-primary"
+            size={24}
+          />
         </View>
         <View className="flex-1">
           <View className="flex-row items-center gap-2 flex-wrap">
             <Text className="font-bold text-lg text-foreground">
-              {getDeviceDisplayName(device, "Device Details")}
+              {deviceUtils.common.getDisplayName(device, "Device Details")}
             </Text>
             {isThisDevice && (
               <Badge
@@ -162,7 +163,7 @@ export const DeviceDetailsSection = ({
             )}
           </View>
           <Text className="text-xs text-muted-foreground mt-0.5">
-            {getDeviceSubtitle(device)}
+            {deviceUtils.common.getSubtitle(device)}
           </Text>
         </View>
       </View>

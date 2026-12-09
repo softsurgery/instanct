@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useRoleStore } from "@/hooks/stores/useRoleStore";
 import { usePermissions } from "@softsurgery/um";
 import { useCreateRoleFormStructure } from "./useCreateRoleFormStructure";

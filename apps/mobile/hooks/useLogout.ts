@@ -1,13 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
-import { useMapStore } from "@/stores/useMapStore";
+import { useMapStore } from "api-client/hooks/stores/useMapStore";
 import { useUserStore } from "@/stores/useUserStore";
 import { useSessionStore } from "@/stores/useSessionStore";
 import { useRequestStore } from "@/stores/useRequestStore";
 import { useExploreFilterStore } from "@/stores/userExploreFilterStore";
 import { useReportBugStore } from "@/stores/useReportBugStore";
 import { useSendFeedbackStore } from "@/stores/useFeedbackStore";
-import { useChatPendingStore } from "api-client/hooks/stores/useChatPendingStore";
+import { useChatPendingStore } from "@softsurgery/chat-materials/mobile";
 import { disconnectAllSockets } from "@softsurgery/lib";
 import { router } from "expo-router";
 import { useAuthStore } from "api-client/hooks/auth";

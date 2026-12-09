@@ -1,7 +1,7 @@
-import { useRNServerImages } from "@softsurgery/mobile-hooks";
-import { identifyUserAvatar } from "@/lib/user";
+import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
+import { identifyUserAvatar } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
-import { useMapStore } from "@/stores/useMapStore";
+import { useMapStore } from "api-client/hooks/stores/useMapStore";
 import React from "react";
 import { Pressable } from "react-native";
 

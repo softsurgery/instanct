@@ -1,6 +1,6 @@
 import React from "react";
-import { ConfigurationNamespaces } from "api-client";
-import { useConfigurationByName } from "./useConfigurationByName";
+import { ConfigurationNamespaces } from "api-client/types";
+import { useConfigurationByName } from "@softsurgery/hooks";
 
 interface UseGlobalMapConfigurationProps {
   enabled?: boolean;

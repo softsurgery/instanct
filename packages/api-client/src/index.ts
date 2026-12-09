@@ -1,15 +1,39 @@
-import { createAxios, type CreateAxiosConfig } from "./axios";
+import {
+  createAxios,
+  type AxiosAuthAdapter,
+  type CreateAxiosConfig,
+} from "@softsurgery/lib/axios";
+import { useAuthPersistStore } from "@softsurgery/hooks/stores";
 import { createResources, type ApiResources } from "./resources";
+
+const defaultAuth: AxiosAuthAdapter = {
+  getAccessToken: () => useAuthPersistStore.getState().accessToken || undefined,
+  getRefreshToken: () =>
+    useAuthPersistStore.getState().refreshToken || undefined,
+  setTokens: (accessToken, refreshToken) =>
+    useAuthPersistStore.getState().setTokens(accessToken, refreshToken),
+  logout: () => useAuthPersistStore.getState().logout(),
+  isAuthenticated: () => {
+    const state = useAuthPersistStore.getState();
+    return state.isAuthenticated || !!state.accessToken;
+  },
+};
 
 export type CreateApiClientConfig = CreateAxiosConfig;
 
 export function createApiClient(config: CreateApiClientConfig) {
-  const http = createAxios(config);
+  const http = createAxios({
+    ...config,
+    auth: config.auth ?? defaultAuth,
+  });
   return { http, ...createResources(http) };
 }
 
-export { createAxios } from "./axios";
-export type { AxiosAuthAdapter, CreateAxiosConfig } from "./axios";
+export {
+  createAxios,
+  type AxiosAuthAdapter,
+  type CreateAxiosConfig,
+} from "@softsurgery/lib/axios";
 export { createResources } from "./resources";
 export type { ApiResources } from "./resources";
 export type { AuthResource } from "./resources/auth";
@@ -35,4 +59,5 @@ export type { LandingConfigurationResource } from "./resources/landing-configura
 export type { AppVersionResource } from "./resources/app-version";
 export type { BugInterestedUserResource } from "./resources/bug-interested-user";
 export type { ExperimentalGeolocationResource } from "./resources/experimental-geolocation";
+export * from "./hooks";
 export * from "./types";

@@ -4,7 +4,7 @@ import { useDebounce } from "@softsurgery/lib";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useBreadcrumb } from "@softsurgery/contexts";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useIntro } from "@softsurgery/contexts";
 import { DataTable } from "@softsurgery/datatable-builder";
 import { useTranslation } from "react-i18next";
@@ -13,7 +13,7 @@ import {
   ResponseRefTypeDto,
   ServerErrorResponse,
   UpdateRefTypeDto,
-} from "@/types";
+} from "api-client";
 import { DataTableConfig } from "@softsurgery/datatable-builder";
 import { useReferenceTypesStore } from "@/hooks/stores/useReferenceTypesStore";
 import { useRefTypeColumns } from "./useRefTypeColumns";

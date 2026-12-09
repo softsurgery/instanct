@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { api } from "@/lib/api";
 import { useBreadcrumb } from "@softsurgery/contexts";
 import { useDebounce } from "@softsurgery/lib";
@@ -12,7 +12,7 @@ import { useUserDestroyDialog } from "./modals/UserDestroyDialog";
 import { useActivateUserDialog } from "./modals/UserActivateDialog";
 import { useDeactivateUserDialog } from "./modals/UserDeactivateDialog";
 import { useUserStore } from "@/hooks/stores/useUserStore";
-import { ResponseUserDto, ServerErrorResponse } from "@/types";
+import { ResponseUserDto, ServerErrorResponse } from "api-client";
 import { useIntro } from "@softsurgery/contexts";
 import { ArrowDown, ArrowUp, BellPlus, Flame } from "lucide-react";
 import { useApproveUserDialog } from "./modals/UserApproveDialog";

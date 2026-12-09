@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { Button } from "@softsurgery/ui";
 import { Save } from "lucide-react";
 import { FormBuilder } from "@softsurgery/form-builder";

@@ -5,7 +5,7 @@ import {
   ResponseRefTypeDto,
   UpdateRefParamDto,
   UpdateRefTypeDto,
-} from "@/types";
+} from "api-client";
 import { objectUtils } from "@softsurgery/lib";
 import { create } from "zustand";
 

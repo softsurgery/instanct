@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BugVariant, BugStatus } from "@/types";
+import { BugVariant, BugStatus } from "api-client";
 
 export const createBugSchema = z.object({
   title: z

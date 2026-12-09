@@ -7,6 +7,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./types": "./src/types/index.ts",
+    "./types/*": "./src/types/*.ts",
     "./hooks": "./src/hooks/index.ts",
     "./hooks/auth": "./src/hooks/auth/index.ts",
     "./hooks/geolocation": "./src/hooks/geolocation/index.ts",
@@ -37,6 +39,7 @@
     "@softsurgery/map-materials": "workspace:*",
     "@softsurgery/mobile-lib": "workspace:*",
     "@softsurgery/notification-materials": "workspace:*",
+    "@softsurgery/storage-consumer": "workspace:*",
     "@softsurgery/um": "workspace:*",
     "axios": "^1.12.2"
   },

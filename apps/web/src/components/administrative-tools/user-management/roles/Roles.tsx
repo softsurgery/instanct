@@ -10,7 +10,7 @@ import { useRoleDuplicateDialog } from "./modals/RoleDuplicateDialog";
 import { toast } from "sonner";
 import { useRoleStore } from "@/hooks/stores/useRoleStore";
 import { useRoleCreateSheet } from "./modals/RoleCreateSheet";
-import { cn } from "@/lib/utils";
+import { cn } from "@softsurgery/lib";
 import { useIntro } from "@softsurgery/contexts";
 import { DataTable } from "@softsurgery/datatable-builder";
 import { Copy } from "lucide-react";
@@ -20,7 +20,7 @@ import {
   ResponseRoleDto,
   ServerErrorResponse,
   UpdateRoleDto,
-} from "@/types";
+} from "api-client";
 import { DataTableConfig } from "@softsurgery/datatable-builder";
 
 interface RolesProps {

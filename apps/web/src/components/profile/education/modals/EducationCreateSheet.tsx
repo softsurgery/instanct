@@ -2,7 +2,7 @@ import { GraduationCap } from "lucide-react";
 import { useSheet } from "@softsurgery/components";
 import { EducationCreateForm } from "../forms/EducationCreateFrom";
 import { useTranslation } from "react-i18next";
-import { CreateEducationDto } from "@/types";
+import { CreateEducationDto } from "api-client";
 
 interface EducationCreateSheet {
   addEducation?: (education: CreateEducationDto) => void;

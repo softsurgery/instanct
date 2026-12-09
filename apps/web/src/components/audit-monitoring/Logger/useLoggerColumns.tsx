@@ -6,11 +6,11 @@ import {
 } from "@softsurgery/datatable-builder";
 
 import { JsonToggler, Trans } from "@softsurgery/components";
-import { ResponseLogDto } from "@/types";
+import { ResponseLogDto } from "api-client";
 import { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { identifyUser } from "@softsurgery/lib";
+import { identifyUser } from "@softsurgery/um";
 
 const renderLink = (href?: string | null) => {
   if (!href) return <span className="font-medium" />;

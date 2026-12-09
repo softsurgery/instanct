@@ -1,6 +1,7 @@
 import React from "react";
 import type { ExperimentalConnectedUserState } from "api-client";
-import { cn, identifyUser, identifyUserAvatar } from "@softsurgery/lib";
+import { cn } from "@softsurgery/lib";
+import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 
 interface UserClusterMapMarkerProps {
   items: ExperimentalConnectedUserState[];
