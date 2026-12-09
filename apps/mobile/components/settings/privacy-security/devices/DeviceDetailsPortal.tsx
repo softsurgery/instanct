@@ -27,7 +27,7 @@ import {
   ResponseUserDeviceDto,
   ResponseUserConnectionHistoryDto,
 } from "api-client";
-import { useCurrentDeviceMac } from "@/hooks/useCurrentDeviceMac";
+import { useCurrentDeviceMac } from "@softsurgery/mobile-hooks";
 import {
   isCurrentDevice,
   parseDeviceCoordinates,

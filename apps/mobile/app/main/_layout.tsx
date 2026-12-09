@@ -11,7 +11,7 @@ import {
   useLiveGeolocation,
 } from "api-client/hooks/geolocation";
 import { useCheckHealth } from "api-client/hooks/content/useCheckHealth";
-import { useMobilePresence } from "@/hooks/content/users/useMobilePresence";
+import { useMobilePresence } from "@softsurgery/mobile-hooks";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
 import { Stack } from "expo-router";
 import {

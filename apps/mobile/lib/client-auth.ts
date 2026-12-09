@@ -8,8 +8,7 @@ import type {
   RequestClientVerifyEmailDto,
 } from "api-client";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
-import { getClientDeviceInfo } from "@/lib/device-info";
-import { getDeviceMacAddress } from "@/lib/device-mac";
+import { getClientDeviceInfo, getDeviceMacAddress } from "@softsurgery/mobile-lib";
 
 const saveClientTokens = (accessToken: string, refreshToken: string) => {
   useAuthPersistStore.getState().setTokens(accessToken, refreshToken);

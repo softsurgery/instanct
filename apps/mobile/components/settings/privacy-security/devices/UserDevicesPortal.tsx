@@ -19,7 +19,7 @@ import { useApi } from "@softsurgery/contexts";
 import { ResponseUserDeviceDto } from "api-client";
 import { useLogout } from "@/hooks/useLogout";
 import { getDeviceIcon } from "@/lib/device-icon";
-import { useCurrentDeviceMac } from "@/hooks/useCurrentDeviceMac";
+import { useCurrentDeviceMac } from "@softsurgery/mobile-hooks";
 import {
   isCurrentDevice,
   getDeviceDisplayName,
