@@ -3,6 +3,8 @@ import { cn } from "@softsurgery/lib";
 import { useScreenOrientation } from "@softsurgery/mobile-hooks";
 import type { ChatConfigValue } from "@softsurgery/contexts";
 
+const receiveMessageSound = require("@/assets/sounds/receive-message.wav");
+
 export function useBootstrapChatConfig(): ChatConfigValue {
   const { isLandscape } = useScreenOrientation();
 
@@ -11,6 +13,7 @@ export function useBootstrapChatConfig(): ChatConfigValue {
       isLandscape
         ? {
             hasBackground: true,
+            receiveMessageSound,
             safeAreaClassNames: {
               safearea: cn("bg-transparent"),
               wrapper: cn("bg-transparent border border-border rounded-xl"),
@@ -21,6 +24,7 @@ export function useBootstrapChatConfig(): ChatConfigValue {
           }
         : {
             hasBackground: true,
+            receiveMessageSound,
             safeAreaClassNames: {
               safearea: cn("bg-transparent"),
               wrapper: cn("bg-transparent"),
