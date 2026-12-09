@@ -15,6 +15,7 @@ export * from "./content/configurations/useConfigurations";
 export * from "./content/configurations/useGlobalMapConfiguration";
 
 export * from "./content/configuration/useApplicationLanguages";
+export * from "./content/configuration/useApplicationVersionCheck";
 
 export * from "./content/pages/useContentPages";
 

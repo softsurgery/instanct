@@ -52,7 +52,7 @@ import { LoaderOverlay } from "@softsurgery/contexts/LoaderOverlay";
 import { useCustomCursor, usePreferencePersistStore } from "@softsurgery/hooks";
 import { useWebThemeSync } from "@softsurgery/mobile-hooks";
 import { useVersionPersistStore } from "@/stores/useVersionPersistStore";
-import { useAppVersionCheck } from "api-client/hooks/useAppVersionCheck";
+import { useApplicationVersionCheck } from "api-client";
 import { ForceUpdateGate } from "@/components/version/ForceUpdateGate";
 import { AppMonitorOverlay } from "@/components/monitor/AppMonitorOverlay";
 import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
@@ -147,7 +147,8 @@ function RootLayoutContent({
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
   }, [setColorScheme, applyLanguage]);
-  const { isChecking, hasConfirmedMandatoryUpdate } = useAppVersionCheck();
+  const { isChecking, hasConfirmedMandatoryUpdate } =
+    useApplicationVersionCheck();
 
   React.useEffect(() => {
     if (!isPreferenceReady || !isVersionReady || isChecking) return;

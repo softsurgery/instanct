@@ -1,12 +1,12 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
-import type { AppVersionPolicyDto } from "../types/configuration";
+import type { AppVersionPolicyDto } from "../../../types/configuration";
 import { useApi } from "@softsurgery/contexts";
-import { useVersionPersistStore } from "./stores/useVersionPersistStore";
+import { useVersionPersistStore } from "../../stores/useVersionPersistStore";
 import { getAppVersionInfo } from "@softsurgery/mobile-lib";
 import { isVersionOutdated } from "@softsurgery/lib";
 
-export interface UseAppVersionCheckReturn {
+export interface UseApplicationVersionCheckReturn {
   isChecking: boolean;
   hasConfirmedMandatoryUpdate: boolean;
   installedVersion: string;
@@ -15,7 +15,7 @@ export interface UseAppVersionCheckReturn {
   refetchPolicy: () => Promise<void>;
 }
 
-export function useAppVersionCheck(): UseAppVersionCheckReturn {
+export function useApplicationVersionCheck(): UseApplicationVersionCheckReturn {
   const api = useApi();
   const isReady = useVersionPersistStore((s) => s.isReady);
   const hasConfirmedMandatoryUpdate = useVersionPersistStore(
