@@ -2,7 +2,7 @@ import React from "react";
 import { useRouter } from "next/router";
 import { Button, cn } from "@softsurgery/ui";
 import { useBreadcrumb, useIntro, useUI } from "@softsurgery/contexts";
-import { useConfigurations } from "api-client/hooks/content/configurations/useConfigurations";
+import { useConfigurations } from "@softsurgery/hooks";
 import _ from "lodash";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";

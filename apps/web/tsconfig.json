@@ -17,12 +17,6 @@
       "api-client/hooks/content/reference-types/useIndustriesTree": [
         "../../packages/api-client/src/hooks/reference-types/useIndustriesTree.ts"
       ],
-      "api-client/hooks/content/configurations/useConfigurations": [
-        "../../packages/api-client/src/hooks/content/configurations/useConfigurations.ts"
-      ],
-      "api-client/hooks/content/configuration/useApplicationLanguages": [
-        "../../packages/api-client/src/hooks/content/configuration/useApplicationLanguages.ts"
-      ],
       "api-client/hooks/content/user/useFollowSystem": [
         "../../packages/api-client/src/hooks/user-based/useFollowSystem.ts"
       ],

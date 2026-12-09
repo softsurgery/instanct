@@ -1,5 +1,5 @@
 import { useMapStore } from "../stores/useMapStore";
-import { useGlobalMapConfiguration } from "../content/configurations/useGlobalMapConfiguration";
+import { useGlobalMapConfiguration } from "../configurations/useGlobalMapConfiguration";
 import { useCurrentMapConfiguration } from "../content/users/useCurrentMapConfiguration";
 import React from "react";
 

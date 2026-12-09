@@ -52,7 +52,6 @@ import { LoaderOverlay } from "@softsurgery/contexts/LoaderOverlay";
 import { useCustomCursor, usePreferencePersistStore } from "@softsurgery/hooks";
 import { useWebThemeSync } from "@softsurgery/mobile-hooks";
 import { useVersionPersistStore } from "@/stores/useVersionPersistStore";
-import { useApplicationVersionCheck } from "api-client";
 import { ForceUpdateGate } from "@/components/version/ForceUpdateGate";
 import { AppMonitorOverlay } from "@/components/monitor/AppMonitorOverlay";
 import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
@@ -64,6 +63,7 @@ import {
 import {
   hslToHex,
   PaletteProvider,
+  useApplicationVersionCheck,
   useColorPalette,
   useQueryParam,
   useScreenOrientation,

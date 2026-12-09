@@ -1434,6 +1434,9 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.3.0)
+      '@softsurgery/contexts':
+        specifier: workspace:*
+        version: link:../contexts
       '@softsurgery/lib':
         specifier: workspace:*
         version: link:../lib
@@ -1453,6 +1456,9 @@ importers:
         specifier: ^5.0.8
         version: 5.0.15(@types/react@19.3.0)(immer@11.1.18)(react@19.3.0)(use-sync-external-store@1.7.0(react@19.3.0))
     devDependencies:
+      '@softsurgery/form-builder':
+        specifier: workspace:*
+        version: link:../form-builder
       '@tanstack/react-query':
         specifier: ^5.56.2
         version: 5.103.1(react@19.3.0)
@@ -1658,6 +1664,9 @@ importers:
       '@softsurgery/mobile-ui':
         specifier: workspace:*
         version: link:../mobile-ui
+      '@tanstack/react-query':
+        specifier: ^5.56.2
+        version: 5.103.1(react@19.3.0)
       api-client:
         specifier: workspace:*
         version: link:../../api-client

@@ -1,7 +1,7 @@
 import React from "react";
 import { useRouter } from "next/router";
 import { useBreadcrumb, useIntro, useUI } from "@softsurgery/contexts";
-import { useConfigurations } from "api-client/hooks/content/configurations/useConfigurations";
+import { useConfigurations } from "@softsurgery/hooks";
 import { cn } from "@/lib/utils";
 import { NavTab } from "@softsurgery/components";
 import { useTranslation } from "react-i18next";

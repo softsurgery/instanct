@@ -9,13 +9,7 @@ export * from "./content/useUploads";
 // Import from `api-client/hooks/chat`, `api-client/hooks/geolocation`,
 // `api-client/hooks/auth` or `api-client/hooks/useAppVersionCheck`.
 
-export * from "./content/configurations/useConfigurationById";
-export * from "./content/configurations/useConfigurationByName";
-export * from "./content/configurations/useConfigurations";
-export * from "./content/configurations/useGlobalMapConfiguration";
-
-export * from "./content/configuration/useApplicationLanguages";
-export * from "./content/configuration/useApplicationVersionCheck";
+export * from "./configurations/useGlobalMapConfiguration";
 
 export * from "./content/pages/useContentPages";
 
