@@ -29,7 +29,6 @@ import {
   AppState,
   Platform,
   StyleSheet,
-  TurboModuleRegistry,
   View,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -60,6 +59,7 @@ import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
 import {
   clearImageMemoryCache,
   configureScreenOrientation,
+  isAndroidEdgeToEdgeNativelyEnabled,
 } from "@softsurgery/mobile-lib";
 import {
   hslToHex,
@@ -70,15 +70,6 @@ import {
 } from "@softsurgery/mobile-hooks";
 
 export { ErrorBoundary } from "expo-router";
-
-function isAndroidEdgeToEdgeNativelyEnabled(): boolean {
-  if (Platform.OS !== "android") return true;
-  if (TurboModuleRegistry.get("RNEdgeToEdge") != null) return true;
-  const deviceInfo = TurboModuleRegistry.get<{
-    getConstants?: () => { isEdgeToEdge?: boolean };
-  }>("DeviceInfo");
-  return deviceInfo?.getConstants?.()?.isEdgeToEdge === true;
-}
 
 const ANDROID_EDGE_TO_EDGE_NATIVE = isAndroidEdgeToEdgeNativelyEnabled();
 
