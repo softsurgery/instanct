@@ -77,13 +77,15 @@ if (Platform.OS === "web") {
   enableScreens(true);
 }
 
+interface RootLayoutContentProps {
+  isPreferenceReady: boolean;
+  isVersionReady: boolean;
+}
+
 function RootLayoutContent({
   isPreferenceReady,
   isVersionReady,
-}: {
-  isPreferenceReady: boolean;
-  isVersionReady: boolean;
-}) {
+}: RootLayoutContentProps) {
   const { colorScheme, palette } = useColorPalette();
   const { setColorScheme } = useColorScheme();
   const { isLandscape } = useScreenOrientation();
