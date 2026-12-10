@@ -46,7 +46,7 @@ COPY packages/softsurgery-abstractions/storage-consumer/package.json ./packages/
 RUN pnpm install --frozen-lockfile --filter instanct-ui... --ignore-scripts
 
 COPY apps/web ./apps/web
-COPY scripts/allowed-dev-origins.ts ./scripts/allowed-dev-origins.ts
+COPY packages/softsurgery-abstractions/scripts/allowed-dev-origins.ts ./packages/softsurgery-abstractions/scripts/allowed-dev-origins.ts
 
 # Copy only the packages web actually uses
 COPY packages/api-client ./packages/api-client

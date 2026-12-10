@@ -95,7 +95,7 @@ docker compose -f docker-compose.dev.yml up --build   # api :5005, web :3007, la
 docker compose up --build                              # api :5000, web :3000, landing :3001
 ```
 
-`python3 scripts/compose.py` is a menu for those stacks, plus nginx and Bugsink.
+`python3 packages/softsurgery-abstractions/scripts/compose.py` is a menu for those stacks, plus nginx and Bugsink.
 
 Start the reverse proxy on its own. It reaches the host apps through `host.docker.internal`:
 

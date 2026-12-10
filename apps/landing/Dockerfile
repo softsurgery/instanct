@@ -45,7 +45,7 @@ COPY packages/softsurgery-abstractions/storage-consumer/package.json ./packages/
 RUN pnpm install --frozen-lockfile --filter instanct-landing... --ignore-scripts
 
 COPY apps/landing ./apps/landing
-COPY scripts/allowed-dev-origins.ts ./scripts/allowed-dev-origins.ts
+COPY packages/softsurgery-abstractions/scripts/allowed-dev-origins.ts ./packages/softsurgery-abstractions/scripts/allowed-dev-origins.ts
 
 # Copy only the packages landing actually uses
 COPY packages/api-client ./packages/api-client
