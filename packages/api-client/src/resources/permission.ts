@@ -1,10 +1,7 @@
 import type { AxiosInstance } from "axios";
 import { createPermissionResource as createBasePermissionResource } from "@softsurgery/um";
-import type {
-  Paginated,
-  QueryParams,
-  ResponsePermissionDto,
-} from "../types";
+import type { Paginated, QueryParams } from "@softsurgery/x-materials";
+import type { ResponsePermissionDto } from "@softsurgery/um";
 
 export function createPermissionResource(http: AxiosInstance) {
   return createBasePermissionResource<

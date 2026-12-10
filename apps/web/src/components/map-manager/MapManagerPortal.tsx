@@ -23,11 +23,8 @@ import { Spinner } from "@softsurgery/components";
 import { api } from "@/lib/api";
 import { useObjectives } from "api-client/hooks";
 import { ResponseUserDto } from "api-client";
-import {
-  ExperimentalConnectedUserState,
-  ServerErrorResponse,
-  UpdateExperimentalGeolocationFlagsDto,
-} from "api-client";
+import { ExperimentalConnectedUserState, UpdateExperimentalGeolocationFlagsDto } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import type {
   LeafletMapItem,
   LeafletMapProps,

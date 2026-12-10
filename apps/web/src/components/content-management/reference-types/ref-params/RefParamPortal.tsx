@@ -8,12 +8,7 @@ import { cn } from "@softsurgery/lib";
 import { useIntro } from "@softsurgery/contexts";
 import { DataTable } from "@softsurgery/datatable-builder";
 import { useTranslation } from "react-i18next";
-import {
-  CreateRefParamDto,
-  ResponseRefParamDto,
-  ServerErrorResponse,
-  UpdateRefParamDto,
-} from "api-client";
+import type { CreateRefParamDto, ResponseRefParamDto, ServerErrorResponse, UpdateRefParamDto } from "@softsurgery/x-materials";
 import { DataTableConfig } from "@softsurgery/datatable-builder";
 import { useReferenceTypesStore } from "@/hooks/stores/useReferenceTypesStore";
 import { useRefParamColumns } from "./useRefParamColumns";

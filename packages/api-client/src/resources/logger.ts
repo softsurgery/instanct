@@ -1,6 +1,7 @@
 import type { AxiosInstance } from "axios";
 import { createLoggerResource as createBaseLoggerResource } from "@softsurgery/x-materials";
-import type { Paginated, QueryParams, ResponseLogDto } from "../types";
+import type { ResponseLogDto } from "../types";
+import type { Paginated, QueryParams } from "@softsurgery/x-materials";
 
 export function createLoggerResource(http: AxiosInstance) {
   return createBaseLoggerResource<

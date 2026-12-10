@@ -1,12 +1,6 @@
 import type { AxiosInstance } from "axios";
 import { createRefParamResource as createBaseRefParamResource } from "@softsurgery/x-materials";
-import type {
-  CreateRefParamDto,
-  Paginated,
-  QueryParams,
-  ResponseRefParamDto,
-  UpdateRefParamDto,
-} from "../types";
+import type { CreateRefParamDto, Paginated, QueryParams, ResponseRefParamDto, UpdateRefParamDto } from "@softsurgery/x-materials";
 
 export function createRefParamResource(http: AxiosInstance) {
   return createBaseRefParamResource<

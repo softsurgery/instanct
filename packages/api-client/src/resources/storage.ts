@@ -4,12 +4,8 @@ import {
   type ReactNativeUploadFile,
   type UploadFileInput,
 } from "@softsurgery/storage-consumer/web";
-import type {
-  Paginated,
-  QueryParams,
-  ServerResponse,
-  Upload,
-} from "../types";
+import type { Upload } from "../types";
+import type { Paginated, QueryParams, ServerResponse } from "@softsurgery/x-materials";
 import { listParams } from "@softsurgery/lib";
 
 export type { ReactNativeUploadFile, UploadFileInput };

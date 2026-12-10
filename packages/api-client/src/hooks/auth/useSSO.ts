@@ -7,7 +7,7 @@ import { useAuthStore } from "./useAuthStore";
 import { router } from "expo-router";
 import { toast } from "sonner-native";
 import { useApi } from "@softsurgery/contexts";
-import { OAuthProvider, ServerErrorResponse } from "api-client";
+import { OAuthProvider, type ServerErrorResponse } from "@softsurgery/x-materials";
 import { Platform } from "react-native";
 
 // Ensure web browser redirect is handled properly

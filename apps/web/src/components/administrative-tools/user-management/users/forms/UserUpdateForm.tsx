@@ -16,7 +16,8 @@ import { mapToSelectOptions } from "@softsurgery/form-builder";
 import { useUpdateUserFormStructure } from "./useUpdateUserFormStructure";
 import { Button, defineStepper } from "@softsurgery/ui";
 import { ArrowLeft, ArrowRight, Save } from "lucide-react";
-import { Gender, ServerErrorResponse, UpdateUserDto, Upload } from "api-client";
+import { Gender, UpdateUserDto, Upload } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import {
   profileSchema,
   updateUserSchema,

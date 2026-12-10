@@ -1,12 +1,7 @@
 import type { AxiosInstance } from "axios";
 import { createAuthResource as createBaseAuthResource } from "@softsurgery/x-materials";
-import type {
-  OAuthPayload,
-  RequestResetTokenDto,
-  ResponseResetTokenDto,
-  ResponseSigninDto,
-  SigninPayload,
-} from "../types";
+import type { RequestResetTokenDto, ResponseResetTokenDto, ResponseSigninDto } from "../types";
+import type { OAuthPayload, SigninPayload } from "@softsurgery/x-materials";
 
 export function createAuthResource(http: AxiosInstance) {
   return createBaseAuthResource<

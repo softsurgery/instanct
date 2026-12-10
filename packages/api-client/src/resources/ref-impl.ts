@@ -1,5 +1,5 @@
 import type { AxiosInstance } from "axios";
-import type { ResponseRefParamDto } from "../types";
+import type { ResponseRefParamDto } from "@softsurgery/x-materials";
 
 export function createRefImplResource(http: AxiosInstance) {
   const findAllIndustries = async (): Promise<ResponseRefParamDto[]> => {

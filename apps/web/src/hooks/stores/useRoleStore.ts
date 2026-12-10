@@ -1,9 +1,4 @@
-import {
-  CreateRoleDto,
-  ResponsePermissionDto,
-  ResponseRoleDto,
-  UpdateRoleDto,
-} from "api-client";
+import type { CreateRoleDto, ResponsePermissionDto, ResponseRoleDto, UpdateRoleDto } from "@softsurgery/um";
 import { objectUtils } from "@softsurgery/lib";
 import { create } from "zustand";
 

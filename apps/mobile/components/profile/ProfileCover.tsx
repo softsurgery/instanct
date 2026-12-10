@@ -16,12 +16,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
-import {
-  ResponseUserDto,
-  Upload,
-  UpdateUserCoverDto,
-  ServerErrorResponse,
-} from "api-client";
+import { ResponseUserDto, Upload, UpdateUserCoverDto } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { useIsPickingPicture } from "@softsurgery/mobile-hooks";
 import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
 import { Image, ImageSource } from "expo-image";

@@ -1,10 +1,7 @@
 import { objectUtils } from "@softsurgery/lib";
 import { type UploadFileInput } from "@softsurgery/storage-consumer";
-import {
-  PendingSsoProfile,
-  RequestClientSignInDto,
-  RequestSpecializedClientSignUpDto,
-} from "api-client";
+import { RequestSpecializedClientSignUpDto } from "api-client";
+import type { PendingSsoProfile, RequestClientSignInDto } from "@softsurgery/x-materials";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 

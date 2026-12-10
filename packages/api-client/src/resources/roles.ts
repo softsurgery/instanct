@@ -1,12 +1,7 @@
 import type { AxiosInstance } from "axios";
 import { createRoleResource as createBaseRoleResource } from "@softsurgery/um";
-import type {
-  CreateRoleDto,
-  Paginated,
-  QueryParams,
-  ResponseRoleDto,
-  UpdateRoleDto,
-} from "../types";
+import type { CreateRoleDto, ResponseRoleDto, UpdateRoleDto } from "@softsurgery/um";
+import type { Paginated, QueryParams } from "@softsurgery/x-materials";
 
 export function createRoleResource(http: AxiosInstance) {
   return createBaseRoleResource<

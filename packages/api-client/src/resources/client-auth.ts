@@ -1,16 +1,7 @@
 import type { AxiosInstance } from "axios";
 import { createClientAuthResource as createBaseClientAuthResource } from "@softsurgery/x-materials";
-import type {
-  RequestClientCompleteOAuthDto,
-  RequestClientOAuthDto,
-  RequestClientSignInDto,
-  RequestClientUpdateMailDto,
-  RequestClientUpdatePasswordDto,
-  RequestClientVerifyEmailDto,
-  RequestSpecializedClientSignUpDto,
-  ResponseClientSigninDto,
-  ResponseClientSignupDto,
-} from "../types";
+import type { RequestClientCompleteOAuthDto, RequestSpecializedClientSignUpDto, ResponseClientSignupDto } from "../types";
+import type { RequestClientOAuthDto, RequestClientSignInDto, RequestClientUpdateMailDto, RequestClientUpdatePasswordDto, RequestClientVerifyEmailDto, ResponseClientSigninDto } from "@softsurgery/x-materials";
 
 export function createClientAuthResource(http: AxiosInstance) {
   return createBaseClientAuthResource<

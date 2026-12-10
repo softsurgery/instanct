@@ -11,11 +11,8 @@ import { cn, dateUtils } from "@softsurgery/lib";
 import { Map as MapIcon, ChevronRight, Calendar } from "lucide-react-native";
 import { router } from "expo-router";
 import { Text, Icon } from "@softsurgery/mobile-ui";
-import {
-  SessionStatus,
-  SessionType,
-  type ResponseSessionDto,
-} from "api-client";
+import { SessionType, type ResponseSessionDto } from "api-client";
+import { SessionStatus } from "@softsurgery/x-materials";
 import { useInfiniteUserSessions } from "api-client/hooks/content/sessions/useInfiniteUserSessions";
 import { SessionStarter } from "./SessionStarter";
 import { useTranslation } from "react-i18next";

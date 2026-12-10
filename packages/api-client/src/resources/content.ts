@@ -1,12 +1,6 @@
 import type { AxiosInstance } from "axios";
 import { createContentPageResource as createBaseContentPageResource } from "@softsurgery/x-materials";
-import type {
-  CreateContentPageDto,
-  Paginated,
-  QueryParams,
-  ResponseContentPageDto,
-  UpdateContentPageDto,
-} from "../types";
+import type { CreateContentPageDto, Paginated, QueryParams, ResponseContentPageDto, UpdateContentPageDto } from "@softsurgery/x-materials";
 
 export function createContentPageResource(http: AxiosInstance) {
   return createBaseContentPageResource<

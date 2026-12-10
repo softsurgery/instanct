@@ -17,11 +17,8 @@ import {
   Tag,
 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import {
-  ResponseEducationDto,
-  ResponseExperienceDto,
-  ResponseRefParamDto,
-} from "api-client";
+import { ResponseEducationDto, ResponseExperienceDto } from "api-client";
+import type { ResponseRefParamDto } from "@softsurgery/x-materials";
 import { hslToHex, useColorPalette } from "@softsurgery/mobile-hooks";
 import { Icon, Text } from "@softsurgery/mobile-ui";
 import { cn } from "@softsurgery/lib";

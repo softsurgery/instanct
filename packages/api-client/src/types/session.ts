@@ -2,12 +2,8 @@ import {
   SessionStatus,
   type CreateSessionDto as BaseCreateSessionDto,
   type ResponseSessionDto as BaseResponseSessionDto,
-  type UpdateSessionDto,
 } from "@softsurgery/x-materials";
 import type { ResponseUserDto } from "./user-management";
-
-export { SessionStatus };
-export type { UpdateSessionDto };
 
 export enum SessionType {
   DEFAULT = "",

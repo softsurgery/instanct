@@ -1,10 +1,6 @@
 import type { AxiosInstance } from "axios";
-import {
-  type CreateBugInterestedUserDto,
-  type QueryParams,
-  type Paginated,
-  type ResponseBugInterestedUserDto,
-} from "../types";
+import type { CreateBugInterestedUserDto, ResponseBugInterestedUserDto } from "../types";
+import type { QueryParams, Paginated } from "@softsurgery/x-materials";
 
 export function createBugInterestedUserResource(http: AxiosInstance) {
   return {

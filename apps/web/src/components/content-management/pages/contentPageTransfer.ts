@@ -1,4 +1,4 @@
-import { UpdateContentPageDto } from "api-client";
+import type { UpdateContentPageDto } from "@softsurgery/x-materials";
 
 export const CONTENT_PAGE_EXPORT_VERSION = 1;
 

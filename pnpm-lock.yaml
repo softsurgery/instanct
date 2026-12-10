@@ -354,6 +354,9 @@ importers:
       '@softsurgery/ui':
         specifier: workspace:*
         version: link:../../packages/softsurgery-abstractions/ui
+      '@softsurgery/x-materials':
+        specifier: workspace:*
+        version: link:../../packages/softsurgery-abstractions/x-materials
       '@tanstack/react-query':
         specifier: ^5.90.5
         version: 5.103.1(react@19.3.0)
@@ -511,6 +514,9 @@ importers:
       '@softsurgery/um':
         specifier: workspace:*
         version: link:../../packages/softsurgery-abstractions/um
+      '@softsurgery/x-materials':
+        specifier: workspace:*
+        version: link:../../packages/softsurgery-abstractions/x-materials
       '@tabler/icons-react-native':
         specifier: ^3.36.1
         version: 3.47.0(react-native-svg@15.16.0(patch_hash=8731165e5f10bc870d20ef8a746673a5f374d96c0cb069e06f7acdc0fd1ada7b)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@5.9.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react@19.3.0)
@@ -824,6 +830,9 @@ importers:
       '@softsurgery/um':
         specifier: workspace:*
         version: link:../../packages/softsurgery-abstractions/um
+      '@softsurgery/x-materials':
+        specifier: workspace:*
+        version: link:../../packages/softsurgery-abstractions/x-materials
       '@stepperize/react':
         specifier: ^5.1.9
         version: 5.1.9(react@19.3.0)(typescript@5.9.3)
@@ -1120,6 +1129,9 @@ importers:
       '@softsurgery/um':
         specifier: workspace:*
         version: link:../um
+      '@softsurgery/x-materials':
+        specifier: workspace:*
+        version: link:../x-materials
       '@tanstack/react-query':
         specifier: ^5.101.0
         version: 5.103.1(react@19.3.0)

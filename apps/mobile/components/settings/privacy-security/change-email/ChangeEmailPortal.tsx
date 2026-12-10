@@ -13,7 +13,7 @@ import { useCurrentUser } from "@softsurgery/um";
 import { useMutation } from "@tanstack/react-query";
 import { useApi } from "@softsurgery/contexts";
 import { toast } from "sonner-native";
-import { ServerErrorResponse } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import {
   AppHeaderBack,
   ApplicationHeader,

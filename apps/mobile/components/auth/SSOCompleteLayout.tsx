@@ -18,7 +18,8 @@ import {
   useAuthStore,
   useAuthValidation,
 } from "api-client/hooks/auth";
-import { ServerErrorResponse, Upload } from "api-client";
+import { Upload } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { toast } from "sonner-native";
 import { useMutation } from "@tanstack/react-query";
 import { useLayoutConfig } from "@softsurgery/contexts";

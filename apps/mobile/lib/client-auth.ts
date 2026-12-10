@@ -1,12 +1,6 @@
 import * as AuthSession from "expo-auth-session";
-import type {
-  ClientAuthResource,
-  RequestClientCompleteOAuthDto,
-  RequestClientOAuthDto,
-  RequestClientSignInDto,
-  RequestClientUpdateMailDto,
-  RequestClientVerifyEmailDto,
-} from "api-client";
+import type { ClientAuthResource, RequestClientCompleteOAuthDto } from "api-client";
+import type { RequestClientOAuthDto, RequestClientSignInDto, RequestClientUpdateMailDto, RequestClientVerifyEmailDto } from "@softsurgery/x-materials";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
 import { device as deviceUtils } from "@softsurgery/mobile-lib";
 

@@ -1,10 +1,7 @@
 import type { AxiosInstance } from "axios";
 import { createNotificationResource as createBaseNotificationResource } from "@softsurgery/notification-materials/shared";
-import type {
-  Paginated,
-  QueryParams,
-  ResponseNotificationDto,
-} from "../types";
+import type { ResponseNotificationDto } from "../types";
+import type { Paginated, QueryParams } from "@softsurgery/x-materials";
 
 export function createNotificationResource(http: AxiosInstance) {
   return createBaseNotificationResource<

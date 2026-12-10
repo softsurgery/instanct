@@ -1,10 +1,6 @@
 import { objectUtils } from "@softsurgery/lib";
-import {
-  CreateSessionDto,
-  MapSessionPayload,
-  SessionType,
-  UpdateSessionDto,
-} from "api-client";
+import { CreateSessionDto, MapSessionPayload, SessionType } from "api-client";
+import type { UpdateSessionDto } from "@softsurgery/x-materials";
 import { create } from "zustand";
 
 interface SessionData {

@@ -9,7 +9,8 @@ import {
 import { FormBuilder } from "@softsurgery/mobile-form-builder";
 import { Button, Text } from "@softsurgery/mobile-ui";
 import { useUserStore } from "@/stores/useUserStore";
-import { ServerErrorResponse, UpdateEducationDto } from "api-client";
+import { UpdateEducationDto } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";

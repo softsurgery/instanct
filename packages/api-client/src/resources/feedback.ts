@@ -1,10 +1,6 @@
 import type { AxiosInstance } from "axios";
-import {
-  type CreateFeedbackDto,
-  type QueryParams,
-  type Paginated,
-  type ResponseFeedbackDto,
-} from "../types";
+import type { CreateFeedbackDto, ResponseFeedbackDto } from "../types";
+import type { QueryParams, Paginated } from "@softsurgery/x-materials";
 
 export function createFeedbackResource(http: AxiosInstance) {
   return {

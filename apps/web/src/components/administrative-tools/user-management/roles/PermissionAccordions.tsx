@@ -1,4 +1,4 @@
-import { ResponsePermissionDto } from "api-client";
+import type { ResponsePermissionDto } from "@softsurgery/um";
 import { sortedGroupedPermissions } from "./grouped-permissions";
 import {
   Accordion,

@@ -9,7 +9,7 @@ import {
   ConversationMessagesSkeleton,
 } from "@softsurgery/chat-materials/web";
 import { Button } from "@softsurgery/ui";
-import { MessageVariant } from "api-client";
+import { MessageVariant } from "@softsurgery/chat-materials/shared";
 import { useConversationMessages } from "@softsurgery/chat-materials/web";
 import { MessageSquare } from "lucide-react";
 import React from "react";

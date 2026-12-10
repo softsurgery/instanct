@@ -1,14 +1,6 @@
 import type { AxiosInstance } from "axios";
-import type {
-  Paginated,
-  QueryParams,
-  ResponseConfigurationNamespaceDto,
-  ResponseUserBookmarkDto,
-  ResponseUserDto,
-  UpdateUserCoverDto,
-  UpdateUserDto,
-  UpdateUserMapConfigurationDto,
-} from "../types";
+import type { ResponseConfigurationNamespaceDto, ResponseUserBookmarkDto, ResponseUserDto, UpdateUserCoverDto, UpdateUserDto, UpdateUserMapConfigurationDto } from "../types";
+import type { Paginated, QueryParams } from "@softsurgery/x-materials";
 import { listParams } from "@softsurgery/lib";
 
 export function createCurrentUserResource(http: AxiosInstance) {

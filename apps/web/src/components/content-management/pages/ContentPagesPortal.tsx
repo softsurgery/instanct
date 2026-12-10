@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { cn } from "@softsurgery/lib";
 import { DataTable, DataTableConfig } from "@softsurgery/datatable-builder";
 import { useTranslation } from "react-i18next";
-import { ResponseContentPageDto, ServerErrorResponse } from "api-client";
+import type { ResponseContentPageDto, ServerErrorResponse } from "@softsurgery/x-materials";
 import { useApplicationLanguages } from "@softsurgery/hooks";
 import { useContentPageStore } from "@/hooks/stores/useContentPageStore";
 import { useContentPageColumns } from "./useContentPageColumns";

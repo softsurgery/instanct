@@ -1,4 +1,4 @@
-import type { ResponseContentPageDto } from "api-client";
+import type { ResponseContentPageDto } from "@softsurgery/x-materials";
 
 export const fallbackSupportPages: Record<string, ResponseContentPageDto> = {
   en: {

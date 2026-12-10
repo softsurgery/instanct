@@ -22,11 +22,8 @@ import {
   useCurrentDeviceMac,
   useKeyboardVisible,
 } from "@softsurgery/mobile-hooks";
-import {
-  ServerErrorResponse,
-  ResponseUserDeviceDto,
-  CreateFeedbackDto,
-} from "api-client";
+import { ResponseUserDeviceDto, CreateFeedbackDto } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { toast } from "sonner-native";
 import * as Haptics from "expo-haptics";
 

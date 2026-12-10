@@ -1,7 +1,5 @@
-import {
-  ResponseConfigurationNamespaceDto,
-  UpdateConfigurationParameterDto,
-} from "api-client";
+import { ResponseConfigurationNamespaceDto } from "api-client";
+import type { UpdateConfigurationParameterDto } from "@softsurgery/x-materials";
 
 export const CONFIGURATION_EXPORT_VERSION = 1;
 

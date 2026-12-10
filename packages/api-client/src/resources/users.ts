@@ -1,12 +1,7 @@
 import type { AxiosInstance } from "axios";
 import { createUserResource as createBaseUserResource } from "@softsurgery/um";
-import type {
-  CreateUserDto,
-  Paginated,
-  QueryParams,
-  ResponseUserDto,
-  UpdateUserDto,
-} from "../types";
+import type { CreateUserDto, ResponseUserDto, UpdateUserDto } from "../types";
+import type { Paginated, QueryParams } from "@softsurgery/x-materials";
 
 export function createUserResource(http: AxiosInstance) {
   const base = createBaseUserResource<

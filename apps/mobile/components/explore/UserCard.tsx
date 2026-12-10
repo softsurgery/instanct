@@ -6,12 +6,8 @@ import {
   useScreenOrientation,
 } from "@softsurgery/mobile-hooks";
 import { cn } from "@softsurgery/lib";
-import {
-  ResponseConversationDto,
-  resolveRefLabel,
-  ResponseRefParamDto,
-  ResponseUserDto,
-} from "api-client";
+import { ResponseConversationDto, ResponseUserDto } from "api-client";
+import { resolveRefLabel, type ResponseRefParamDto } from "@softsurgery/x-materials";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import {

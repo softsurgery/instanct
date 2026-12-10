@@ -1,13 +1,8 @@
 import type { AxiosInstance } from "axios";
 import { createChatResource as createBaseChatResource } from "@softsurgery/chat-materials/shared";
-import type {
-  CreateConversationDto,
-  CreateConversationReportDto,
-  Paginated,
-  QueryParams,
-  ResponseConversationDto,
-  ResponseMessageDto,
-} from "../types";
+import type { ResponseConversationDto, ResponseMessageDto } from "../types";
+import type { CreateConversationDto, CreateConversationReportDto } from "@softsurgery/chat-materials/shared";
+import type { Paginated, QueryParams } from "@softsurgery/x-materials";
 
 export function createChatResource(http: AxiosInstance) {
   const base = createBaseChatResource<

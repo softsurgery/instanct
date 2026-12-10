@@ -3,11 +3,8 @@ import { Text } from "@softsurgery/mobile-ui";
 import { identifyUser } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
 import { createClientStore, useUserStore } from "@/stores/useUserStore";
-import {
-  ResponseEducationDto,
-  ResponseExperienceDto,
-  ServerErrorResponse,
-} from "api-client";
+import { ResponseEducationDto, ResponseExperienceDto } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { router, useNavigation } from "expo-router";
 import { toUpdateExperienceDto } from "./experience/toUpdateExperienceDto";
 import { toUpdateEducationDto } from "./education/toUpdateEducationDto";

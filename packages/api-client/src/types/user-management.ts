@@ -1,30 +1,18 @@
 import type {
   CreateAbstractUserDto,
-  CreateRoleDto,
   ResponseAbstractUserDto as BaseResponseAbstractUserDto,
-  ResponsePermissionDto,
   ResponseRoleDto,
-  ResponseRolePermissionDto,
-  UpdateAbstractUserDto,
-  UpdateRoleDto,
 } from "@softsurgery/um";
-import type { RefParamExtras, ResponseRefParamDto } from "./reference-types";
+import type {
+  DatabaseEntity,
+  RefParamExtras,
+  ResponseRefParamDto,
+} from "@softsurgery/x-materials";
 import type { MapSessionPayload, ResponseSessionDto } from "./session";
 import type { Upload } from "./upload";
-import type { DatabaseEntity } from "@softsurgery/x-materials";
 
 export interface ResponseAbstractUserDto
   extends BaseResponseAbstractUserDto<ResponseRoleDto> {}
-
-export type {
-  CreateAbstractUserDto,
-  CreateRoleDto,
-  ResponsePermissionDto,
-  ResponseRoleDto,
-  ResponseRolePermissionDto,
-  UpdateAbstractUserDto,
-  UpdateRoleDto,
-};
 
 export interface ResponseUserDto extends ResponseAbstractUserDto {
   bio?: string;

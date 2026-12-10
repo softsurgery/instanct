@@ -6,13 +6,8 @@ import { cn } from "@softsurgery/lib";
 import { useDebounce } from "@softsurgery/lib";
 import { useBreadcrumb } from "@softsurgery/contexts";
 import { useIntro } from "@softsurgery/contexts";
-import {
-  BugStatus,
-  Paginated,
-  ResponseBugDto,
-  ResponseUserDeviceDto,
-  ServerErrorResponse,
-} from "api-client";
+import { BugStatus, ResponseBugDto, ResponseUserDeviceDto } from "api-client";
+import type { Paginated, ServerErrorResponse } from "@softsurgery/x-materials";
 import { useTranslation } from "react-i18next";
 import { useBugReportColumns } from "./useBugReportColumns";
 import { useBugDeviceDialog } from "./modals/BugDeviceDialog";

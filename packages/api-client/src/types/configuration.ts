@@ -1,14 +1,8 @@
-import {
-  ParamVariant,
-  type ConfigurationListFieldSchema,
-  type ResponseConfigurationNamespaceDto as BaseResponseConfigurationNamespaceDto,
-  type ResponseConfigurationParamDto as BaseResponseConfigurationParamDto,
-  type UpdateConfigurationParameterDto,
+import type {
+  ResponseConfigurationNamespaceDto as BaseResponseConfigurationNamespaceDto,
+  ResponseConfigurationParamDto as BaseResponseConfigurationParamDto,
 } from "@softsurgery/x-materials";
 import type { ResponseUserDto } from "./user-management";
-
-export { ParamVariant };
-export type { ConfigurationListFieldSchema, UpdateConfigurationParameterDto };
 
 export interface ResponseConfigurationParamDto
   extends BaseResponseConfigurationParamDto<ResponseUserDto> {}

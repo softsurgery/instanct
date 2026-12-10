@@ -9,7 +9,8 @@ import {
 } from "@softsurgery/mobile-components";
 import { FormBuilder } from "@softsurgery/mobile-form-builder";
 import { useUpdateProfileFormStructure } from "./useUpdateProfileFormStructure";
-import { ServerErrorResponse, UpdateUserDto, Upload } from "api-client";
+import { UpdateUserDto, Upload } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateUserSchema } from "@/types/validations/user.validation";
 import { Button, Text } from "@softsurgery/mobile-ui";

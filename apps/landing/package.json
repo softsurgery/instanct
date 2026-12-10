@@ -17,6 +17,7 @@
     "i18n": "workspace:*",
     "@softsurgery/lib": "workspace:*",
     "@softsurgery/ui": "workspace:*",
+    "@softsurgery/x-materials": "workspace:*",
     "@sentry/nextjs": "^11.0.0",
     "@tanstack/react-query": "^5.90.5",
     "i18next": "^24.2.3",
