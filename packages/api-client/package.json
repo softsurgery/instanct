@@ -32,6 +32,7 @@
     "clean": "rm -rf node_modules .next dist build .turbo"
   },
   "dependencies": {
+    "@softsurgery/chat-materials": "workspace:*",
     "@softsurgery/contexts": "workspace:*",
     "@softsurgery/form-builder": "workspace:*",
     "@softsurgery/hooks": "workspace:*",
