@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useUserStore } from "@/hooks/stores/useUserStore";
 
-export const useCoverPhoto = (userId: string | undefined) => {
+export const useCoverPhoto = (_userId?: string) => {
   const queryClient = useQueryClient();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const userStore = useUserStore();
@@ -23,7 +23,7 @@ export const useCoverPhoto = (userId: string | undefined) => {
 
   const updateCoverMutation = useMutation({
     mutationFn: (coverId: number) =>
-      api.admin.user.updateCover(userId || "", coverId),
+      api.currentUser.updateCover({ coverId }),
     onSuccess: (data) => {
       userStore.set("response", data);
       queryClient.invalidateQueries({ queryKey: ["cover-picture"] });

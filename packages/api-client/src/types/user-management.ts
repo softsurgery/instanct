@@ -1,35 +1,17 @@
+import type {
+  CreateAbstractUserDto,
+  ResponseAbstractUserDto as BaseResponseAbstractUserDto,
+  UpdateAbstractUserDto,
+} from "@softsurgery/um";
 import type { RefParamExtras, ResponseRefParamDto } from "./reference-types";
 import type { MapSessionPayload, ResponseSessionDto } from "./session";
 import type { Upload } from "./upload";
 import type { DatabaseEntity } from "./utils/database-entity";
 
-export interface ResponseAbstractUserDto extends DatabaseEntity {
-  id: string;
-  firstName?: string;
-  lastName?: string;
-  dateOfBirth?: Date;
-  isActive?: boolean;
-  isApproved?: boolean;
-  username: string;
-  email: string;
-  emailVerified?: Date;
-  role: ResponseRoleDto;
-  roleId: string;
-}
+export interface ResponseAbstractUserDto
+  extends BaseResponseAbstractUserDto<ResponseRoleDto> {}
 
-export interface CreateAbstractUserDto {
-  firstName?: string;
-  lastName?: string;
-  dateOfBirth?: Date;
-  isActive?: boolean;
-  isApproved?: boolean;
-  password?: string;
-  username: string;
-  email: string;
-  roleId?: string;
-}
-
-export type UpdateAbstractUserDto = Partial<CreateAbstractUserDto>;
+export type { CreateAbstractUserDto, UpdateAbstractUserDto };
 
 export interface ResponseUserDto extends ResponseAbstractUserDto {
   bio?: string;
@@ -45,13 +27,8 @@ export interface ResponseUserDto extends ResponseAbstractUserDto {
   educations?: ResponseEducationDto[];
   activeSession?: ResponseSessionDto<MapSessionPayload>;
   sessions?: ResponseSessionDto[];
-  officialDocumentId?: number;
-  officialDocument?: Upload;
-  driverLicenseDocumentId?: number;
-  driverLicenseDocument?: Upload;
   uploads: ResponseUserUploadDto[];
   industries: ResponseRefParamDto<RefParamExtras>[];
-  objectives: ResponseRefParamDto<RefParamExtras>[];
 }
 
 export interface CreateUserDto extends CreateAbstractUserDto {
@@ -62,8 +39,6 @@ export interface CreateUserDto extends CreateAbstractUserDto {
   isPrivate?: boolean;
   pictureId?: number;
   coverId?: number;
-  officialDocumentId?: number;
-  driverLicenseDocumentId?: number;
   uploads?: { uploadId: number }[];
 }
 

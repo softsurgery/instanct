@@ -112,8 +112,6 @@ const UserUpdateFormContent = ({
         bio: user.bio,
         gender: user.gender as Gender,
         isPrivate: user.isPrivate,
-        officialDocumentId: user.officialDocumentId,
-        driverLicenseDocumentId: user.driverLicenseDocumentId,
         uploads: uploads.map((upload) => ({
           id: upload.id,
           uploadId: upload.uploadId,

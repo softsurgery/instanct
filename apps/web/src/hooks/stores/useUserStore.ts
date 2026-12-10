@@ -20,8 +20,6 @@ interface UserStoreData {
   confirmPassword?: string;
   picture?: File;
   cover?: File;
-  officialDocument?: File;
-  driverLicenseDocument?: File;
   pictureUrl?: string;
   progress?: number;
   images: ImageFile[];
@@ -55,8 +53,6 @@ const initialState: UserStoreData = {
     isPrivate: false,
     pictureId: undefined,
     coverId: undefined,
-    officialDocumentId: undefined,
-    driverLicenseDocumentId: undefined,
     uploads: [],
   },
   updateDto: {
@@ -74,16 +70,12 @@ const initialState: UserStoreData = {
     isPrivate: false,
     pictureId: undefined,
     coverId: undefined,
-    officialDocumentId: undefined,
-    driverLicenseDocumentId: undefined,
     uploads: [],
   },
 
   setManualPassword: false,
   confirmPassword: "",
   picture: undefined,
-  officialDocument: undefined,
-  driverLicenseDocument: undefined,
   progress: 0,
   followers: [],
   followings: [],
