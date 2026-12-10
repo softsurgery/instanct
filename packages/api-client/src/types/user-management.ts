@@ -1,7 +1,12 @@
 import type {
   CreateAbstractUserDto,
+  CreateRoleDto,
   ResponseAbstractUserDto as BaseResponseAbstractUserDto,
+  ResponsePermissionDto,
+  ResponseRoleDto,
+  ResponseRolePermissionDto,
   UpdateAbstractUserDto,
+  UpdateRoleDto,
 } from "@softsurgery/um";
 import type { RefParamExtras, ResponseRefParamDto } from "./reference-types";
 import type { MapSessionPayload, ResponseSessionDto } from "./session";
@@ -11,7 +16,15 @@ import type { DatabaseEntity } from "./utils/database-entity";
 export interface ResponseAbstractUserDto
   extends BaseResponseAbstractUserDto<ResponseRoleDto> {}
 
-export type { CreateAbstractUserDto, UpdateAbstractUserDto };
+export type {
+  CreateAbstractUserDto,
+  CreateRoleDto,
+  ResponsePermissionDto,
+  ResponseRoleDto,
+  ResponseRolePermissionDto,
+  UpdateAbstractUserDto,
+  UpdateRoleDto,
+};
 
 export interface ResponseUserDto extends ResponseAbstractUserDto {
   bio?: string;
@@ -62,36 +75,6 @@ export interface ResponseUserUploadDto extends DatabaseEntity {
   uploadId: number;
   upload: Upload;
   order: number;
-}
-
-export interface ResponseRoleDto extends DatabaseEntity {
-  id: string;
-  label: string;
-  description?: string;
-  permissions: ResponseRolePermissionDto[];
-}
-
-export interface ResponseRolePermissionDto {
-  id: number;
-  role?: ResponseRoleDto;
-  roleId: string;
-  permission?: ResponsePermissionDto;
-  permissionId: string;
-}
-
-export interface CreateRoleDto {
-  label: string;
-  description?: string;
-  permissions: { permissionId: string }[];
-}
-
-export type UpdateRoleDto = Partial<CreateRoleDto>;
-
-export interface ResponsePermissionDto extends DatabaseEntity {
-  id: string;
-  label: string;
-  description?: string;
-  roles?: ResponseRolePermissionDto[];
 }
 
 export interface RequestResetTokenDto {
