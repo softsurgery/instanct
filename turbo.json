@@ -1,7 +1,7 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
-  "concurrency": "40",
+  "concurrency": "8",
   "tasks": {
     "build": {
       "dependsOn": [
@@ -20,7 +20,8 @@
       ]
     },
     "dev": {
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "instanct-ui#dev": {
@@ -128,7 +129,11 @@
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [
+        "dist/**",
+        "*.tsbuildinfo"
+      ],
       "persistent": false
     },
     "@softsurgery/mobile-components#build": {
@@ -261,105 +266,120 @@
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-auth#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-chat#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-configurations#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-content#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-helpers#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-logger#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-mail#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-notifications#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-reference-types#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-sentry#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-sessions#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-storage#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-templates#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     },
     "@softsurgery/nsa-workflows#dev": {
       "dependsOn": [
         "softsurgery-abstractions#build"
       ],
-      "cache": false,
+      "cache": true,
+      "outputs": [],
       "persistent": false
     }
   }
