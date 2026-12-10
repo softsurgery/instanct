@@ -1,18 +1,13 @@
+import type {
+  CreateTemplateDto,
+  ResponseTemplateDto as BaseResponseTemplateDto,
+  UpdateTemplateDto,
+} from "@softsurgery/template";
 import type { DatabaseEntity } from "./utils/database-entity";
 
-export interface ResponseTemplateDto extends DatabaseEntity {
-  id: string;
-  name?: string;
-  content?: string;
-  size: number;
-}
+export type { CreateTemplateDto, UpdateTemplateDto };
 
-export interface CreateTemplateDto {
-  name: string;
-  content: string;
-}
-
-export interface UpdateTemplateDto {
-  name?: string;
-  content?: string;
-}
+export interface ResponseTemplateDto
+  extends
+    Omit<BaseResponseTemplateDto, "createdAt" | "updatedAt">,
+    DatabaseEntity {}
