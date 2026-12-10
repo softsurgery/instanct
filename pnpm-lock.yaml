@@ -1931,6 +1931,9 @@ importers:
       '@softsurgery/ui':
         specifier: workspace:*
         version: link:../ui
+      '@softsurgery/um':
+        specifier: workspace:*
+        version: link:../um
       '@tanstack/react-query':
         specifier: ^5.101.0
         version: 5.103.1(react@19.3.0)

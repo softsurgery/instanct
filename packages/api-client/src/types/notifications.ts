@@ -1,5 +1,5 @@
+import type { ResponseNotificationDto as BaseResponseNotificationDto } from "@softsurgery/notification-materials/shared";
 import type { ResponseUserDto } from "./user-management";
-import type { DatabaseEntity } from "./utils/database-entity";
 
 export enum NotificationType {
   TEST = "TEST",
@@ -11,12 +11,7 @@ export enum NotificationType {
   REQUEST_CANCELLED = "REQUEST_CANCELLED",
 }
 
-export interface ResponseNotificationDto extends DatabaseEntity {
+export interface ResponseNotificationDto
+  extends BaseResponseNotificationDto<ResponseUserDto, NotificationType> {
   id: string;
-  type: NotificationType;
-  userId?: string;
-  user: ResponseUserDto;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  payload?: any;
-  readAt?: Date | null;
 }
