@@ -41,7 +41,9 @@
     "@softsurgery/mobile-lib": "workspace:*",
     "@softsurgery/notification-materials": "workspace:*",
     "@softsurgery/storage-consumer": "workspace:*",
+    "@softsurgery/template": "workspace:*",
     "@softsurgery/um": "workspace:*",
+    "@softsurgery/x-materials": "workspace:*",
     "axios": "^1.12.2"
   },
   "peerDependencies": {
