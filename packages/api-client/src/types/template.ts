@@ -3,7 +3,7 @@ import type {
   ResponseTemplateDto as BaseResponseTemplateDto,
   UpdateTemplateDto,
 } from "@softsurgery/template";
-import type { DatabaseEntity } from "./utils/database-entity";
+import type { DatabaseEntity } from "@softsurgery/x-materials";
 
 export type { CreateTemplateDto, UpdateTemplateDto };
 

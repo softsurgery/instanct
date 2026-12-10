@@ -1,4 +1,4 @@
-import { DatabaseEntity } from "./utils/database-entity";
+import type { DatabaseEntity } from "@softsurgery/x-materials";
 import { ResponseUserDto } from "./user-management";
 import { ResponseUserDeviceDto } from "./user-device";
 

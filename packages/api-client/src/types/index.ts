@@ -23,6 +23,13 @@ export * from "./notifications";
 export * from "./geolocation";
 export * from "./experimental-geolocation";
 
-export * from "./utils/database-entity";
-export * from "./utils/pagination";
-export * from "./utils/errors";
+export type {
+  DatabaseEntity,
+  PageMeta,
+  Paginated,
+  QueryParams,
+  ServerError,
+  ServerErrorBody,
+  ServerErrorResponse,
+  ServerResponse,
+} from "@softsurgery/x-materials";

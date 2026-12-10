@@ -1,4 +1,4 @@
-import { DatabaseEntity } from "./utils/database-entity";
+import type { DatabaseEntity } from "@softsurgery/x-materials";
 import type { ResponseUserDeviceDto } from "./user-device";
 
 export interface ResponseUserConnectionHistoryDto extends DatabaseEntity {

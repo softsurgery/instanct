@@ -11,7 +11,7 @@ import type {
 import type { RefParamExtras, ResponseRefParamDto } from "./reference-types";
 import type { MapSessionPayload, ResponseSessionDto } from "./session";
 import type { Upload } from "./upload";
-import type { DatabaseEntity } from "./utils/database-entity";
+import type { DatabaseEntity } from "@softsurgery/x-materials";
 
 export interface ResponseAbstractUserDto
   extends BaseResponseAbstractUserDto<ResponseRoleDto> {}
