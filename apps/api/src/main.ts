@@ -102,18 +102,10 @@ async function bootstrap() {
     logger.log('Swagger disabled - not in development environment');
   }
 
-  await app.listen(port);
+  // Initialize DI & lifecycle hooks before running migrations and binding HTTP
+  await app.init();
 
-  logger.log(``);
-  logger.log(`==========================================================`);
-  branding(logger);
-  logger.log(`Http Server running on ${await app.getUrl()}`, 'NestApplication');
-  const timezone = configService.get<string>('app.timezone');
-  logger.log(timezone ? `Timezone set to ${timezone}` : 'Timezone is not set');
-  logger.log(`Storage driver set to ${process.env.STORAGE_DRIVER}`);
-  logger.log(`==========================================================`);
-
-  //Migrations ==========================================================
+  // Migrations ==========================================================
   const synchronize = configService.get<boolean>('database.synchronize');
   if (!synchronize) {
     const migrationService = app.get(MigrationService);
@@ -137,7 +129,20 @@ async function bootstrap() {
       }
     } catch (error) {
       logger.error('Migration process failed', error);
+      await app.close().catch(() => undefined);
+      process.exit(1);
     }
   }
+
+  await app.listen(port);
+
+  logger.log(``);
+  logger.log(`==========================================================`);
+  branding(logger);
+  logger.log(`Http Server running on ${await app.getUrl()}`, 'NestApplication');
+  const timezone = configService.get<string>('app.timezone');
+  logger.log(timezone ? `Timezone set to ${timezone}` : 'Timezone is not set');
+  logger.log(`Storage driver set to ${process.env.STORAGE_DRIVER}`);
+  logger.log(`==========================================================`);
 }
 void bootstrap();
