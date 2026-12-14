@@ -14,6 +14,7 @@ import { Public } from '@softsurgery/nsa-auth/utils/public-strategy';
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
+  @Public()
   @Get('health')
   getHealth() {
     return this.appService.getHealth();
