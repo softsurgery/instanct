@@ -14,7 +14,7 @@ done < domains.txt
 docker compose -f docker-compose.yml run --rm --entrypoint certbot certbot-renew \
   certonly \
   --webroot -w /var/www/certbot \
-  --email hello@instanct.com \
+  --email support@instanct.com \
   --agree-tos \
   --no-eff-email \
   --keep-until-expiring \
