@@ -1,11 +1,22 @@
 import type { AxiosInstance } from "axios";
-import type { ResponseConfigurationNamespaceDto, ResponseUserBookmarkDto, ResponseUserDto, UpdateUserCoverDto, UpdateUserDto, UpdateUserMapConfigurationDto } from "../types";
+import type {
+  ResponseConfigurationNamespaceDto,
+  ResponseUserBookmarkDto,
+  ResponseUserDto,
+  UpdateUserCoverDto,
+  UpdateUserDto,
+  UpdateUserMapConfigurationDto,
+} from "../types";
 import type { Paginated, QueryParams } from "@softsurgery/x-materials";
 import { listParams } from "@softsurgery/lib";
 
 export function createCurrentUserResource(http: AxiosInstance) {
-  const find = async (): Promise<ResponseUserDto> => {
-    const response = await http.get<ResponseUserDto>(`/current-user`);
+  const find = async ({
+    join = "",
+  }: Pick<QueryParams, "join">): Promise<ResponseUserDto> => {
+    const response = await http.get<ResponseUserDto>(`/current-user`, {
+      params: { join },
+    });
     return response.data;
   };
 

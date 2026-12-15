@@ -46,11 +46,12 @@ export class CurrentUserController {
   @Get('')
   async findCurrentUser(
     @Request() req: AdvancedRequest,
+    @Query('join') join?: string,
   ): Promise<ResponseUserDto | null> {
     if (!req?.user?.sub) {
       return null;
     }
-    const user = await this.userService.findOneById(req?.user?.sub);
+    const user = await this.userService.findOneById(req?.user?.sub, { join });
     return toDto(ResponseUserDto, user);
   }
 
