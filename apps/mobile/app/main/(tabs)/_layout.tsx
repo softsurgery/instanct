@@ -37,8 +37,8 @@ export default function TabLayout() {
   const isRTL = useRTL();
   const { t } = useTranslation("screens");
 
-  const tabsConfig = React.useMemo(
-    () => [
+  const orderedTabs = React.useMemo(() => {
+    const tabs = [
       {
         name: "index",
         title: "explore",
@@ -63,11 +63,9 @@ export default function TabLayout() {
         label: t("menu"),
         icon: User,
       },
-    ],
-    [t],
-  );
-
-  const orderedTabs = isRTL ? [...tabsConfig].reverse() : tabsConfig;
+    ];
+    return isRTL ? [...tabs].reverse() : tabs;
+  }, [t, isRTL]);
 
   return (
     <Tabs
