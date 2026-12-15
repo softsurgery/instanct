@@ -1,5 +1,10 @@
 import React from "react";
-import { Text } from "@softsurgery/mobile-ui";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+  Text,
+} from "@softsurgery/mobile-ui";
 import { identifyUser } from "@softsurgery/um";
 import { cn } from "@softsurgery/lib";
 import { createClientStore, useUserStore } from "@/stores/useUserStore";
@@ -210,6 +215,8 @@ export const InspectBaseProfile = ({
   const { width: screenWidth } = useWindowDimensions();
   const { isLandscape } = useScreenOrientation();
   const leftPaneWidth = Math.min(Math.round(screenWidth * 0.42), 500);
+  const defaultLeftPercent =
+    screenWidth > 0 ? Math.round((leftPaneWidth / screenWidth) * 100) : 42;
   const [tabIndex, setTabIndex] = React.useState(0);
   const routes = React.useMemo(
     () => [
@@ -412,15 +419,16 @@ export const InspectBaseProfile = ({
     />
   );
 
-  return (
-    <View
-      className={cn("flex-1", className)}
-      style={{ flexDirection: isLandscape ? "row" : "column" }}
-    >
-      {isLandscape ? (
-        <View
-          className="border-r-2 border-primary/25 dark:border-border"
-          style={{ width: leftPaneWidth }}
+  if (isLandscape) {
+    return (
+      <ResizablePanelGroup
+        direction="horizontal"
+        className={cn("flex-1", className)}
+      >
+        <ResizablePanel
+          defaultSize={defaultLeftPercent}
+          minSize={25}
+          maxSize={65}
         >
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -434,53 +442,59 @@ export const InspectBaseProfile = ({
             />
             {profileHeaderInfo}
           </ScrollView>
-        </View>
-      ) : (
-        <Animated.View
-          style={[
-            animatedHeaderStyle,
-            { position: "absolute", top: 0, left: 0, right: 0, zIndex: 20 },
-          ]}
-        >
-          <View onLayout={onLayout}>
-            {/* Cover */}
-            <ProfileCover
-              user={user}
-              currentUser={currentUser}
-              onRefresh={onRefresh}
-              coverExtra={coverExtra}
-            />
-            {/* Header */}
-            {profileHeaderInfo}
+        </ResizablePanel>
+
+        <ResizableHandle withHandle />
+
+        <ResizablePanel>
+          <View
+            key="landscape-tabs"
+            className="flex-1"
+            style={{
+              flex: 1,
+              paddingTop: insets.top,
+              paddingRight: insets.right,
+            }}
+          >
+            {tabViewElement}
           </View>
-        </Animated.View>
-      )}
+        </ResizablePanel>
+      </ResizablePanelGroup>
+    );
+  }
+
+  return (
+    <View className={cn("flex-1", className)} style={{ flexDirection: "column" }}>
+      <Animated.View
+        style={[
+          animatedHeaderStyle,
+          { position: "absolute", top: 0, left: 0, right: 0, zIndex: 20 },
+        ]}
+      >
+        <View onLayout={onLayout}>
+          {/* Cover */}
+          <ProfileCover
+            user={user}
+            currentUser={currentUser}
+            onRefresh={onRefresh}
+            coverExtra={coverExtra}
+          />
+          {/* Header */}
+          {profileHeaderInfo}
+        </View>
+      </Animated.View>
 
       {/* Tabs */}
-      {isLandscape ? (
-        <View
-          key="landscape-tabs"
-          className="flex-1"
-          style={{
-            flex: 1,
-            paddingTop: insets.top,
-            paddingRight: insets.right,
-          }}
-        >
-          {tabViewElement}
-        </View>
-      ) : (
-        <Animated.View
-          key="portrait-tabs"
-          className="flex-1"
-          style={[
-            animatedTabsStyle,
-            !user?.emailVerified ? { marginTop: 8 } : undefined,
-          ]}
-        >
-          {tabViewElement}
-        </Animated.View>
-      )}
+      <Animated.View
+        key="portrait-tabs"
+        className="flex-1"
+        style={[
+          animatedTabsStyle,
+          !user?.emailVerified ? { marginTop: 8 } : undefined,
+        ]}
+      >
+        {tabViewElement}
+      </Animated.View>
     </View>
   );
 };
