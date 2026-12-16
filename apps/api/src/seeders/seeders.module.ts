@@ -20,6 +20,7 @@ import { StorageModule } from '@softsurgery/nsa-storage/storage.module';
 import { ContentModule } from '@softsurgery/nsa-content/content.module';
 import { ContentSeedCommand } from './content.seeder';
 import { UpdateNamespacesCommand } from './update-namespaces.seeder';
+import { SyncStorageFoldersCommand } from './sync-storage-folders.seeder';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { UpdateNamespacesCommand } from './update-namespaces.seeder';
     ContentSeedCommand,
     PublicResourceSeedCommand,
     UpdateNamespacesCommand,
+    SyncStorageFoldersCommand,
     //reference types
     IndustriesSeedCommand,
     ObjectivesSeedCommand,

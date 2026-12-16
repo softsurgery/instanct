@@ -2760,6 +2760,9 @@ importers:
 
   packages/softsurgery-abstractions/storage-consumer:
     dependencies:
+      '@softsurgery/components':
+        specifier: workspace:*
+        version: link:../components
       '@softsurgery/contexts':
         specifier: workspace:*
         version: link:../contexts
@@ -2772,6 +2775,9 @@ importers:
       '@softsurgery/mobile-ui':
         specifier: workspace:*
         version: link:../mobile-ui
+      '@softsurgery/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@tanstack/react-query':
         specifier: ^5.56.2
         version: 5.103.1(react@19.3.0)
@@ -2781,6 +2787,9 @@ importers:
       expo-image:
         specifier: 58.0.19
         version: 58.0.19(expo@58.1.0)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@8.0.1)(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@5.9.3))(@react-native/metro-config@0.88.1(@babel/core@8.0.1)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+      lucide-react:
+        specifier: ^0.563.0
+        version: 0.563.0(react@19.3.0)
       react:
         specifier: 19.3.0
         version: 19.3.0

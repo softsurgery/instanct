@@ -1,4 +1,7 @@
-import { STORAGE_SYSTEMATICS } from './app/constants/storage-systematics.constants';
+import {
+  STORAGE_FOLDER_VARIANTS,
+  STORAGE_SYSTEMATICS,
+} from './app/constants/storage-systematics.constants';
 import { ConfigurationNamespaces } from './app/enums/configuration-namespaces.enum';
 import { EventType } from './app/enums/event-type.enum';
 import { NotificationType } from './app/enums/notification-type.enum';
@@ -9,7 +12,10 @@ import { bindConfigurationNamespaces } from '@softsurgery/nsa-configurations/enu
 import { bindEventType } from '@softsurgery/nsa-logger/enums/event-type.registry';
 import { bindNotificationType } from '@softsurgery/nsa-notifications/enums/notification-type.registry';
 import { bindSessionType } from '@softsurgery/nsa-sessions/enums/session-type.registry';
-import { bindStorageSystematics } from '@softsurgery/nsa-storage/constants/storage-systematics.registry';
+import {
+  bindStorageFolderVariants,
+  bindStorageSystematics,
+} from '@softsurgery/nsa-storage/constants/storage-systematics.registry';
 import {
   bindUserDto,
   bindUserEntity,
@@ -27,6 +33,7 @@ bindStaticMessage(StaticMessageEnum);
 bindSessionType(SessionType);
 bindConfigurationNamespaces(ConfigurationNamespaces);
 bindStorageSystematics(STORAGE_SYSTEMATICS);
+bindStorageFolderVariants(STORAGE_FOLDER_VARIANTS);
 bindUserDto(ResponseUserDto);
 bindUserEntity(UserEntity);
 bindUserService(UserService);

@@ -2,32 +2,36 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 import { UserUploadEntity } from '../entities/user-upload.entity';
 import { CreateUserUploadDto } from '../dtos/user-upload/create-user-upload.dto';
-import { StorageService } from '@softsurgery/nsa-storage/services/storage.service';
 import { AbstractCrudService } from '@softsurgery/nsa-database';
 import { UserUploadRepository } from '../repositories/user-upload.repository';
+import { StorageFolderVariantService } from '@softsurgery/nsa-storage/services/storage-folder-variant.service';
+import { STORAGE_FOLDER_SYSTEMATICS } from '@/app/constants/storage-systematics.constants';
 
 @Injectable()
 export class UserUploadService extends AbstractCrudService<UserUploadEntity> {
   constructor(
     private readonly userUploadRepository: UserUploadRepository,
-    private readonly storageService: StorageService,
+    private readonly storageFolderVariantService: StorageFolderVariantService,
   ) {
     super(userUploadRepository);
   }
 
   @Transactional()
   async save(createProfileUploadDto: CreateUserUploadDto) {
-    if (createProfileUploadDto.uploadId)
-      await this.storageService.confirm(createProfileUploadDto.uploadId);
+    if (createProfileUploadDto.uploadId) {
+      await this.storageFolderVariantService.confirmAndAssign(
+        createProfileUploadDto.uploadId,
+        STORAGE_FOLDER_SYSTEMATICS.USER_UPLOADS,
+      );
+    }
     return this.userUploadRepository.save(createProfileUploadDto);
   }
 
   @Transactional()
   async saveMany(createProfileUploadDto: CreateUserUploadDto[]) {
-    await Promise.all(
-      createProfileUploadDto.map(async (dto) => {
-        if (dto.uploadId) await this.storageService.confirm(dto.uploadId);
-      }),
+    await this.storageFolderVariantService.confirmAndAssignMany(
+      createProfileUploadDto.map((dto) => dto.uploadId),
+      STORAGE_FOLDER_SYSTEMATICS.USER_UPLOADS,
     );
     return this.userUploadRepository.saveMany(createProfileUploadDto);
   }

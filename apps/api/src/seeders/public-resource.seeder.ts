@@ -3,11 +3,18 @@ import { Injectable } from '@nestjs/common';
 import { StorageService } from '@softsurgery/nsa-storage/services/storage.service';
 import * as fs from 'fs';
 import * as path from 'path';
-import { STORAGE_SYSTEMATICS } from '@/app/constants/storage-systematics.constants';
+import {
+  STORAGE_FOLDER_SYSTEMATICS,
+  STORAGE_SYSTEMATICS,
+} from '@/app/constants/storage-systematics.constants';
+import { StorageFolderVariantService } from '@softsurgery/nsa-storage/services/storage-folder-variant.service';
 
 @Injectable()
 export class PublicResourceSeedCommand {
-  constructor(private readonly storageService: StorageService) {}
+  constructor(
+    private readonly storageService: StorageService,
+    private readonly storageFolderVariantService: StorageFolderVariantService,
+  ) {}
 
   @Command({
     command: 'seed:public-resource',
@@ -53,10 +60,20 @@ export class PublicResourceSeedCommand {
             false,
             STORAGE_SYSTEMATICS.APPLICATION_LOGO,
           );
+          await this.storageFolderVariantService.confirmAndAssign(
+            upload.id,
+            STORAGE_FOLDER_SYSTEMATICS.SYSTEM_RESOURCES,
+          );
           console.log(
             `✅ Uploaded ${resource.filename} with slug: ${upload.slug}`,
           );
         } else {
+          if (!existing.folderId) {
+            await this.storageFolderVariantService.confirmAndAssign(
+              existing.id,
+              STORAGE_FOLDER_SYSTEMATICS.SYSTEM_RESOURCES,
+            );
+          }
           console.log(`ℹ️ ${resource.filename} is already seeded.`);
         }
       } else {
