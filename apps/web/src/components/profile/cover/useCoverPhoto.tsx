@@ -1,7 +1,7 @@
 import React from "react";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUploadMutation } from "@softsurgery/storage-consumer";
-import type { Upload } from "api-client";
+import type { Upload } from "@softsurgery/storage-consumer";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useUserStore } from "@/hooks/stores/useUserStore";

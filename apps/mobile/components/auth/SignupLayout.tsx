@@ -16,7 +16,7 @@ import { useIndustries } from "api-client/hooks";
 import { useUploadMutation } from "@softsurgery/storage-consumer";
 import { useApi } from "@softsurgery/contexts";
 import { useAuthStore, useAuthValidation } from "api-client/hooks/auth";
-import { Upload } from "api-client";
+import type { Upload } from "@softsurgery/storage-consumer";
 import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { toast } from "sonner-native";
 import { useMutation } from "@tanstack/react-query";

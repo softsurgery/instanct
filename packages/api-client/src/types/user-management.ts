@@ -9,7 +9,7 @@ import type {
   ResponseRefParamDto,
 } from "@softsurgery/x-materials";
 import type { MapSessionPayload, ResponseSessionDto } from "./session";
-import type { Upload } from "./upload";
+import type { Upload } from "@softsurgery/storage-consumer";
 
 export interface ResponseAbstractUserDto
   extends BaseResponseAbstractUserDto<ResponseRoleDto> {}
