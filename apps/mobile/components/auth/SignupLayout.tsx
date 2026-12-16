@@ -218,7 +218,9 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
           <Stepper
             classNames={{
               wrapper: "px-2",
-              controlsWrapper: isLandscape ? "pb-2" : "pb-8",
+              controlsWrapper: isLandscape
+                ? "mt-1 mb-2 pb-2"
+                : "mt-1 mb-4 pb-8",
               progressWrapper: "pb-8",
             }}
             steps={[
@@ -226,7 +228,7 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
                 title: t("auth.signUp.steps.identity.title"),
                 description: t("auth.signUp.steps.identity.description"),
                 component: (
-                  <View key="step-0">
+                  <View key="step-0" className="mt-4">
                     <FormBuilder structure={signUpFormStructure} />
                     <AcceptTerms
                       className="px-2 pt-2 pb-4"

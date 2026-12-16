@@ -73,8 +73,10 @@ export const useSignUpFormStructure = ({
       value: store.signUpRequest.firstName,
       onChangeText: (text: string) => {
         store.setNested("signUpRequest.firstName", text);
-        const err = validateFirstName(text);
-        store.setNested("signUpRequestErrors.firstName", err ? [err] : []);
+        if (store.signUpRequestErrors?.firstName?.length) {
+          const err = validateFirstName(text);
+          store.setNested("signUpRequestErrors.firstName", err ? [err] : []);
+        }
       },
       editable: !isPending,
     },
@@ -95,8 +97,10 @@ export const useSignUpFormStructure = ({
       value: store.signUpRequest.lastName,
       onChangeText: (text: string) => {
         store.setNested("signUpRequest.lastName", text);
-        const err = validateLastName(text);
-        store.setNested("signUpRequestErrors.lastName", err ? [err] : []);
+        if (store.signUpRequestErrors?.lastName?.length) {
+          const err = validateLastName(text);
+          store.setNested("signUpRequestErrors.lastName", err ? [err] : []);
+        }
       },
       editable: !isPending,
     },

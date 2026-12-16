@@ -11,16 +11,6 @@ interface useAuthValidationProps {}
 export const useAuthValidation = ({}: useAuthValidationProps = {}) => {
   const authStore = useAuthStore();
 
-  const { value: debouncedFirstName } = useDebounce(
-    authStore.signUpRequest.firstName,
-    0,
-  );
-
-  const { value: debouncedLastName } = useDebounce(
-    authStore.signUpRequest.lastName,
-    0,
-  );
-
   const { value: debouncedUsername } = useDebounce(
     authStore.signUpRequest.username,
     1000,
@@ -40,28 +30,6 @@ export const useAuthValidation = ({}: useAuthValidationProps = {}) => {
     authStore.utilities.confirmPassword,
     0,
   );
-
-  React.useEffect(() => {
-    if (!debouncedFirstName) {
-      if (authStore.signUpRequestErrors?.firstName?.length) {
-        authStore.setNested("signUpRequestErrors.firstName", []);
-      }
-      return;
-    }
-    const error = validateFirstName(debouncedFirstName);
-    authStore.setNested("signUpRequestErrors.firstName", error ? [error] : []);
-  }, [debouncedFirstName]);
-
-  React.useEffect(() => {
-    if (!debouncedLastName) {
-      if (authStore.signUpRequestErrors?.lastName?.length) {
-        authStore.setNested("signUpRequestErrors.lastName", []);
-      }
-      return;
-    }
-    const error = validateLastName(debouncedLastName);
-    authStore.setNested("signUpRequestErrors.lastName", error ? [error] : []);
-  }, [debouncedLastName]);
 
   React.useEffect(() => {
     if (!debouncedPassword) {
