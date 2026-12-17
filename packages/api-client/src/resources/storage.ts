@@ -1,10 +1,10 @@
 import type { AxiosInstance } from "axios";
-import {
-  createUploadResource as createBaseUploadResource,
-  type ReactNativeUploadFile,
-  type UploadFileInput,
-} from "@softsurgery/storage-consumer/web";
-import type { Upload } from "@softsurgery/storage-consumer";
+import { createUploadResource as createBaseUploadResource } from "@softsurgery/storage-consumer/web/lib";
+import type {
+  ReactNativeUploadFile,
+  Upload,
+  UploadFileInput,
+} from "@softsurgery/storage-consumer";
 import type { Paginated, QueryParams, ServerResponse } from "@softsurgery/x-materials";
 import { listParams } from "@softsurgery/lib";
 

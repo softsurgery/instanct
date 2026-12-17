@@ -1,9 +1,9 @@
 import type { AxiosInstance } from "axios";
+import { createMediaStorageResource as createBaseMediaStorageResource } from "@softsurgery/storage-consumer/web/lib";
 import {
   buildViewQueryString,
-  createMediaStorageResource as createBaseMediaStorageResource,
   type MediaStorageViewOptions,
-} from "@softsurgery/storage-consumer/web";
+} from "@softsurgery/storage-consumer";
 
 export { buildViewQueryString, type MediaStorageViewOptions };
 

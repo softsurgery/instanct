@@ -1,5 +1,5 @@
 import type { AxiosInstance } from "axios";
-import { createStorageFolderResource as createBaseStorageFolderResource } from "@softsurgery/storage-consumer/web";
+import { createStorageFolderResource as createBaseStorageFolderResource } from "@softsurgery/storage-consumer/web/lib";
 import type { StorageFolder, Upload } from "@softsurgery/storage-consumer";
 
 export function createStorageFolderResource(http: AxiosInstance) {
