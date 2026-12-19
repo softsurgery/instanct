@@ -18,7 +18,7 @@ import { useUserStore } from "@/stores/useUserStore";
 import { useMutation } from "@tanstack/react-query";
 import { useApi } from "@softsurgery/contexts";
 import { toast } from "sonner-native";
-import { ServerErrorResponse } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import * as Haptics from "expo-haptics";
 import { useLogout } from "@/hooks/useLogout";
 import { useLayoutConfig } from "@softsurgery/contexts";

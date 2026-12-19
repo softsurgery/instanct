@@ -1,10 +1,10 @@
 // src/pages/notifications/index.tsx
 import React from "react";
 import { Notifications } from "@/components/audit-monitoring/notifications/Notifications";
-import { useCurrentUser } from "@/hooks/content/user/useCurrentUser";
+import { useNextAuthCurrentUser } from "@softsurgery/um/hooks/useNextAuthCurrentUser";
 
 export default function Page() {
-  const { user } = useCurrentUser();
+  const { user } = useNextAuthCurrentUser();
 
   if (!user) return null;
 

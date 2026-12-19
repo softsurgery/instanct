@@ -16,7 +16,7 @@ import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
 import { useStartConversation } from "@softsurgery/chat-materials/mobile";
 import { useBookmarkActions } from "api-client/hooks/content/users/useBookmarkActions";
-import { resolveRefLabel } from "api-client";
+import { resolveRefLabel } from "@softsurgery/x-materials";
 import { useTranslation } from "react-i18next";
 
 interface SingleUserSheetProps {

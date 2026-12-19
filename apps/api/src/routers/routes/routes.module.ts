@@ -22,6 +22,7 @@ import { EducationController } from 'src/modules/users/controllers/education.con
 import { ConfigurationController } from '@softsurgery/nsa-configurations/controllers/configuration.controller';
 import { ConfigurationsModule } from '@softsurgery/nsa-configurations/configurations.module';
 import { StorageController } from '@softsurgery/nsa-storage/controllers/storage.controller';
+import { StorageFolderController } from '@softsurgery/nsa-storage/controllers/storage-folder.controller';
 import { MediaStorageController } from '@softsurgery/nsa-storage/controllers/media-storage.controller';
 import { CurrentUserController } from 'src/modules/users/controllers/current-user.controller';
 import { CurrentConversationController } from '@softsurgery/nsa-chat/controllers/user-conversation.controller';
@@ -53,6 +54,7 @@ import { TemplateController } from '@softsurgery/nsa-templates/controllers/templ
     UserDeviceController,
     //common
     StorageController,
+    StorageFolderController,
     MediaStorageController,
     ConfigurationController,
     //user

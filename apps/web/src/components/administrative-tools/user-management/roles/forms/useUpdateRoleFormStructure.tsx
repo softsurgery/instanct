@@ -7,7 +7,7 @@ import {
 } from "@softsurgery/form-builder";
 import { RoleStore } from "@/hooks/stores/useRoleStore";
 import { PermissionAccordions } from "../PermissionAccordions";
-import { ResponsePermissionDto } from "api-client";
+import type { ResponsePermissionDto } from "@softsurgery/um";
 
 interface RoleUpdateFormStructureProps {
   roleStore: RoleStore;

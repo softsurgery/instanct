@@ -1,5 +1,6 @@
 import { useApi } from "@softsurgery/contexts";
-import { Paginated, ResponseSessionDto, SessionType } from "../../../types";
+import { ResponseSessionDto, SessionType } from "../../../types";
+import type { Paginated } from "@softsurgery/x-materials";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "@softsurgery/lib";
 import React from "react";

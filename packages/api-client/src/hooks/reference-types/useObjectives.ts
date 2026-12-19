@@ -1,10 +1,7 @@
 import { useApi } from "@softsurgery/contexts";
 import { useQuery } from "@tanstack/react-query";
 import React from "react";
-import {
-  resolveRefLabel,
-  type ResponseRefParamDto,
-} from "../../types/reference-types";
+import { resolveRefLabel, type ResponseRefParamDto } from "@softsurgery/x-materials";
 
 interface useObjectivesProps {
   enabled?: boolean;

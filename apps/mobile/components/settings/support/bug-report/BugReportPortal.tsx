@@ -23,11 +23,8 @@ import {
   useKeyboardVisible,
 } from "@softsurgery/mobile-hooks";
 import { toast } from "sonner-native";
-import {
-  CreateBugDto,
-  ServerErrorResponse,
-  ResponseUserDeviceDto,
-} from "api-client";
+import { CreateBugDto, ResponseUserDeviceDto } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import * as Haptics from "expo-haptics";
 import { device as deviceUtils } from "@softsurgery/mobile-lib";
 import { useLayoutConfig } from "@softsurgery/contexts";

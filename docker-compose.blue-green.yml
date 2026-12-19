@@ -1,0 +1,40 @@
+# Blue/Green production stack (slot-aware):
+#   Blue slot:
+#     IMAGE_TAG=<tag> API_PORT=5000 WEB_PORT=3000 LANDING_PORT=3001 \
+#       docker compose -p instanct-blue -f docker-compose.blue-green.yml up -d
+#   Green slot:
+#     IMAGE_TAG=<tag> API_PORT=5010 WEB_PORT=3010 LANDING_PORT=3011 \
+#       docker compose -p instanct-green -f docker-compose.blue-green.yml up -d
+
+services:
+  api:
+    image: ghcr.io/${IMAGE_ORG:-softsurgery}/instanct-api:${IMAGE_TAG:-latest}
+    restart: on-failure
+    stop_grace_period: 30s
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file: env/prod/api.env
+    ports:
+      - "${API_PORT:-5000}:5000"
+
+  web:
+    image: ghcr.io/${IMAGE_ORG:-softsurgery}/instanct-web:${IMAGE_TAG:-latest}
+    restart: on-failure
+    depends_on:
+      - api
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file: env/prod/web.env
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+
+  landing:
+    image: ghcr.io/${IMAGE_ORG:-softsurgery}/instanct-landing:${IMAGE_TAG:-latest}
+    restart: on-failure
+    depends_on:
+      - api
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file: env/prod/landing.env
+    ports:
+      - "${LANDING_PORT:-3001}:3001"

@@ -41,6 +41,7 @@ COPY packages/softsurgery-abstractions/storage-consumer/package.json ./packages/
 COPY packages/softsurgery-abstractions/typescript-config ./packages/softsurgery-abstractions/typescript-config
 COPY packages/softsurgery-abstractions/ui/package.json ./packages/softsurgery-abstractions/ui/package.json
 COPY packages/softsurgery-abstractions/um/package.json ./packages/softsurgery-abstractions/um/package.json
+COPY packages/softsurgery-abstractions/x-materials/package.json ./packages/softsurgery-abstractions/x-materials/package.json
 
 # Install dependencies for mobile and its workspace packages
 RUN --mount=type=cache,id=pnpm,target=/root/.cache/pnpm \
@@ -63,6 +64,7 @@ COPY packages/softsurgery-abstractions/mobile-ui ./packages/softsurgery-abstract
 COPY packages/softsurgery-abstractions/notification-materials ./packages/softsurgery-abstractions/notification-materials
 COPY packages/softsurgery-abstractions/storage-consumer ./packages/softsurgery-abstractions/storage-consumer
 COPY packages/softsurgery-abstractions/um ./packages/softsurgery-abstractions/um
+COPY packages/softsurgery-abstractions/x-materials ./packages/softsurgery-abstractions/x-materials
 
 # Copy mobile app source
 COPY apps/mobile ./apps/mobile

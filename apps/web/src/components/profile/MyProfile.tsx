@@ -1,7 +1,7 @@
 import React from "react";
 import { BaseProfile } from "./BaseProfile";
 import { useUserStore } from "@/hooks/stores/useUserStore";
-import { useCurrentUser } from "@/hooks/content/user/useCurrentUser";
+import { useNextAuthCurrentUser } from "@softsurgery/um/hooks/useNextAuthCurrentUser";
 
 interface MyProfileProps {
   className?: string;
@@ -9,7 +9,7 @@ interface MyProfileProps {
 
 export const MyProfile = ({ className }: MyProfileProps) => {
   const userStore = useUserStore();
-  const { user, isFetchUserPending } = useCurrentUser("role");
+  const { user, isFetchUserPending } = useNextAuthCurrentUser("role");
 
   React.useEffect(() => {
     if (user) {

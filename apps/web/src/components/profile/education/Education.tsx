@@ -4,12 +4,8 @@ import { api } from "@/lib/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useEducationStore } from "@/hooks/stores/useEducation.store";
-import {
-  CreateEducationDto,
-  ResponseEducationDto,
-  ServerErrorResponse,
-  UpdateEducationDto,
-} from "api-client";
+import { CreateEducationDto, ResponseEducationDto, UpdateEducationDto } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { updateEducationSchema } from "@/types/validations/education.validation";
 import { useTranslation } from "react-i18next";
 import { useEducationCreateSheet } from "./modals/EducationCreateSheet";

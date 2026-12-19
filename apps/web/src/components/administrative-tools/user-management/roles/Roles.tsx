@@ -15,12 +15,8 @@ import { useIntro } from "@softsurgery/contexts";
 import { DataTable } from "@softsurgery/datatable-builder";
 import { Copy } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import {
-  CreateRoleDto,
-  ResponseRoleDto,
-  ServerErrorResponse,
-  UpdateRoleDto,
-} from "api-client";
+import type { CreateRoleDto, ResponseRoleDto, UpdateRoleDto } from "@softsurgery/um";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { DataTableConfig } from "@softsurgery/datatable-builder";
 
 interface RolesProps {

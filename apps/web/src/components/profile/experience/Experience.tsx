@@ -4,12 +4,8 @@ import { api } from "@/lib/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useExperienceStore } from "@/hooks/stores/useExperienceStore";
-import {
-  CreateExperienceDto,
-  ResponseExperienceDto,
-  ServerErrorResponse,
-  UpdateExperienceDto,
-} from "api-client";
+import { CreateExperienceDto, ResponseExperienceDto, UpdateExperienceDto } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { updateExperienceSchema } from "@/types/validations/experience.validation";
 import { useTranslation } from "react-i18next";
 import { useExperienceCreateSheet } from "./modals/ExperienceCreateSheet";

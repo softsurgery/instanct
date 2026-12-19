@@ -1,11 +1,4 @@
-import {
-  CreateRefParamDto,
-  CreateRefTypeDto,
-  ResponseRefParamDto,
-  ResponseRefTypeDto,
-  UpdateRefParamDto,
-  UpdateRefTypeDto,
-} from "api-client";
+import type { CreateRefParamDto, CreateRefTypeDto, ResponseRefParamDto, ResponseRefTypeDto, UpdateRefParamDto, UpdateRefTypeDto } from "@softsurgery/x-materials";
 import { objectUtils } from "@softsurgery/lib";
 import { create } from "zustand";
 

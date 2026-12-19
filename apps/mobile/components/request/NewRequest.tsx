@@ -21,7 +21,7 @@ import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useApi } from "@softsurgery/contexts";
 import { toast } from "sonner-native";
-import { ServerErrorResponse } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { CreateRequestDtoSchema } from "@/types/validations/request.validation";
 import { objectUtils } from "@softsurgery/lib";
 import { useMapStore } from "api-client/hooks/stores/useMapStore";

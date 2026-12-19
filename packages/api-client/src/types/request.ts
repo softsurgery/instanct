@@ -1,6 +1,6 @@
 import type { ResponseSessionDto } from "./session";
 import type { ResponseUserDto } from "./user-management";
-import type { DatabaseEntity } from "./utils/database-entity";
+import type { DatabaseEntity } from "@softsurgery/x-materials";
 
 export enum RequestEvent {
   Accept = "Accept",

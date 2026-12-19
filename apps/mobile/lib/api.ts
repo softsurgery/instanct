@@ -2,12 +2,12 @@ import "./persist-storage";
 import {
   createApiClient,
   type AxiosAuthAdapter,
-  type Upload,
 } from "api-client";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
 import {
   createMobileMediaStorageResource,
   createMobileUploadResource,
+  type Upload,
 } from "@softsurgery/storage-consumer/mobile";
 import { bindMobileClientAuth } from "@/lib/client-auth";
 import { performLogout } from "@/lib/logout";

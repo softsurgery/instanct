@@ -20,7 +20,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 import { useApi } from "@softsurgery/contexts";
 import { type ActionSheetRef } from "react-native-actions-sheet";
-import type { ServerErrorResponse } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { Separator, Switch, Text } from "@softsurgery/mobile-ui";
 import {
   useAppConfig,

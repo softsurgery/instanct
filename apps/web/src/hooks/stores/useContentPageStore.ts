@@ -1,9 +1,5 @@
 import { create } from "zustand";
-import {
-  CreateContentPageDto,
-  ResponseContentPageDto,
-  UpdateContentPageDto,
-} from "api-client";
+import type { CreateContentPageDto, ResponseContentPageDto, UpdateContentPageDto } from "@softsurgery/x-materials";
 import { objectUtils } from "@softsurgery/lib";
 
 interface ContentPageStoreData {

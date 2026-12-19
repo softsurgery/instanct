@@ -6,3 +6,10 @@
   1. Update the `package.json` stub `COPY` lines in `apps/web/Dockerfile`, `apps/mobile/Dockerfile`, and `apps/landing/Dockerfile` (all workspace members must be present for `pnpm install --frozen-lockfile`).
   2. Update the package source `COPY` lines in every app `Dockerfile` that depends on the package (directly or transitively via `api-client` or `@softsurgery/*`).
   3. Verify `apps/api/Dockerfile` if the package is an `nsa-*` or API-consumed package.
+
+## Database Migrations (Blue/Green Zero-Downtime)
+
+- When writing or modifying MySQL database migrations, always follow the **expand-and-contract** pattern because `blue` (old code) and `green` (new code) share the same database during cutover:
+  1. **Expand**: Make additive, backward-compatible changes only — add new tables, add new columns as `NULL`able (or with a `DEFAULT`), or dual-write to both old and new columns. Never drop, rename, or incompatibly alter columns/tables in the same release that introduces code using the new schema.
+  2. **Deploy**: Roll out the new application code that reads/writes the new schema while keeping compatibility with the old schema during cutover.
+  3. **Contract**: Only in a _subsequent_ release (after `blue` is completely shut down), drop the old column/table or tighten constraints (e.g., `NOT NULL`).

@@ -1,8 +1,6 @@
 import { create } from "zustand";
-import {
-  ResponseConfigurationParamDto,
-  UpdateConfigurationParameterDto,
-} from "api-client";
+import { ResponseConfigurationParamDto } from "api-client";
+import type { UpdateConfigurationParameterDto } from "@softsurgery/x-materials";
 import { objectUtils } from "@softsurgery/lib";
 
 interface ConfigStoreData {

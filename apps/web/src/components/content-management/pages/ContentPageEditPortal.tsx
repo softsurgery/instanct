@@ -13,11 +13,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { RotateCcw, Save } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import {
-  ResponseContentPageDto,
-  ServerErrorResponse,
-  UpdateContentPageDto,
-} from "api-client";
+import type { ResponseContentPageDto, ServerErrorResponse, UpdateContentPageDto } from "@softsurgery/x-materials";
 import { useContentPageStore } from "@/hooks/stores/useContentPageStore";
 import { ImportExportActions } from "../ImportExportActions";
 import { useContentPageFormStructure } from "./useContentPageFormStructure";

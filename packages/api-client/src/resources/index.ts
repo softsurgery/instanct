@@ -22,6 +22,7 @@ import { createRequestResource } from "./request";
 import { createRoleResource } from "./roles";
 import { createSessionResource } from "./session";
 import { createUploadResource } from "./storage";
+import { createStorageFolderResource } from "./storage-folder";
 import { createMediaStorageResource } from "./media-storage";
 import { createUserResource } from "./users";
 import { createBugResource } from "./bug";
@@ -60,6 +61,7 @@ export function createResources(http: AxiosInstance) {
     contentPage: createContentPageResource(http),
     template: createTemplateResource(http),
     upload: createUploadResource(http),
+    storageFolder: createStorageFolderResource(http),
     mediaStorage: createMediaStorageResource(http),
     notification: createNotificationResource(http),
     follow: createFollowResource(http),

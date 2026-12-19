@@ -1,6 +1,11 @@
 import { Image } from "expo-image";
 import * as React from "react";
-import { ScrollView, useWindowDimensions, View } from "react-native";
+import {
+  LayoutChangeEvent,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useSharedValue } from "react-native-reanimated";
 import Carousel, {
   ICarouselInstance,
@@ -16,10 +21,7 @@ import {
   StableSafeAreaView,
 } from "@softsurgery/mobile-components";
 import { useTranslation } from "react-i18next";
-import {
-  useColorPalette,
-  useScreenOrientation,
-} from "@softsurgery/mobile-hooks";
+import { useColorPalette } from "@softsurgery/mobile-hooks";
 import { useLayoutConfig } from "@softsurgery/contexts";
 
 const ONBOARDING_DATA = [
@@ -37,6 +39,8 @@ const ONBOARDING_DATA = [
   },
 ];
 
+const MAX_CAROUSEL_HEIGHT = 300;
+
 interface OnBoardingProps {
   className?: string;
 }
@@ -46,9 +50,45 @@ export default function OnBoarding({ className }: OnBoardingProps) {
   const { t } = useTranslation("explore");
   const { palette, colorScheme } = useColorPalette();
   const { width, height } = useWindowDimensions();
-  const { isLandscape } = useScreenOrientation();
   const ref = React.useRef<ICarouselInstance>(null);
   const progress = useSharedValue<number>(0);
+
+  const [containerWidth, setContainerWidth] = React.useState(0);
+
+  const carouselWidth = containerWidth > 0 ? containerWidth : width;
+  const isCompactHeight = height < 620;
+  const isNarrow = carouselWidth < 400;
+
+  const imageSize = React.useMemo(() => {
+    const base = Math.min(carouselWidth, height);
+    if (isCompactHeight) {
+      return Math.round(Math.max(48, Math.min(80, base * 0.14)));
+    }
+    return Math.round(Math.max(64, Math.min(112, base * 0.16)));
+  }, [carouselWidth, height, isCompactHeight]);
+
+  const carouselHeight = React.useMemo(() => {
+    if (isCompactHeight) {
+      return Math.min(
+        MAX_CAROUSEL_HEIGHT,
+        Math.max(190, Math.round(height * 0.36)),
+      );
+    }
+    if (isNarrow) {
+      return Math.min(MAX_CAROUSEL_HEIGHT, 290);
+    }
+    return Math.min(
+      MAX_CAROUSEL_HEIGHT,
+      Math.max(240, Math.round(height * 0.34)),
+    );
+  }, [height, isCompactHeight, isNarrow]);
+
+  const handleContainerLayout = React.useCallback((e: LayoutChangeEvent) => {
+    const nextWidth = Math.floor(e.nativeEvent.layout.width);
+    if (nextWidth > 0) {
+      setContainerWidth((prev) => (prev === nextWidth ? prev : nextWidth));
+    }
+  }, []);
 
   const onPressPagination = (index: number) => {
     ref.current?.scrollTo({
@@ -56,8 +96,6 @@ export default function OnBoarding({ className }: OnBoardingProps) {
       animated: true,
     });
   };
-
-  const carouselHeight = isLandscape ? 170 : 280;
 
   return (
     <StableSafeAreaView
@@ -75,27 +113,27 @@ export default function OnBoarding({ className }: OnBoardingProps) {
         showsVerticalScrollIndicator={false}
       >
         <View className="flex-1 flex flex-col justify-between py-4">
-          <View className="flex flex-row items-center justify-between">
-            <View className="flex flex-row gap-3 px-6 items-center">
+          <View className="flex flex-row items-center justify-between px-4 sm:px-6">
+            <View className="flex flex-row gap-3 items-center">
               <Image
                 source={require("~/assets/images/icon.png")}
                 style={{
-                  width: isLandscape ? 44 : 60,
-                  height: isLandscape ? 44 : 60,
+                  width: isCompactHeight ? 44 : 56,
+                  height: isCompactHeight ? 44 : 56,
                   borderRadius: 12,
                 }}
                 contentFit="cover"
               />
               <Text
                 className={cn(
-                  "font-extrabold tracking-tight mt-2",
-                  isLandscape ? "text-2xl" : "text-3xl",
+                  "font-extrabold tracking-tight",
+                  isCompactHeight ? "text-2xl" : "text-3xl",
                 )}
               >
                 Instanct
               </Text>
             </View>
-            <View className="flex flex-row items-center mr-4">
+            <View className="flex flex-row items-center">
               <LanguageSwitcher
                 customTrigger={
                   <View className="mx-2">
@@ -111,54 +149,77 @@ export default function OnBoarding({ className }: OnBoardingProps) {
             </View>
           </View>
 
-          <View className={cn("flex-1 justify-center items-center")}>
-            <Carousel
-              key={`carousel-${colorScheme}-${isLandscape}`}
-              width={width}
-              ref={ref}
-              style={{ width: width, height: carouselHeight }}
-              data={ONBOARDING_DATA}
-              onProgressChange={progress}
-              renderItem={({ item }) => {
-                return (
-                  <View className="flex-1 justify-center items-center px-8">
+          <View
+            className="flex-1 w-full justify-center items-center"
+            onLayout={handleContainerLayout}
+          >
+            {containerWidth > 0 ? (
+              <Carousel
+                key={`carousel-${colorScheme}`}
+                width={carouselWidth}
+                height={carouselHeight}
+                ref={ref}
+                style={{
+                  width: carouselWidth,
+                  height: carouselHeight,
+                  maxHeight: MAX_CAROUSEL_HEIGHT,
+                }}
+                data={ONBOARDING_DATA}
+                onProgressChange={progress}
+                renderItem={({ item }) => {
+                  return (
                     <View
-                      className={cn(
-                        "items-center justify-center",
-                        isLandscape ? "mb-1" : "mb-4",
-                      )}
+                      style={{ width: carouselWidth }}
+                      className="flex-1 justify-center items-center px-6"
                     >
-                      <Image
-                        source={item.image}
-                        style={{
-                          height: (isLandscape ? width : height) * 0.1,
-                          aspectRatio: 1,
-                        }}
-                        contentFit="contain"
-                      />
+                      <View className="w-full max-w-lg items-center py-2">
+                        <View
+                          className={cn(
+                            "items-center justify-center",
+                            isCompactHeight ? "mb-2" : "mb-4",
+                          )}
+                        >
+                          <Image
+                            source={item.image}
+                            style={{
+                              width: imageSize,
+                              height: imageSize,
+                            }}
+                            contentFit="contain"
+                          />
+                        </View>
+                        <Text
+                          className={cn(
+                            "font-bold text-center text-foreground",
+                            isCompactHeight ? "text-xl mb-1" : "text-2xl mb-2",
+                          )}
+                        >
+                          {t(`onBoarding.slides.${item.key}.title`)}
+                        </Text>
+                        <Text
+                          className={cn(
+                            "text-center text-muted-foreground leading-relaxed",
+                            isCompactHeight ? "text-xs" : "text-base",
+                          )}
+                        >
+                          {t(`onBoarding.slides.${item.key}.description`)}
+                        </Text>
+                      </View>
                     </View>
-                    <Text
-                      className={cn(
-                        "font-bold text-center text-foreground",
-                        isLandscape ? "text-xl mb-1" : "text-3xl mb-2",
-                      )}
-                    >
-                      {t(`onBoarding.slides.${item.key}.title`)}
-                    </Text>
-                    <Text
-                      className={cn(
-                        "text-center text-muted-foreground leading-relaxed",
-                        isLandscape ? "text-xs" : "text-base",
-                      )}
-                    >
-                      {t(`onBoarding.slides.${item.key}.description`)}
-                    </Text>
-                  </View>
-                );
-              }}
-              autoPlayInterval={4000}
-              autoPlay
-            />
+                  );
+                }}
+                autoPlayInterval={4000}
+                autoPlay
+              />
+            ) : (
+              <View
+                style={{
+                  width: "100%",
+                  height: carouselHeight,
+                  maxHeight: MAX_CAROUSEL_HEIGHT,
+                }}
+              />
+            )}
 
             <Pagination.Basic
               key={`pagination-${colorScheme}`}
@@ -178,7 +239,7 @@ export default function OnBoarding({ className }: OnBoardingProps) {
               }}
               containerStyle={{
                 gap: 8,
-                marginTop: isLandscape ? 10 : 24,
+                marginTop: isCompactHeight ? 10 : 20,
               }}
               onPress={onPressPagination}
             />
@@ -186,8 +247,8 @@ export default function OnBoarding({ className }: OnBoardingProps) {
 
           <View
             className={cn(
-              "mx-6 mb-4",
-              isLandscape ? "mt-4 max-w-xl self-center w-full" : "mt-8",
+              "px-6 mb-4 max-w-xl self-center w-full",
+              isCompactHeight ? "mt-3" : "mt-6",
             )}
           >
             <SSOButtons isSignInPending={false} classic acceptTermsRequired />

@@ -6,7 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { useSessionStore } from "@/stores/useSessionStore";
 import { toast } from "sonner-native";
-import { ServerErrorResponse } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { router } from "expo-router";
 import { useObjectives } from "api-client/hooks";
 import { useSessionManagementFormStructure } from "./useSessionManagementFormStructure";

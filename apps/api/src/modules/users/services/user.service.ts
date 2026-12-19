@@ -14,6 +14,8 @@ import { hashPassword } from '@softsurgery/nsa-helpers/hash';
 import { RefParamRepository } from '@softsurgery/nsa-reference-types/repositories/ref-param.repository';
 import { RefParamEntity } from '@softsurgery/nsa-reference-types/entities/ref-param.entity';
 import { StorageService } from '@softsurgery/nsa-storage/services/storage.service';
+import { StorageFolderVariantService } from '@softsurgery/nsa-storage/services/storage-folder-variant.service';
+import { STORAGE_FOLDER_SYSTEMATICS } from '@/app/constants/storage-systematics.constants';
 import { UserConfigurationService } from './user-configuration.service';
 import { NotificationService } from '@softsurgery/nsa-notifications/services/notification.service';
 import { LoggerService } from '@softsurgery/nsa-logger/services/logger.service';
@@ -27,6 +29,7 @@ export class UserService extends AbstractUserService {
     private readonly userUploadService: UserUploadService,
     private readonly userConfigurationService: UserConfigurationService,
     private readonly storageService: StorageService,
+    private readonly storageFolderVariantService: StorageFolderVariantService,
     private readonly refParamRepository: RefParamRepository,
     private readonly notificationService: NotificationService,
     private readonly loggerService: LoggerService,
@@ -46,7 +49,10 @@ export class UserService extends AbstractUserService {
   ): Promise<UserEntity> {
     const { uploads, ...rest } = createUserDto;
     if (createUserDto.pictureId)
-      await this.storageService.confirm(createUserDto.pictureId);
+      await this.storageFolderVariantService.confirmAndAssign(
+        createUserDto.pictureId,
+        STORAGE_FOLDER_SYSTEMATICS.USER_PICTURES,
+      );
 
     if (
       rest.source &&
@@ -93,7 +99,10 @@ export class UserService extends AbstractUserService {
       updateUserDto.pictureId &&
       updateUserDto.pictureId != existingUser.pictureId
     ) {
-      await this.storageService.confirm(updateUserDto.pictureId);
+      await this.storageFolderVariantService.confirmAndAssign(
+        updateUserDto.pictureId,
+        STORAGE_FOLDER_SYSTEMATICS.USER_PICTURES,
+      );
       if (existingUser.pictureId)
         await this.storageService.delete(existingUser.pictureId);
     }
@@ -187,7 +196,10 @@ export class UserService extends AbstractUserService {
     if (!user) throw new UserNotFoundException();
 
     if (coverId && coverId != user.coverId) {
-      await this.storageService.confirm(coverId);
+      await this.storageFolderVariantService.confirmAndAssign(
+        coverId,
+        STORAGE_FOLDER_SYSTEMATICS.USER_COVERS,
+      );
       if (user.coverId) await this.storageService.delete(user.coverId);
     }
 

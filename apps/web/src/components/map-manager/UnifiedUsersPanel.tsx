@@ -21,10 +21,8 @@ import { SearchInput, Spinner } from "@softsurgery/components";
 import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import { api } from "@/lib/api";
 import type { ResponseUserDto } from "api-client";
-import type {
-  ExperimentalConnectedUserState,
-  ResponseRefParamDto,
-} from "api-client";
+import type { ExperimentalConnectedUserState } from "api-client";
+import type { ResponseRefParamDto } from "@softsurgery/x-materials";
 import { ExternalLink, Plus, X } from "lucide-react";
 import { PegmanIcon } from "@softsurgery/map-materials/web";
 

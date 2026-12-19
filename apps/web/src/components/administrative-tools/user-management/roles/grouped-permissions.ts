@@ -1,4 +1,4 @@
-import { ResponsePermissionDto } from "api-client";
+import type { ResponsePermissionDto } from "@softsurgery/um";
 
 export const groupedPermissions = (permissions: ResponsePermissionDto[]) =>
   permissions?.reduce(

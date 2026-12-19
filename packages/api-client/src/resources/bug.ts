@@ -1,11 +1,6 @@
 import type { AxiosInstance } from "axios";
-import {
-  type CreateBugDto,
-  type UpdateBugDto,
-  type QueryParams,
-  type Paginated,
-  type ResponseBugDto,
-} from "../types";
+import type { CreateBugDto, UpdateBugDto, ResponseBugDto } from "../types";
+import type { QueryParams, Paginated } from "@softsurgery/x-materials";
 
 export function createBugResource(http: AxiosInstance) {
   return {
@@ -15,13 +10,16 @@ export function createBugResource(http: AxiosInstance) {
     },
     update: async (
       id: string,
-      updateBugDto: UpdateBugDto
+      updateBugDto: UpdateBugDto,
     ): Promise<ResponseBugDto> => {
-      const { data } = await http.put<ResponseBugDto>(`/bug/${id}`, updateBugDto);
+      const { data } = await http.put<ResponseBugDto>(
+        `/bug/${id}`,
+        updateBugDto,
+      );
       return data;
     },
     findPaginated: async (
-      options?: QueryParams
+      options?: QueryParams,
     ): Promise<Paginated<ResponseBugDto>> => {
       const { data } = await http.get<Paginated<ResponseBugDto>>(`/bug/list`, {
         params: options,
@@ -41,7 +39,7 @@ export function createBugResource(http: AxiosInstance) {
     updateStatus: async (
       id: string,
       status: string,
-      notify?: boolean
+      notify?: boolean,
     ): Promise<ResponseBugDto> => {
       const { data } = await http.patch<ResponseBugDto>(`/bug/${id}/status`, {
         status,

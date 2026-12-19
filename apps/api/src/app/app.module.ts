@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { WsShutdownService } from './ws-shutdown.service';
 import { ConfigModule } from '@nestjs/config';
 import { config } from 'src/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -117,6 +118,7 @@ import { SentryCatchAllFilter } from '@softsurgery/nsa-sentry/sentry-catch-all.f
   controllers: [AppController],
   providers: [
     AppService,
+    WsShutdownService,
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,

@@ -1,13 +1,6 @@
 import type { AxiosInstance } from "axios";
-import type {
-  CreateRequestDto,
-  Paginated,
-  QueryParams,
-  RequestEvent,
-  ResponseRequestDto,
-  ResponseRequestWorkflowDto,
-  UpdateRequestDto,
-} from "../types";
+import type { CreateRequestDto, RequestEvent, ResponseRequestDto, ResponseRequestWorkflowDto, UpdateRequestDto } from "../types";
+import type { Paginated, QueryParams } from "@softsurgery/x-materials";
 import { listParams } from "@softsurgery/lib";
 
 export function createRequestResource(http: AxiosInstance) {

@@ -19,6 +19,7 @@ services:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ./https.conf:/opt/nginx/https.conf:ro
       - ./snippets:/etc/nginx/snippets:ro
+      - ./upstreams:/etc/nginx/upstreams:ro
       - ./entrypoint.sh:/entrypoint.sh:ro
       - certbot_www:/var/www/certbot:ro
       - certbot_certs:/etc/letsencrypt:ro

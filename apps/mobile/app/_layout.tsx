@@ -45,7 +45,7 @@ import {
   asyncStoragePersister,
   queryClient,
   shouldDehydrateQuery,
-} from "@/lib/queryClient";
+} from "@/lib/query-client";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { ApiProvider, type ApiClient } from "@softsurgery/contexts";
 import { api } from "@/lib/api";

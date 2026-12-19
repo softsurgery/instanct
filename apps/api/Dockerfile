@@ -58,4 +58,7 @@ ENV APP_PORT=5000
 ENV NODE_ENV=production
 EXPOSE 5000
 
+HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:' + (process.env.APP_PORT || 5000) + '/api/app/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+
 CMD ["node", "dist/main.js"]

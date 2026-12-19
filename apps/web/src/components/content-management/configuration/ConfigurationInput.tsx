@@ -8,7 +8,8 @@ import {
 } from "@softsurgery/ui";
 import { useConfigStore } from "@/hooks/stores/userConfigStore";
 import { cn } from "@softsurgery/lib";
-import { ParamVariant, ResponseConfigurationParamDto } from "api-client";
+import { ResponseConfigurationParamDto } from "api-client";
+import { ParamVariant } from "@softsurgery/x-materials";
 import { useTranslation } from "react-i18next";
 import { ConfigurationListInput } from "./ConfigurationListInput";
 import { ConfigurationSliderInput } from "./ConfigurationSliderInput";

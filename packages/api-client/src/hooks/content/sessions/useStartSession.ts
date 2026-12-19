@@ -1,14 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useApi } from "@softsurgery/contexts";
-import {
-  CreateSessionDto,
-  Paginated,
-  ResponseSessionDto,
-  ResponseUserDto,
-  ServerErrorResponse,
-  SessionStatus,
-  SessionType,
-} from "../../../types";
+import { CreateSessionDto, ResponseSessionDto, ResponseUserDto, SessionType } from "../../../types";
+import { type Paginated, type ServerErrorResponse, SessionStatus } from "@softsurgery/x-materials";
 
 export const SESSION_START_SYNC_QUERY_KEY = ["session-start-sync"] as const;
 

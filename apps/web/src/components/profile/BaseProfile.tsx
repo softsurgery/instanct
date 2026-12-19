@@ -26,7 +26,7 @@ import { useFollowingDialog } from "./modals/FollowingDialog";
 import { useFollowSystem } from "api-client/hooks/content/user/useFollowSystem";
 import { Notifications } from "../audit-monitoring/notifications/Notifications";
 import { useTranslation } from "react-i18next";
-import { useCurrentUser } from "@/hooks/content/user/useCurrentUser";
+import { useNextAuthCurrentUser } from "@softsurgery/um/hooks/useNextAuthCurrentUser";
 import { api } from "@/lib/api";
 import { Career } from "./cards/Career";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -46,7 +46,7 @@ export const BaseProfile = ({
   isFetchUserPending,
 }: BaseProfileProps) => {
   const { t } = useTranslation("user-management");
-  const { user: currentUser } = useCurrentUser();
+  const { user: currentUser } = useNextAuthCurrentUser();
   const userStore = useUserStore();
   const user = React.useMemo(() => userStore.response, [userStore]);
 

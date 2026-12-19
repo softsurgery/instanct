@@ -1,35 +1,18 @@
-import type { RefParamExtras, ResponseRefParamDto } from "./reference-types";
+import type {
+  CreateAbstractUserDto,
+  ResponseAbstractUserDto as BaseResponseAbstractUserDto,
+  ResponseRoleDto,
+} from "@softsurgery/um";
+import type {
+  DatabaseEntity,
+  RefParamExtras,
+  ResponseRefParamDto,
+} from "@softsurgery/x-materials";
 import type { MapSessionPayload, ResponseSessionDto } from "./session";
-import type { Upload } from "./upload";
-import type { DatabaseEntity } from "./utils/database-entity";
+import type { Upload } from "@softsurgery/storage-consumer";
 
-export interface ResponseAbstractUserDto extends DatabaseEntity {
-  id: string;
-  firstName?: string;
-  lastName?: string;
-  dateOfBirth?: Date;
-  isActive?: boolean;
-  isApproved?: boolean;
-  username: string;
-  email: string;
-  emailVerified?: Date;
-  role: ResponseRoleDto;
-  roleId: string;
-}
-
-export interface CreateAbstractUserDto {
-  firstName?: string;
-  lastName?: string;
-  dateOfBirth?: Date;
-  isActive?: boolean;
-  isApproved?: boolean;
-  password?: string;
-  username: string;
-  email: string;
-  roleId?: string;
-}
-
-export type UpdateAbstractUserDto = Partial<CreateAbstractUserDto>;
+export interface ResponseAbstractUserDto
+  extends BaseResponseAbstractUserDto<ResponseRoleDto> {}
 
 export interface ResponseUserDto extends ResponseAbstractUserDto {
   bio?: string;
@@ -45,13 +28,8 @@ export interface ResponseUserDto extends ResponseAbstractUserDto {
   educations?: ResponseEducationDto[];
   activeSession?: ResponseSessionDto<MapSessionPayload>;
   sessions?: ResponseSessionDto[];
-  officialDocumentId?: number;
-  officialDocument?: Upload;
-  driverLicenseDocumentId?: number;
-  driverLicenseDocument?: Upload;
   uploads: ResponseUserUploadDto[];
   industries: ResponseRefParamDto<RefParamExtras>[];
-  objectives: ResponseRefParamDto<RefParamExtras>[];
 }
 
 export interface CreateUserDto extends CreateAbstractUserDto {
@@ -62,8 +40,6 @@ export interface CreateUserDto extends CreateAbstractUserDto {
   isPrivate?: boolean;
   pictureId?: number;
   coverId?: number;
-  officialDocumentId?: number;
-  driverLicenseDocumentId?: number;
   uploads?: { uploadId: number }[];
 }
 
@@ -87,36 +63,6 @@ export interface ResponseUserUploadDto extends DatabaseEntity {
   uploadId: number;
   upload: Upload;
   order: number;
-}
-
-export interface ResponseRoleDto extends DatabaseEntity {
-  id: string;
-  label: string;
-  description?: string;
-  permissions: ResponseRolePermissionDto[];
-}
-
-export interface ResponseRolePermissionDto {
-  id: number;
-  role?: ResponseRoleDto;
-  roleId: string;
-  permission?: ResponsePermissionDto;
-  permissionId: string;
-}
-
-export interface CreateRoleDto {
-  label: string;
-  description?: string;
-  permissions: { permissionId: string }[];
-}
-
-export type UpdateRoleDto = Partial<CreateRoleDto>;
-
-export interface ResponsePermissionDto extends DatabaseEntity {
-  id: string;
-  label: string;
-  description?: string;
-  roles?: ResponseRolePermissionDto[];
 }
 
 export interface RequestResetTokenDto {

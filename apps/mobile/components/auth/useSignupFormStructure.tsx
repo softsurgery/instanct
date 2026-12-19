@@ -73,8 +73,10 @@ export const useSignUpFormStructure = ({
       value: store.signUpRequest.firstName,
       onChangeText: (text: string) => {
         store.setNested("signUpRequest.firstName", text);
-        const err = validateFirstName(text);
-        store.setNested("signUpRequestErrors.firstName", err ? [err] : []);
+        if (store.signUpRequestErrors?.firstName?.length) {
+          const err = validateFirstName(text);
+          store.setNested("signUpRequestErrors.firstName", err ? [err] : []);
+        }
       },
       editable: !isPending,
     },
@@ -95,8 +97,10 @@ export const useSignUpFormStructure = ({
       value: store.signUpRequest.lastName,
       onChangeText: (text: string) => {
         store.setNested("signUpRequest.lastName", text);
-        const err = validateLastName(text);
-        store.setNested("signUpRequestErrors.lastName", err ? [err] : []);
+        if (store.signUpRequestErrors?.lastName?.length) {
+          const err = validateLastName(text);
+          store.setNested("signUpRequestErrors.lastName", err ? [err] : []);
+        }
       },
       editable: !isPending,
     },
@@ -324,7 +328,7 @@ export const useSignUpFormStructure = ({
     label: t("auth.signUp.labels.picture"),
     variant: FieldVariant.PICTURE,
     description: t("auth.signUp.descriptions.picture"),
-    className: "h-40 w-40 rounded-full mt-2",
+    className: "h-40 w-40 border border-border rounded-full my-2",
     wrapperClassName: "flex flex-row items-center justify-center",
     fieldClassName: "flex flex-col items-center justify-center",
     props: {

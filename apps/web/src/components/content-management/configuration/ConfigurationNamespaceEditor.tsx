@@ -9,7 +9,8 @@ import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { RotateCcw, Save, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ParamVariant, type ResponseConfigurationNamespaceDto } from "api-client";
+import type { ResponseConfigurationNamespaceDto } from "api-client";
+import { ParamVariant } from "@softsurgery/x-materials";
 
 interface ConfigurationNamespaceEditorProps {
   namespace: ResponseConfigurationNamespaceDto;

@@ -20,11 +20,8 @@ import { useSessionStore } from "@/stores/useSessionStore";
 import { useObjectives, useStartSession } from "api-client/hooks";
 import React from "react";
 import { createSessionSchema } from "@/types/validations/session.validation";
-import {
-  MapSessionPayload,
-  ServerErrorResponse,
-  SessionType,
-} from "api-client";
+import { MapSessionPayload, SessionType } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { useUserSessions } from "api-client/hooks/content/sessions/useUserSessions";
 import { objectUtils } from "@softsurgery/lib";
 import { toast } from "sonner-native";

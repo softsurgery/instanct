@@ -31,6 +31,7 @@ COPY packages/softsurgery-abstractions/map-materials/package.json ./packages/sof
 COPY packages/softsurgery-abstractions/typescript-config ./packages/softsurgery-abstractions/typescript-config
 COPY packages/softsurgery-abstractions/ui/package.json ./packages/softsurgery-abstractions/ui/package.json
 COPY packages/softsurgery-abstractions/um/package.json ./packages/softsurgery-abstractions/um/package.json
+COPY packages/softsurgery-abstractions/x-materials/package.json ./packages/softsurgery-abstractions/x-materials/package.json
 COPY packages/softsurgery-abstractions/template/package.json ./packages/softsurgery-abstractions/template/package.json
 COPY packages/softsurgery-abstractions/chat-materials/package.json ./packages/softsurgery-abstractions/chat-materials/package.json
 COPY packages/softsurgery-abstractions/mobile-components/package.json ./packages/softsurgery-abstractions/mobile-components/package.json
@@ -45,7 +46,7 @@ COPY packages/softsurgery-abstractions/storage-consumer/package.json ./packages/
 RUN pnpm install --frozen-lockfile --filter instanct-ui... --ignore-scripts
 
 COPY apps/web ./apps/web
-COPY scripts/allowed-dev-origins.ts ./scripts/allowed-dev-origins.ts
+COPY packages/softsurgery-abstractions/scripts/allowed-dev-origins.ts ./packages/softsurgery-abstractions/scripts/allowed-dev-origins.ts
 
 # Copy only the packages web actually uses
 COPY packages/api-client ./packages/api-client
@@ -59,6 +60,7 @@ COPY packages/softsurgery-abstractions/lib ./packages/softsurgery-abstractions/l
 COPY packages/softsurgery-abstractions/map-materials ./packages/softsurgery-abstractions/map-materials
 COPY packages/softsurgery-abstractions/ui ./packages/softsurgery-abstractions/ui
 COPY packages/softsurgery-abstractions/um ./packages/softsurgery-abstractions/um
+COPY packages/softsurgery-abstractions/x-materials ./packages/softsurgery-abstractions/x-materials
 COPY packages/softsurgery-abstractions/template ./packages/softsurgery-abstractions/template
 COPY packages/softsurgery-abstractions/chat-materials ./packages/softsurgery-abstractions/chat-materials
 COPY packages/softsurgery-abstractions/mobile-components ./packages/softsurgery-abstractions/mobile-components

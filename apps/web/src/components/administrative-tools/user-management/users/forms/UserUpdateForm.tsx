@@ -16,7 +16,9 @@ import { mapToSelectOptions } from "@softsurgery/form-builder";
 import { useUpdateUserFormStructure } from "./useUpdateUserFormStructure";
 import { Button, defineStepper } from "@softsurgery/ui";
 import { ArrowLeft, ArrowRight, Save } from "lucide-react";
-import { Gender, ServerErrorResponse, UpdateUserDto, Upload } from "api-client";
+import { Gender, UpdateUserDto } from "api-client";
+import type { Upload } from "@softsurgery/storage-consumer";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import {
   profileSchema,
   updateUserSchema,
@@ -112,8 +114,6 @@ const UserUpdateFormContent = ({
         bio: user.bio,
         gender: user.gender as Gender,
         isPrivate: user.isPrivate,
-        officialDocumentId: user.officialDocumentId,
-        driverLicenseDocumentId: user.driverLicenseDocumentId,
         uploads: uploads.map((upload) => ({
           id: upload.id,
           uploadId: upload.uploadId,

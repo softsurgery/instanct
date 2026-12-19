@@ -25,6 +25,7 @@
     "seed:public-resource": "nestjs-command seed:public-resource",
     "seed:playground-users": "nestjs-command seed:playground-users",
     "schema:update-namespaces": "nestjs-command schema:update-namespaces",
+    "schema:sync-storage-folders": "nestjs-command schema:sync-storage-folders",
     "schema:adapt": "nestjs-command schema:adapt",
     "dev": "nest start --watch",
     "start": "nest start",

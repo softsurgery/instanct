@@ -1,4 +1,4 @@
-import { useCurrentUser } from "@/hooks/content/user/useCurrentUser";
+import { useNextAuthCurrentUser } from "@softsurgery/um/hooks/useNextAuthCurrentUser";
 import { cn } from "@softsurgery/lib";
 import {
   ChatBubble,
@@ -9,7 +9,7 @@ import {
   ConversationMessagesSkeleton,
 } from "@softsurgery/chat-materials/web";
 import { Button } from "@softsurgery/ui";
-import { MessageVariant } from "api-client";
+import { MessageVariant } from "@softsurgery/chat-materials/shared";
 import { useConversationMessages } from "@softsurgery/chat-materials/web";
 import { MessageSquare } from "lucide-react";
 import React from "react";
@@ -121,7 +121,7 @@ const ConversationReadOnlyViewer = ({
 };
 
 export const Conversations = ({ className, userId }: ConversationsProps) => {
-  const { user: currentUser } = useCurrentUser();
+  const { user: currentUser } = useNextAuthCurrentUser();
   const isOtherUser = Boolean(userId && userId !== currentUser?.id);
   const [selectedConversationId, setSelectedConversationId] = React.useState<
     number | undefined
@@ -142,12 +142,7 @@ export const Conversations = ({ className, userId }: ConversationsProps) => {
   }
 
   return (
-    <div
-      className={cn(
-        "grid grid-cols-1 gap-4 lg:grid-cols-12",
-        className,
-      )}
-    >
+    <div className={cn("grid grid-cols-1 gap-4 lg:grid-cols-12", className)}>
       <div className="lg:col-span-5">
         <ChatPortal
           userId={userId}

@@ -1,10 +1,7 @@
 import { Button, Input, Label } from "@softsurgery/ui";
 import { cn } from "@softsurgery/lib";
-import {
-  ConfigurationListFieldSchema,
-  ParamVariant,
-  ResponseConfigurationParamDto,
-} from "api-client";
+import { ResponseConfigurationParamDto } from "api-client";
+import { type ConfigurationListFieldSchema, ParamVariant } from "@softsurgery/x-materials";
 import { Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

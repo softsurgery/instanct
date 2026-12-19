@@ -1,7 +1,7 @@
 import { useApi } from "@softsurgery/contexts";
 import { Button, Text } from "@softsurgery/mobile-ui";
 import { cn } from "@softsurgery/lib";
-import { ServerErrorResponse } from "api-client";
+import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { requestSignInDtoSchema } from "@/types/validations/auth.validation";
 import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";

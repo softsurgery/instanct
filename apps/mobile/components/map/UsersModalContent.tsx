@@ -7,7 +7,7 @@ import { NearbyUser } from "@/types";
 import { identifyUser, identifyUserAvatar } from "@softsurgery/um";
 import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
 import { getDateFnsLocale } from "@softsurgery/lib";
-import { resolveRefLabel } from "api-client";
+import { resolveRefLabel } from "@softsurgery/x-materials";
 import { useTranslation } from "react-i18next";
 
 interface ClusterUserRowProps {

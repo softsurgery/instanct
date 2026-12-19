@@ -28,6 +28,8 @@ config.watchFolders = [
   path.resolve(abstractionsRoot, "chat-materials"),
   path.resolve(abstractionsRoot, "map-materials"),
   path.resolve(abstractionsRoot, "notification-materials"),
+  path.resolve(abstractionsRoot, "storage-consumer"),
+  path.resolve(abstractionsRoot, "x-materials"),
 ];
 
 config.transformer = {
@@ -76,6 +78,14 @@ config.resolver = {
     "@softsurgery/notification-materials": path.resolve(
       abstractionsRoot,
       "notification-materials",
+    ),
+    "@softsurgery/storage-consumer": path.resolve(
+      abstractionsRoot,
+      "storage-consumer",
+    ),
+    "@softsurgery/x-materials": path.resolve(
+      abstractionsRoot,
+      "x-materials",
     ),
   },
   assetExts: config.resolver.assetExts.filter((ext) => ext !== "svg"),
