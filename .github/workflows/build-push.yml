@@ -1,0 +1,104 @@
+name: Build & Push Images
+
+on:
+  push:
+    tags:
+      - "*.*.*-D"
+      - "v*.*.*-D"
+      - "*.*.*-P"
+      - "v*.*.*-P"
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-push-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    environment: ${{ endsWith(github.ref_name, '-P') && 'PROD_ENV' || 'TEST_ENV' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Prepare build env files
+        env:
+          WEB_ENV: ${{ secrets.WEB_ENV }}
+          LANDING_ENV: ${{ secrets.LANDING_ENV }}
+          LEGACY_ENV: ${{ secrets.ENV }}
+        run: |
+          mkdir -p env/prod
+          if [ -n "$WEB_ENV" ]; then
+            printf '%s\n' "$WEB_ENV" > env/prod/web.env
+          elif [ -n "$LEGACY_ENV" ]; then
+            printf '%s\n' "$LEGACY_ENV" > env/prod/web.env
+          else
+            : > env/prod/web.env
+          fi
+          if [ -n "$LANDING_ENV" ]; then
+            printf '%s\n' "$LANDING_ENV" > env/prod/landing.env
+          elif [ -n "$LEGACY_ENV" ]; then
+            printf '%s\n' "$LEGACY_ENV" > env/prod/landing.env
+          else
+            : > env/prod/landing.env
+          fi
+
+      - name: Compute image metadata
+        id: meta
+        run: |
+          ORG="$(printf '%s' "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
+          SHA_TAG="sha-$(git rev-parse --short HEAD)"
+          echo "org=${ORG}" >> "$GITHUB_OUTPUT"
+          echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          echo "sha_tag=${SHA_TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push instanct-api
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.org }}/instanct-api:${{ steps.meta.outputs.tag }}
+            ghcr.io/${{ steps.meta.outputs.org }}/instanct-api:${{ steps.meta.outputs.sha_tag }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build and push instanct-web
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.org }}/instanct-web:${{ steps.meta.outputs.tag }}
+            ghcr.io/${{ steps.meta.outputs.org }}/instanct-web:${{ steps.meta.outputs.sha_tag }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+      - name: Build and push instanct-landing
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/landing/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.org }}/instanct-landing:${{ steps.meta.outputs.tag }}
+            ghcr.io/${{ steps.meta.outputs.org }}/instanct-landing:${{ steps.meta.outputs.sha_tag }}
+          cache-from: type=gha,scope=landing
+          cache-to: type=gha,mode=max,scope=landing
