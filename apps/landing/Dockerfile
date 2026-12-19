@@ -33,6 +33,8 @@ COPY packages/softsurgery-abstractions/typescript-config ./packages/softsurgery-
 COPY packages/softsurgery-abstractions/ui/package.json ./packages/softsurgery-abstractions/ui/package.json
 COPY packages/softsurgery-abstractions/um/package.json ./packages/softsurgery-abstractions/um/package.json
 COPY packages/softsurgery-abstractions/x-materials/package.json ./packages/softsurgery-abstractions/x-materials/package.json
+COPY packages/softsurgery-abstractions/template/package.json ./packages/softsurgery-abstractions/template/package.json
+COPY packages/softsurgery-abstractions/chat-materials/package.json ./packages/softsurgery-abstractions/chat-materials/package.json
 COPY packages/softsurgery-abstractions/mobile-components/package.json ./packages/softsurgery-abstractions/mobile-components/package.json
 COPY packages/softsurgery-abstractions/mobile-form-builder/package.json ./packages/softsurgery-abstractions/mobile-form-builder/package.json
 COPY packages/softsurgery-abstractions/mobile-hooks/package.json ./packages/softsurgery-abstractions/mobile-hooks/package.json
@@ -52,6 +54,7 @@ COPY packages/api-client ./packages/api-client
 COPY packages/i18n ./packages/i18n
 COPY packages/softsurgery-abstractions/components ./packages/softsurgery-abstractions/components
 COPY packages/softsurgery-abstractions/contexts ./packages/softsurgery-abstractions/contexts
+COPY packages/softsurgery-abstractions/datatable-builder ./packages/softsurgery-abstractions/datatable-builder
 COPY packages/softsurgery-abstractions/form-builder ./packages/softsurgery-abstractions/form-builder
 COPY packages/softsurgery-abstractions/hooks ./packages/softsurgery-abstractions/hooks
 COPY packages/softsurgery-abstractions/lib ./packages/softsurgery-abstractions/lib
@@ -59,6 +62,8 @@ COPY packages/softsurgery-abstractions/map-materials ./packages/softsurgery-abst
 COPY packages/softsurgery-abstractions/ui ./packages/softsurgery-abstractions/ui
 COPY packages/softsurgery-abstractions/um ./packages/softsurgery-abstractions/um
 COPY packages/softsurgery-abstractions/x-materials ./packages/softsurgery-abstractions/x-materials
+COPY packages/softsurgery-abstractions/template ./packages/softsurgery-abstractions/template
+COPY packages/softsurgery-abstractions/chat-materials ./packages/softsurgery-abstractions/chat-materials
 COPY packages/softsurgery-abstractions/mobile-components ./packages/softsurgery-abstractions/mobile-components
 COPY packages/softsurgery-abstractions/mobile-form-builder ./packages/softsurgery-abstractions/mobile-form-builder
 COPY packages/softsurgery-abstractions/mobile-hooks ./packages/softsurgery-abstractions/mobile-hooks
