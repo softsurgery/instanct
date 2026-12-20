@@ -46,7 +46,7 @@ IMAGE_TAG="$TAG" API_PORT="$T_API" WEB_PORT="$T_WEB" LANDING_PORT="$T_LANDING" \
   docker compose -p "$TARGET_PROJECT" -f "$COMPOSE_FILE" up -d
 
 http_status() {
-  curl -s -o /dev/null -w "%{http_code}" --max-time 3 "$1" || echo "000"
+  curl -s -o /dev/null -w "%{http_code}" --max-time 3 "$1" || true
 }
 
 echo "==> Waiting up to ${HEALTH_TIMEOUT}s for $TARGET_PROJECT readiness..."
@@ -59,8 +59,8 @@ while (( SECONDS < deadline )); do
   landing_code="$(http_status "http://127.0.0.1:${T_LANDING}")"
 
   if [[ "$api_code" == "200" ]] \
-    && [[ "$web_code" != "000" && "$web_code" -lt 500 ]] \
-    && [[ "$landing_code" != "000" && "$landing_code" -lt 500 ]]; then
+    && [[ "$web_code" =~ ^[1-4][0-9]{2}$ ]] \
+    && [[ "$landing_code" =~ ^[1-4][0-9]{2}$ ]]; then
     ready=true
     echo "    Ready (api=$api_code, web=$web_code, landing=$landing_code)"
     break
