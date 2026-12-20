@@ -103,3 +103,72 @@ jobs:
             ghcr.io/${{ steps.meta.outputs.org }}/instanct-landing:${{ steps.meta.outputs.sha_tag }}
           cache-from: type=gha,scope=landing
           cache-to: type=gha,mode=max,scope=landing
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    environment: ${{ endsWith(github.ref_name, '-P') && 'PROD_ENV' || 'TEST_ENV' }}
+    concurrency:
+      group: deploy-${{ endsWith(github.ref_name, '-P') && 'prod' || 'test' }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Sync compose, deploy script, and env files
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_DIR: ${{ vars.DEPLOY_DIR || '/home/ubuntu/instanct' }}
+          API_ENV: ${{ secrets.API_ENV }}
+          WEB_ENV: ${{ secrets.WEB_ENV }}
+          LANDING_ENV: ${{ secrets.LANDING_ENV }}
+        run: |
+          SSH_OPTS="-i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes"
+          ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" "mkdir -p '${DEPLOY_DIR}/env/prod' '${DEPLOY_DIR}/scripts'"
+          scp $SSH_OPTS docker-compose.blue-green.yml "${SSH_USER}@${SSH_HOST}:${DEPLOY_DIR}/docker-compose.blue-green.yml"
+          scp $SSH_OPTS scripts/deploy-slot.sh "${SSH_USER}@${SSH_HOST}:${DEPLOY_DIR}/scripts/deploy-slot.sh"
+
+          if [ -n "$API_ENV" ]; then
+            printf '%s\n' "$API_ENV" > /tmp/api.env
+            scp $SSH_OPTS /tmp/api.env "${SSH_USER}@${SSH_HOST}:${DEPLOY_DIR}/env/prod/api.env"
+          fi
+          if [ -n "$WEB_ENV" ]; then
+            printf '%s\n' "$WEB_ENV" > /tmp/web.env
+            scp $SSH_OPTS /tmp/web.env "${SSH_USER}@${SSH_HOST}:${DEPLOY_DIR}/env/prod/web.env"
+          fi
+          if [ -n "$LANDING_ENV" ]; then
+            printf '%s\n' "$LANDING_ENV" > /tmp/landing.env
+            scp $SSH_OPTS /tmp/landing.env "${SSH_USER}@${SSH_HOST}:${DEPLOY_DIR}/env/prod/landing.env"
+          fi
+
+      - name: Log in to GHCR and run deploy-slot.sh
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_DIR: ${{ vars.DEPLOY_DIR || '/home/ubuntu/instanct' }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "${SSH_USER}@${SSH_HOST}" bash -s -- "$DEPLOY_DIR" "$GHCR_USER" "$GHCR_TOKEN" "$TAG" <<'EOF'
+          set -euo pipefail
+          DEPLOY_DIR="$1"
+          GHCR_USER="$2"
+          GHCR_TOKEN="$3"
+          TAG="$4"
+
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          chmod +x "${DEPLOY_DIR}/scripts/deploy-slot.sh"
+          "${DEPLOY_DIR}/scripts/deploy-slot.sh" "${TAG}"
+          EOF
