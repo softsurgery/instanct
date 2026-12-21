@@ -88,6 +88,7 @@
     "@softsurgery/nsa-storage": "workspace:*",
     "@softsurgery/nsa-templates": "workspace:*",
     "@softsurgery/nsa-workflows": "workspace:*",
+    "@softsurgery/ota-updates": "workspace:*",
     "socket.io": "^4.8.1",
     "typeorm": "^0.3.20",
     "xstate": "^5.32.0"

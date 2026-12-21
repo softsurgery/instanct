@@ -28,9 +28,11 @@ RUN node packages/softsurgery-abstractions/scripts/mjs/build-shared-packages.mjs
     && test -f packages/softsurgery-abstractions/nsa-database/dist/index.js \
     && test -f packages/softsurgery-abstractions/nsa-auth/dist/index.js
 
+COPY packages/softsurgery-abstractions/ota-updates ./packages/softsurgery-abstractions/ota-updates
 COPY apps/api ./apps/api
 
 RUN rm -f apps/api/*.tsbuildinfo \
+    && pnpm --filter @softsurgery/ota-updates build \
     && cd apps/api \
     && /repo/node_modules/.bin/nest build \
     && test -f dist/main.js \

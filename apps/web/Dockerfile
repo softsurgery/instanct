@@ -17,6 +17,7 @@ RUN sed -i '/"postinstall":/d' apps/api/package.json
 COPY apps/web/package.json ./apps/web/package.json
 COPY packages/api-client/package.json ./packages/api-client/package.json
 COPY packages/i18n/package.json ./packages/i18n/package.json
+COPY packages/softsurgery-abstractions/ota-updates/package.json ./packages/softsurgery-abstractions/ota-updates/package.json
 
 # Package stubs for pnpm install (all workspace members must be present)
 COPY packages/softsurgery-abstractions/components/package.json ./packages/softsurgery-abstractions/components/package.json
