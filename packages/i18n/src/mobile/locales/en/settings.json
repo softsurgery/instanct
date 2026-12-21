@@ -219,7 +219,7 @@
       }
     },
     "preferences": {
-      "title": "Preferences",
+      "title": "Application & Preferences",
       "description": "Customize your app experience.",
       "screens": {
         "language": {
@@ -340,6 +340,13 @@
           "title": "About Instanct",
           "description": "Discover more about the app & its features"
         },
+        "check-updates": {
+          "title": "Check for Updates",
+          "description": "Check if a newer version of Instanct is available",
+          "upToDate": "You're up to date",
+          "upToDateDescription": "Version {{version}} is the latest version.",
+          "error": "Unable to check for updates. Please try again."
+        },
         "terms-of-service": {
           "title": "Terms of Service",
           "description": "Read the terms and conditions that govern your use of the app."
@@ -381,6 +388,14 @@
       "retryButton": "Check Again",
       "checking": "Checking version...",
       "linkUnavailable": "Update Link Unavailable"
+    },
+    "softUpdate": {
+      "title": "Update available",
+      "description": "A newer version of Instanct is available.",
+      "descriptionWithVersion": "Version {{version}} is now available.",
+      "updateButton": "Update",
+      "laterButton": "Later",
+      "dismiss": "Dismiss"
     }
   },
   "map-settings": {

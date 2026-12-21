@@ -7,6 +7,7 @@ import * as semver from 'semver';
 
 export interface PlatformVersionPolicy {
   minVersion: string;
+  latestVersion: string;
   storeUrl: string;
 }
 
@@ -42,6 +43,18 @@ export class AppVersionController {
         'version.android.minVersion',
       )) as string | null;
 
+    const rawIosLatestVersion =
+      (await this.configurationNamespaceService.getSpecificParam(
+        ConfigurationNamespaces.APPLICATION,
+        'version.ios.latestVersion',
+      )) as string | null;
+
+    const rawAndroidLatestVersion =
+      (await this.configurationNamespaceService.getSpecificParam(
+        ConfigurationNamespaces.APPLICATION,
+        'version.android.latestVersion',
+      )) as string | null;
+
     const rawIosStoreUrl =
       (await this.configurationNamespaceService.getSpecificParam(
         ConfigurationNamespaces.APPLICATION,
@@ -59,6 +72,11 @@ export class AppVersionController {
       rawAndroidMinVersion,
       'Android',
     );
+    const iosLatestVersion = this.sanitizeVersion(rawIosLatestVersion, 'iOS');
+    const androidLatestVersion = this.sanitizeVersion(
+      rawAndroidLatestVersion,
+      'Android',
+    );
 
     const iosStoreUrl = this.sanitizeStoreUrl(rawIosStoreUrl, 'iOS');
     const androidStoreUrl = this.sanitizeStoreUrl(
@@ -70,10 +88,12 @@ export class AppVersionController {
     return {
       ios: {
         minVersion: iosMinVersion,
+        latestVersion: iosLatestVersion,
         storeUrl: iosStoreUrl,
       },
       android: {
         minVersion: androidMinVersion,
+        latestVersion: androidLatestVersion,
         storeUrl: androidStoreUrl,
       },
     };

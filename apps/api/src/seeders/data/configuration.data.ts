@@ -208,6 +208,18 @@ export const applicationConfiguration = [
     value: '1.0.0',
   },
   {
+    name: 'version.ios.latestVersion',
+    description: 'Latest available iOS app version (semver X.Y.Z)',
+    variant: ParamVariant.STRING,
+    value: '1.0.0',
+  },
+  {
+    name: 'version.android.latestVersion',
+    description: 'Latest available Android app version (semver X.Y.Z)',
+    variant: ParamVariant.STRING,
+    value: '1.0.0',
+  },
+  {
     name: 'version.ios.storeUrl',
     description:
       'Apple App Store URL for Instanct iOS app (e.g. https://apps.apple.com/app/id...)',

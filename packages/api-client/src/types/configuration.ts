@@ -23,12 +23,15 @@ export enum ApplicationConfigurationParam {
   APP_METADATA_DESCRIPTION = "appMetaData.description",
   VERSION_IOS_MIN_VERSION = "version.ios.minVersion",
   VERSION_ANDROID_MIN_VERSION = "version.android.minVersion",
+  VERSION_IOS_LATEST_VERSION = "version.ios.latestVersion",
+  VERSION_ANDROID_LATEST_VERSION = "version.android.latestVersion",
   VERSION_IOS_STORE_URL = "version.ios.storeUrl",
   VERSION_ANDROID_STORE_URL = "version.android.storeUrl",
 }
 
 export interface PlatformVersionPolicyDto {
   minVersion: string;
+  latestVersion?: string;
   storeUrl: string;
 }
 
