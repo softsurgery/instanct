@@ -3,9 +3,13 @@
 import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@softsurgery/contexts";
+import { ChunkSkewGuard } from "@softsurgery/components";
 import i18n from "@/i18n";
 import { DocumentMetaSync } from "@/components/document-meta-sync";
 import { DataProvider } from "@/contexts/data-context";
+
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
+const versionUrl = apiBaseUrl ? `${apiBaseUrl}/app/version` : undefined;
 
 export function Providers({
   children,
@@ -39,7 +43,9 @@ export function Providers({
         disableTransitionOnChange
       >
         <DocumentMetaSync />
-        <DataProvider>{children}</DataProvider>
+        <ChunkSkewGuard versionUrl={versionUrl}>
+          <DataProvider>{children}</DataProvider>
+        </ChunkSkewGuard>
       </ThemeProvider>
     </QueryClientProvider>
   );
