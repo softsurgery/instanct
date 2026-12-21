@@ -14,6 +14,8 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     env_file: env/prod/api.env
+    volumes:
+      - "${EXPO_UPDATES_HOST_DIR:-./data/expo-updates}:/repo/apps/api/uploads/expo-updates"
     ports:
       - "${API_PORT:-5000}:5000"
 

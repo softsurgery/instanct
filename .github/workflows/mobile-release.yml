@@ -1,0 +1,142 @@
+name: Mobile Release
+
+on:
+  push:
+    tags:
+      - "mobile-v*.*.*-D"
+      - "mobile-v*.*.*-P"
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Release track (ota or native)"
+        required: true
+        type: choice
+        default: ota
+        options:
+          - ota
+          - native
+      environment:
+        description: "Target channel/profile"
+        required: true
+        type: choice
+        default: preview
+        options:
+          - preview
+          - production
+
+concurrency:
+  group: mobile-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Pre-flight Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter instanct-mobile-app...
+
+      - name: Type check
+        run: pnpm --filter instanct-mobile-app check-types
+
+      - name: Lint
+        run: pnpm --filter instanct-mobile-app exec expo lint
+
+  ota:
+    name: Publish Self-Hosted OTA Update
+    needs: checks
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.track == 'ota') ||
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/mobile-v'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter instanct-mobile-app...
+
+      - name: Determine channel and runtime version
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            CHANNEL="${{ github.event.inputs.environment }}"
+          elif [[ "${GITHUB_REF_NAME}" == *-P ]]; then
+            CHANNEL="production"
+          else
+            CHANNEL="preview"
+          fi
+          RUNTIME_VERSION=$(node -p "require('./apps/mobile/package.json').version")
+          echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
+          echo "runtime_version=$RUNTIME_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Export JS & assets bundle
+        working-directory: apps/mobile
+        env:
+          EXPO_PUBLIC_UPDATE_CHANNEL: ${{ steps.meta.outputs.channel }}
+          EXPO_PUBLIC_UPDATES_URL: ${{ vars.EXPO_UPDATES_URL || 'https://api.instanct.com/api/updates/manifest' }}
+        run: npx expo export --platform all --output-dir dist
+
+      - name: Upload and activate OTA release
+        env:
+          EXPO_UPDATES_UPLOAD_TOKEN: ${{ secrets.EXPO_UPDATES_UPLOAD_TOKEN }}
+        run: |
+          node scripts/publish-mobile-ota.mjs \
+            --dist apps/mobile/dist \
+            --channel "${{ steps.meta.outputs.channel }}" \
+            --runtime-version "${{ steps.meta.outputs.runtime_version }}" \
+            --api-url "${{ vars.EXPO_UPDATES_API_URL || 'https://api.instanct.com' }}"
+
+  native:
+    name: EAS Native Build
+    needs: checks
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.track == 'native'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter instanct-mobile-app...
+
+      - name: Build preview native binaries
+        if: github.event.inputs.environment == 'preview'
+        working-directory: apps/mobile
+        run: eas build --platform all --profile preview --non-interactive
+
+      - name: Build & submit production native binaries
+        if: github.event.inputs.environment == 'production'
+        working-directory: apps/mobile
+        run: eas build --platform all --profile production --auto-submit --non-interactive
