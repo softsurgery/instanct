@@ -1,4 +1,9 @@
-import { disconnectSocket, getSocket, type Socket } from "@softsurgery/lib";
+import {
+  disconnectSocket,
+  getSocket,
+  onSocketReconnect,
+  type Socket,
+} from "@softsurgery/lib";
 import { calculateDistanceMeters } from "@softsurgery/map-materials/mobile";
 import * as Location from "expo-location";
 import React from "react";
@@ -38,6 +43,8 @@ let lastEmittedPos: {
   longitude: number;
   timestamp: number;
 } | null = null;
+
+const reconnectCallbacks = new Set<() => void>();
 
 const activeJoins = new Set<string>([
   "user",
@@ -265,6 +272,10 @@ async function startGeolocation(accessToken?: string): Promise<void> {
       useMapStore.getState().set("connected", false);
     });
 
+    onSocketReconnect(sharedSocket, () => {
+      reconnectCallbacks.forEach((cb) => cb());
+    });
+
     sharedSocket.io.on("reconnect_attempt", (attempt: number) => {
       const delay = Math.min(2000 * Math.pow(1.5, attempt - 1), 10000);
       useMapStore.getState().set("reconnection", {
@@ -461,6 +472,17 @@ export function useLiveGeolocation(
       }
     };
   }, [enabled, accessToken, restartSignal]);
+
+  React.useEffect(() => {
+    if (!enabled) return;
+    const cb = () => {
+      void refetchMapConfiguration();
+    };
+    reconnectCallbacks.add(cb);
+    return () => {
+      reconnectCallbacks.delete(cb);
+    };
+  }, [enabled, refetchMapConfiguration]);
 
   React.useEffect(() => {
     if (!enabled || !sharedSocket?.connected) return;
