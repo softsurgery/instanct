@@ -136,6 +136,11 @@
       "**/*.(t|j)s"
     ],
     "coverageDirectory": "../coverage",
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "moduleNameMapper": {
+      "^src/(.*)$": "<rootDir>/$1",
+      "^@softsurgery/(nsa-[^/]+)/(.*)$": "<rootDir>/../../../packages/softsurgery-abstractions/$1/dist/$2",
+      "^@softsurgery/(nsa-[^/]+)$": "<rootDir>/../../../packages/softsurgery-abstractions/$1/dist/index"
+    }
   }
 }
