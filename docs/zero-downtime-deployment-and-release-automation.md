@@ -277,3 +277,16 @@ Before declaring each phase complete, verify:
 - [ ] **Phase 3**: Pushing a `*.*.*-D` tag builds, pushes to GHCR, and runs `deploy-slot.sh` end-to-end; failing the healthcheck leaves the active slot untouched.
 - [ ] **Phase 4**: Reconnected `web` and `mobile` clients re-sync unread counts/presence; `mobile` displays update prompt when `minSupportedVersion` is bumped.
 - [ ] **Phase 5**: Publishing via `scripts/publish-mobile-ota.mjs` makes `GET /api/updates/manifest` return a valid manifest for the target `channel` / `runtimeVersion` / `platform`, and a preview build applies the OTA bundle cleanly on next app restart without interrupting an active session.
+
+---
+
+## 4. Multi-Instance Notification & Push Resilience
+
+- **Current state (no Redis deployed):**
+  - `NotificationGateway.userSockets` and Socket.IO rooms in `ChatGateway` are in-process per container (`blue` or `green`).
+  - To prevent dropped notifications during blue/green cutover, both `NotificationGateway.notifyUser()` and `ChatGateway.sendChatPushIfOffline()` now **always** dispatch Expo remote push regardless of in-memory socket presence, while persisting notifications to MySQL.
+  - On reconnect and when `AppState` returns to `"active"`, mobile clients invalidate unread counts and notification lists from MySQL so UI counts and OS badges converge immediately.
+  - Client-side deduplication (`markNotificationPresented` / `wasNotificationRecentlyPresented`, 30s TTL) prevents duplicate banners when both push and live socket events arrive.
+- **Optional / planned env vars (`env/prod/api.env`):**
+  - `EXPO_ACCESS_TOKEN` *(optional)*: Enable when Expo Enhanced Push Security is turned on.
+  - `REDIS_URL` *(future, if scaling horizontally)*: When multiple long-lived API instances or zero-cutover live emits across `blue`/`green` are required, add `@socket.io/redis-adapter` backed by `REDIS_URL` so Socket.IO broadcasts reach sockets on every container.
