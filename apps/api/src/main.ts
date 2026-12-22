@@ -14,6 +14,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { branding } from './branding';
 import { corsConfig } from './config/cors.config';
 import { MigrationService } from '@softsurgery/nsa-database';
+import { RedisIoAdapter } from '@softsurgery/nsa-redis/redis-io.adapter';
 
 async function bootstrap() {
   const app: NestApplication = await NestFactory.create(AppModule);
@@ -104,6 +105,28 @@ async function bootstrap() {
 
   // Initialize DI & lifecycle hooks before running migrations and binding HTTP
   await app.init();
+
+  // Optional Redis adapter for cross-instance Socket.IO emits (blue/green)
+  const redisUrl =
+    configService.get<string>('REDIS_URL') || process.env.REDIS_URL?.trim();
+  let redisIoAdapter: RedisIoAdapter | null = null;
+  if (redisUrl) {
+    try {
+      redisIoAdapter = new RedisIoAdapter(app, redisUrl);
+      await redisIoAdapter.connectToRedis();
+      app.useWebSocketAdapter(redisIoAdapter);
+    } catch (error) {
+      logger.warn(
+        `Failed to connect RedisIoAdapter; falling back to in-memory Socket.IO adapter: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      await redisIoAdapter?.close().catch(() => undefined);
+      redisIoAdapter = null;
+    }
+  } else {
+    logger.log(
+      'REDIS_URL is not set; using default in-memory Socket.IO adapter',
+    );
+  }
 
   // Migrations ==========================================================
   const synchronize = configService.get<boolean>('database.synchronize');

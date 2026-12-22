@@ -30,6 +30,19 @@ services:
   #   volumes:
   #     - rustfs_data:/data
 
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: instanct_redis
+  #   restart: always
+  #   command: ["redis-server", "--appendonly", "no", "--save", ""]
+  #   ports:
+  #     - "127.0.0.1:6379:6379"
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+
   api:
     build:
       context: .
@@ -43,7 +56,9 @@ services:
     #   mysql:
     #     condition: service_healthy
     env_file: env/prod/api.env
-    # Optional: set EXPO_ACCESS_TOKEN in env/prod/api.env if Expo Enhanced Push Security is enabled.
+    # Optional in env/prod/api.env:
+    #   EXPO_ACCESS_TOKEN=<token>                     (if Expo Enhanced Push Security is enabled)
+    #   REDIS_URL=redis://host.docker.internal:6379   (host Redis container, like mysql & rustfs)
     ports:
       - "5000:5000"
 

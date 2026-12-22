@@ -38,6 +38,7 @@ COPY packages/softsurgery-abstractions/mobile-lib/package.json ./packages/softsu
 COPY packages/softsurgery-abstractions/mobile-monitor/package.json ./packages/softsurgery-abstractions/mobile-monitor/package.json
 COPY packages/softsurgery-abstractions/mobile-ui/package.json ./packages/softsurgery-abstractions/mobile-ui/package.json
 COPY packages/softsurgery-abstractions/notification-materials/package.json ./packages/softsurgery-abstractions/notification-materials/package.json
+COPY packages/softsurgery-abstractions/nsa-redis/package.json ./packages/softsurgery-abstractions/nsa-redis/package.json
 COPY packages/softsurgery-abstractions/storage-consumer/package.json ./packages/softsurgery-abstractions/storage-consumer/package.json
 COPY packages/softsurgery-abstractions/typescript-config ./packages/softsurgery-abstractions/typescript-config
 COPY packages/softsurgery-abstractions/ui/package.json ./packages/softsurgery-abstractions/ui/package.json

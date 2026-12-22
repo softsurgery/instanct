@@ -282,11 +282,14 @@ Before declaring each phase complete, verify:
 
 ## 4. Multi-Instance Notification & Push Resilience
 
-- **Current state (no Redis deployed):**
-  - `NotificationGateway.userSockets` and Socket.IO rooms in `ChatGateway` are in-process per container (`blue` or `green`).
-  - To prevent dropped notifications during blue/green cutover, both `NotificationGateway.notifyUser()` and `ChatGateway.sendChatPushIfOffline()` now **always** dispatch Expo remote push regardless of in-memory socket presence, while persisting notifications to MySQL.
+- **Shared Redis Socket.IO adapter (`@softsurgery/nsa-redis`):**
+  - Implemented as an abstract shared package in `packages/softsurgery-abstractions/nsa-redis` (`RedisIoAdapter`, wrapping `@socket.io/redis-adapter` and `redis`).
+  - Enabled automatically in `apps/api/src/main.ts` when `REDIS_URL` is set; if unset or unreachable at startup, the API logs a warning and falls back cleanly to the default in-memory adapter.
+  - Redis runs as a host container alongside MySQL and RustFS (commented template entries exist in `docker-compose.yml` and `docker-compose.dev.yml`), reachable from both `blue` and `green` via `host.docker.internal:6379`.
+- **Push fallback guarantee:**
+  - Both `NotificationGateway.notifyUser()` and `ChatGateway.sendChatPushIfOffline()` always persist to MySQL and dispatch Expo remote push regardless of local socket presence.
   - On reconnect and when `AppState` returns to `"active"`, mobile clients invalidate unread counts and notification lists from MySQL so UI counts and OS badges converge immediately.
   - Client-side deduplication (`markNotificationPresented` / `wasNotificationRecentlyPresented`, 30s TTL) prevents duplicate banners when both push and live socket events arrive.
-- **Optional / planned env vars (`env/prod/api.env`):**
-  - `EXPO_ACCESS_TOKEN` *(optional)*: Enable when Expo Enhanced Push Security is turned on.
-  - `REDIS_URL` *(future, if scaling horizontally)*: When multiple long-lived API instances or zero-cutover live emits across `blue`/`green` are required, add `@socket.io/redis-adapter` backed by `REDIS_URL` so Socket.IO broadcasts reach sockets on every container.
+- **Optional env vars (`env/prod/api.env`):**
+  - `EXPO_ACCESS_TOKEN`: Enable when Expo Enhanced Push Security is turned on.
+  - `REDIS_URL`: e.g. `redis://host.docker.internal:6379` to activate `RedisIoAdapter`.

@@ -343,6 +343,15 @@ A backoffice screen follows one shape, visible in `Users` and the `*Portal` comp
 
 `AppProvider` (`@softsurgery/contexts`) receives `{ appType, api }`. The backoffice sets `appType: "admin"` so shared components know which resource tree to call. `ThemeProvider` is the same context on web and landing (`class` on `<html>`, default `light`). Mobile reads the theme from `usePreferencePersistStore` in `@softsurgery/hooks` and applies it with NativeWind.
 
+### Notifications & Blue/Green Cutover
+
+Notifications are persisted to MySQL and delivered via both Socket.IO (`/notifications`, `/chat`) and Expo remote push (`ExpoPushService`). When `REDIS_URL` is configured, `RedisIoAdapter` from `@softsurgery/nsa-redis` bridges Socket.IO emits across `blue`/`green` containers using the host Redis container (managed alongside MySQL and RustFS). Even without Redis, the API always dispatches remote push regardless of local socket state so notifications are never dropped during cutover.
+
+Optional environment variables in `env/prod/api.env`:
+
+- `EXPO_ACCESS_TOKEN`: Required only if Expo Enhanced Push Security is enabled on the project.
+- `REDIS_URL`: e.g. `redis://host.docker.internal:6379` to enable `RedisIoAdapter` for cross-instance live Socket.IO emits.
+
 ## Further reading
 
 - [API](apps/api/README.md), [runtime bindings](apps/api/docs/runtime-bindings.md), [triggers](apps/api/docs/database-triggers.md), [notifications](apps/api/docs/notifications.md)
