@@ -45,12 +45,15 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 FROM node:22-alpine AS runner
 
 RUN apk add --no-cache libc6-compat \
-    && addgroup -S app \
-    && adduser -S app -G app
+    && addgroup -S -g 1001 app \
+    && adduser -S -u 1001 -G app app
 
 WORKDIR /repo
 
 COPY --from=builder --chown=app:app /runtime/ ./
+
+RUN mkdir -p /repo/apps/api/uploads/expo-updates \
+    && chown -R app:app /repo/apps/api/uploads/expo-updates
 
 USER app
 
