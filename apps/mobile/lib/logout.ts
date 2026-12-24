@@ -10,8 +10,19 @@ import { useSendFeedbackStore } from "@/stores/useFeedbackStore";
 import { disconnectAllSockets } from "@softsurgery/lib";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
 import { useAuthStore } from "api-client/hooks/auth";
+import {
+  setNotificationBadgeCount,
+  unregisterCurrentPushToken,
+} from "@softsurgery/notification-materials/mobile";
 
 export const performLogout = () => {
+  const { isAuthenticated, accessToken } = useAuthPersistStore.getState();
+  // Best-effort token cleanup using the captured token before clearing auth state
+  if (isAuthenticated && accessToken) {
+    void unregisterCurrentPushToken(accessToken);
+  }
+  void setNotificationBadgeCount(0);
+
   // Clear persisted auth
   useAuthPersistStore.getState().logout?.();
 

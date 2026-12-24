@@ -1,7 +1,8 @@
 import React from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
 import { useSession } from "next-auth/react";
-import { getSocket } from "@softsurgery/lib";
+import { getSocket, onSocketReconnect } from "@softsurgery/lib";
 
 export interface UserConnectionStatus {
   userId: string;
@@ -54,6 +55,7 @@ export function usePresenceSubscription(
   enabled: boolean = true,
 ) {
   const token = usePresenceToken();
+  const queryClient = useQueryClient();
   const [statuses, setStatuses] = React.useState<
     Record<string, UserConnectionStatus>
   >({});
@@ -90,6 +92,12 @@ export function usePresenceSubscription(
       });
     };
 
+    const onReconnect = () => {
+      queryClient.invalidateQueries({ queryKey: ["active-sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["sessions"] });
+    };
+
+    const cleanupReconnect = onSocketReconnect(socket, onReconnect);
     socket.on("connect", queryStatuses);
     socket.on("user-presence", onPresence);
     socket.on("user-status", onPresence);
@@ -100,12 +108,13 @@ export function usePresenceSubscription(
     }
 
     return () => {
+      cleanupReconnect();
       socket.off("connect", queryStatuses);
       socket.off("user-presence", onPresence);
       socket.off("user-status", onPresence);
       socket.off("users-status", onBulkStatuses);
     };
-  }, [token, enabled, idsKey]);
+  }, [token, enabled, idsKey, queryClient]);
 
   const isUserConnected = React.useCallback(
     (userId: string): boolean => {

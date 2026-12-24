@@ -2,7 +2,8 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { WsShutdownService } from './ws-shutdown.service';
-import { ConfigModule } from '@nestjs/config';
+import { OtaUpdatesModule } from '@softsurgery/ota-updates';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { config } from 'src/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { TypeOrmConfigService } from '@softsurgery/nsa-database';
@@ -114,6 +115,19 @@ import { SentryCatchAllFilter } from '@softsurgery/nsa-sentry/sentry-catch-all.f
     MailModule,
     RouterModule.forRoot(),
     StorageModule,
+    OtaUpdatesModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        storageDir: configService.get<string>('EXPO_UPDATES_DIR'),
+        uploadToken: configService.get<string>('EXPO_UPDATES_UPLOAD_TOKEN'),
+        publicUrl:
+          configService.get<string>('EXPO_UPDATES_PUBLIC_URL') ||
+          configService.get<string>('app.publicUrl'),
+        privateKey: configService.get<string>('EXPO_UPDATES_PRIVATE_KEY'),
+        appName: 'Instanct',
+        appSlug: 'instanct-mobile-app',
+      }),
+    }),
   ],
   controllers: [AppController],
   providers: [

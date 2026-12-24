@@ -10,6 +10,21 @@ export default ({ config }) => ({
   slug: "instanct-mobile-app",
   version,
 
+  runtimeVersion: {
+    policy: "appVersion",
+  },
+  updates: {
+    url:
+      process.env.EXPO_PUBLIC_UPDATES_URL ||
+      "https://api.instanct.com/api/updates/manifest",
+    checkAutomatically: "ON_LOAD",
+    fallbackToCacheTimeout: 0,
+    requestHeaders: {
+      "expo-channel-name":
+        process.env.EXPO_PUBLIC_UPDATE_CHANNEL || "production",
+    },
+  },
+
   orientation: "default",
   icon: APP_ICON,
   primaryColor: "#0B3A75",

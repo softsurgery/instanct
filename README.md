@@ -26,8 +26,10 @@ Clients talk to one NestJS API. Shared libraries from [softsurgery-abstractions]
 │   ├── api-client/   # typed API client + React Query hooks (instanct)
 │   ├── i18n/         # shared translation resources (instanct)
 │   └── softsurgery-abstractions/   # git submodule (@softsurgery/*, nsa-*)
-├── infra/nginx/      # reverse proxy in front of the apps
-├── scripts/
+├── docs/             # runbooks and architecture notes
+├── infra/nginx/      # reverse proxy and reloadable blue/green upstreams
+├── scripts/          # deploy-slot.sh, remount-abstractions.sh
+├── docker-compose.blue-green.yml
 ├── package.json
 └── pnpm-workspace.yaml
 ```
@@ -86,16 +88,34 @@ Copy each app's `.env.example` to `.env` before running it. Seed the API databas
 pnpm --filter instanct-api seed:all
 ```
 
-## Docker
+## Docker & Deployment
 
 Images build from the repository root on Node 22. Compose runs the API, the web backoffice, and the landing site. The database and object storage are not part of these files; each service reads its own env file (`env/dev/` or `env/prod/`).
 
+### Local / Dev
+
 ```sh
 docker compose -f docker-compose.dev.yml up --build   # api :5005, web :3007, landing :3008
-docker compose up --build                              # api :5000, web :3000, landing :3001
 ```
 
 `python3 packages/softsurgery-abstractions/scripts/compose.py` is a menu for those stacks, plus nginx and Bugsink.
+
+### Production (Blue/Green Zero-Downtime)
+
+Production runs two alternating slots (`blue` and `green`) from [docker-compose.blue-green.yml](docker-compose.blue-green.yml), pulling prebuilt images from GHCR (`ghcr.io/softsurgery/instanct-{api,web,landing}:<TAG>`):
+
+- **Blue slot:** API `:5000`, web `:3000`, landing `:3001` (`infra/nginx/upstreams/blue-prod.conf`)
+- **Green slot:** API `:5010`, web `:3010`, landing `:3011` (`infra/nginx/upstreams/green-prod.conf`)
+
+Releases are built and pushed by [.github/workflows/build-push.yml](.github/workflows/build-push.yml) on `v*-D` (test/staging) and `v*-P` (production) tags. Deploy or roll back by running:
+
+```sh
+./scripts/deploy-slot.sh <TAG>
+```
+
+`deploy-slot.sh` starts the inactive slot, waits for health checks (`/api/app/health` → `200`, web/landing `< 500`), updates `infra/nginx/upstreams/active-prod.conf`, reloads `instanct_nginx`, drains in-flight requests, and tears down the previous slot. See the [Release & Blue/Green Deployment Runbook](docs/release-workflow-runbook.md) for full setup details.
+
+> The legacy single-slot `docker-compose.yml` (`api :5000`, `web :3000`, `landing :3001`, building locally) is superseded by the blue/green stack above.
 
 Start the reverse proxy on its own. It reaches the host apps through `host.docker.internal`:
 
@@ -111,7 +131,7 @@ api-dev.instanct.com     -> api     (localhost:5005)
 landing-dev.instanct.com -> landing (localhost:3008)
 ```
 
-Production upstreams in the same nginx config are web `:3000`, landing `:3001`, and API `:5000`.
+Production upstreams are routed through `infra/nginx/upstreams/active-prod.conf` (pointing to either `blue` or `green`).
 
 ## How a request moves
 
@@ -323,9 +343,19 @@ A backoffice screen follows one shape, visible in `Users` and the `*Portal` comp
 
 `AppProvider` (`@softsurgery/contexts`) receives `{ appType, api }`. The backoffice sets `appType: "admin"` so shared components know which resource tree to call. `ThemeProvider` is the same context on web and landing (`class` on `<html>`, default `light`). Mobile reads the theme from `usePreferencePersistStore` in `@softsurgery/hooks` and applies it with NativeWind.
 
+### Notifications & Blue/Green Cutover
+
+Notifications are persisted to MySQL and delivered via both Socket.IO (`/notifications`, `/chat`) and Expo remote push (`ExpoPushService`). When `REDIS_URL` is configured, `RedisIoAdapter` from `@softsurgery/nsa-redis` bridges Socket.IO emits across `blue`/`green` containers using the host Redis container (managed alongside MySQL and RustFS). Even without Redis, the API always dispatches remote push regardless of local socket state so notifications are never dropped during cutover.
+
+Optional environment variables in `env/prod/api.env`:
+
+- `EXPO_ACCESS_TOKEN`: Required only if Expo Enhanced Push Security is enabled on the project.
+- `REDIS_URL`: e.g. `redis://host.docker.internal:6379` to enable `RedisIoAdapter` for cross-instance live Socket.IO emits.
+
 ## Further reading
 
 - [API](apps/api/README.md), [runtime bindings](apps/api/docs/runtime-bindings.md), [triggers](apps/api/docs/database-triggers.md), [notifications](apps/api/docs/notifications.md)
 - [Web backoffice](apps/web/README.md)
 - [Mobile app](apps/mobile/README.md)
 - [Landing site](apps/landing/README.md)
+- [Release & Blue/Green Deployment Runbook](docs/release-workflow-runbook.md)

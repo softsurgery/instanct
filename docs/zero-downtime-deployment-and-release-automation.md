@@ -14,7 +14,7 @@ Each phase is self-contained and safe to adopt one micro-step at a time.
 | **Web & Landing (`apps/web`, `apps/landing`)** | Next.js standalone servers on ports `3000` and `3001` ([docker-compose.yml](../docker-compose.yml)) | Hardcoded `container_name` and host ports prevent running two versions side by side during cutover; browser tabs on older builds can hit `ChunkLoadError` if old container stops abruptly. |
 | **Nginx (`infra/nginx`)** | Proxies `api.instanct.com` (`5000`), `app.instanct.com` (`3000`), `instanct.com` (`3001`), `client.instanct.com` (`8081`) ([nginx.conf](../infra/nginx/nginx.conf), [https.conf](../infra/nginx/https.conf)) | Upstreams are static (`host.docker.internal:<port>`) inside `nginx.conf` with no blue/green upstream include file. |
 | **CI/CD (`.github/workflows`)** | [docker-ci.yml](../.github/workflows/docker-ci.yml) & [deploy-test.yml](../.github/workflows/deploy-test.yml) | Workflows reference lowercase `apps/api/dockerfile` / `apps/web/dockerfile` (actual files are `Dockerfile`); `deploy-test.yml` uses `docker save` + `scp` and calls `infra/ansible/playbooks/deploy.yml` which does not exist. |
-| **Mobile (`apps/mobile`)** | Expo 58 + EAS config ([eas.json](../apps/mobile/eas.json), [app.config.js](../apps/mobile/app.config.js)), `socket.io-client` ([socket.ts](../packages/softsurgery-abstractions/lib/src/socket.ts)) | No `expo-updates` / `runtimeVersion` / `channel` configured; no automated EAS workflow; no app-version enforcement against API updates. |
+| **Mobile (`apps/mobile`)** | Expo 58 + EAS config ([eas.json](../apps/mobile/eas.json), [app.config.js](../apps/mobile/app.config.js)), `socket.io-client` ([socket.ts](../packages/softsurgery-abstractions/lib/src/socket.ts)) | `expo-updates` configured to point at self-hosted `apps/api` OTA endpoints (`/api/updates/manifest`); native builds still use EAS Build / local builds. |
 
 ---
 
@@ -27,7 +27,7 @@ Adopt the phases in order; you can stop and ship to production after any phase:
 - **Phase 2 — Blue/Green Containers + Nginx Reload**: Run dual slots (`blue` / `green`) and switch traffic via `nginx -s reload` without dropping connected users.
 - **Phase 3 — Automated Registry-Based Release (API, Web, Landing)**: Push tagged images to GHCR and trigger `deploy-slot.sh` over SSH on version tags.
 - **Phase 4 — Connected Client Resilience (Web & Mobile)**: Handle Socket.IO reconnect resync, Next.js chunk skew, and mobile backward-compatibility / version gating.
-- **Phase 5 — Automated Mobile Releases (EAS Update & EAS Build/Submit)**: Ship JS-only fixes via OTA (`expo-updates`) and native builds automatically via EAS.
+- **Phase 5 — Automated Mobile Releases (Self-Hosted OTA + EAS Build/Submit)**: Ship JS-only fixes via self-hosted `expo-updates` served from `apps/api` (no EAS Update MAU limits) and native builds via EAS Build or local builds.
 
 ---
 
@@ -197,9 +197,24 @@ Because mobile users stay on older store binaries for days or weeks:
 
 ## Phase 5: Automate Mobile App Releases (`apps/mobile`)
 
+JS/TS-only fixes are delivered via **self-hosted OTA updates** served directly by `apps/api` (`UpdatesModule`, implementing the Expo Updates v1 protocol) — no EAS Update subscription or MAU caps. Native builds still use EAS Build (free tier: 15 iOS + 15 Android/month) or `eas build --local`.
+
 Your [eas.json](../apps/mobile/eas.json) already configures `appVersionSource: "remote"`, `development` / `preview` / `production` profiles, `autoIncrement: true`, and `submit.production`, and [app.config.js](../apps/mobile/app.config.js) already defines `extra.eas.projectId`.
 
-### Step 5.1 — Install and configure `expo-updates`
+### Step 5.1 — Self-hosted OTA endpoints in `apps/api` (`UpdatesModule`)
+`apps/api` exposes Expo Updates v1 endpoints under `/api/updates`:
+- `GET /api/updates/manifest` (`@Public()`) — reads `expo-platform`, `expo-runtime-version`, `expo-channel-name`, `expo-protocol-version`, and `expo-current-update-id`, and returns a JSON or `multipart/mixed` manifest (or `noUpdateAvailable` directive).
+- `GET /api/updates/assets` (`@Public()`) — serves immutable JS bundles and hashed assets from `EXPO_UPDATES_DIR/<channel>/<runtimeVersion>/releases/<releaseId>/`.
+- `PUT /api/updates/releases/:channel/:runtimeVersion/:releaseId/files?path=<relPath>` (protected by `EXPO_UPDATES_UPLOAD_TOKEN` via `x-updates-token` header) — uploads one file from `expo export`'s `dist/` directory. Fails closed (`503`) if `EXPO_UPDATES_UPLOAD_TOKEN` is unset.
+- `POST /api/updates/releases/:channel/:runtimeVersion/:releaseId/activate` (protected by `EXPO_UPDATES_UPLOAD_TOKEN`) — verifies `metadata.json` exists and atomically updates `latest.json` for that `(channel, runtimeVersion)`.
+
+Environment variables on `apps/api`:
+- `EXPO_UPDATES_DIR` (optional, default: `<cwd>/uploads/expo-updates`) — mount this as a **shared host volume** in `docker-compose.blue-green.yml` so both `blue` and `green` slots serve the same OTA bundles.
+- `EXPO_UPDATES_UPLOAD_TOKEN` (required to enable CI uploads).
+- `EXPO_UPDATES_PUBLIC_URL` (optional, e.g. `https://api.instanct.com`) — base URL used when building asset download links in the manifest; falls back to `APP_PUBLIC_URL` or the incoming request host.
+- `EXPO_UPDATES_PRIVATE_KEY` (optional PEM string) — if set, signs responses with RSA-SHA256 and sets the `expo-signature` header.
+
+### Step 5.2 — Install and configure `expo-updates` in `apps/mobile`
 1. Install `expo-updates` in `apps/mobile`:
    ```bash
    pnpm --filter instanct-mobile-app add expo-updates
@@ -210,32 +225,43 @@ Your [eas.json](../apps/mobile/eas.json) already configures `appVersionSource: "
      policy: "appVersion",
    },
    updates: {
-     url: "https://u.expo.dev/aaee4983-0da0-46f6-91d8-44bd838cc6ed",
+     url:
+       process.env.EXPO_PUBLIC_UPDATES_URL ||
+       "https://api.instanct.com/api/updates/manifest",
      checkAutomatically: "ON_LOAD",
      fallbackToCacheTimeout: 0,
+     requestHeaders: {
+       "expo-channel-name":
+         process.env.EXPO_PUBLIC_UPDATE_CHANNEL || "production",
+     },
    },
    ```
    - `fallbackToCacheTimeout: 0` + `ON_LOAD` downloads the JS bundle in the background and applies it on the **next app restart**, never interrupting an active user session.
+   - `policy: "appVersion"` ties OTA compatibility to `version` in `apps/mobile/package.json`. Bump `version` whenever you make native changes.
+3. In [apps/mobile/eas.json](../apps/mobile/eas.json), set `EXPO_PUBLIC_UPDATE_CHANNEL` (and optionally `EXPO_PUBLIC_UPDATES_URL`) under each build profile's `env` block (`development`, `preview`, `production`).
 
-### Step 5.2 — Add EAS Update channels to `eas.json`
-In [apps/mobile/eas.json](../apps/mobile/eas.json), add `"channel"` to each build profile:
-- `development`: `"channel": "development"`
-- `preview`: `"channel": "preview"`
-- `production`: `"channel": "production"`
+> **Note:** Existing installed binaries will not check your self-hosted endpoint until you ship **one** native build containing `expo-updates` and the updated `app.config.js`.
 
 ### Step 5.3 — Add a mobile release workflow (`.github/workflows/mobile-release.yml`)
-1. **Trigger** on mobile tags (`mobile-v*.*.*-D` for preview, `mobile-v*.*.*-P` for production) or manual `workflow_dispatch` with an input (`ota` vs `native`).
+1. **Trigger** on mobile tags (`mobile-v*.*.*-D` for preview, `mobile-v*.*.*-P` for production) or manual `workflow_dispatch` with an input (`ota` vs `native`) and environment (`preview` vs `production`).
 2. **Pre-flight checks**:
    ```bash
    pnpm --filter instanct-mobile-app check-types
-   pnpm --filter instanct-mobile-app lint
+   pnpm --filter instanct-mobile-app exec expo lint
    ```
-3. **Authenticate** with `expo/expo-github-action@v8` using `EXPO_TOKEN` in GitHub Secrets.
-4. **Select release track**:
-   - **JS/TS-only changes (OTA)**:
-     - Preview (`*-D`): `eas update --branch preview --auto --non-interactive`
-     - Production (`*-P`): `eas update --branch production --auto --non-interactive`
+3. **Select release track**:
+   - **JS/TS-only changes (Self-Hosted OTA)**:
+     ```bash
+     cd apps/mobile && npx expo export --platform all --output-dir dist
+     node scripts/publish-mobile-ota.mjs \
+       --dist apps/mobile/dist \
+       --channel "$CHANNEL" \
+       --runtime-version "$RUNTIME_VERSION" \
+       --api-url "$UPDATES_API_URL"
+     ```
+     Uses `EXPO_UPDATES_UPLOAD_TOKEN` from GitHub Secrets (no `EXPO_TOKEN` needed for OTA).
    - **Native changes** (`ios/`, `android/`, native dependencies in `package.json`, or plugins in `app.config.js`):
+     - Authenticate with `expo/expo-github-action@v8` using `EXPO_TOKEN` in GitHub Secrets.
      - Preview (`*-D`): `eas build --platform all --profile preview --non-interactive`
      - Production (`*-P`): `eas build --platform all --profile production --auto-submit --non-interactive`
 
@@ -250,4 +276,20 @@ Before declaring each phase complete, verify:
 - [ ] **Phase 2**: Deploying `green` while a WebSocket client is connected to `blue` keeps the client alive until drain, then seamlessly reconnects it to `green` with zero `502` responses.
 - [ ] **Phase 3**: Pushing a `*.*.*-D` tag builds, pushes to GHCR, and runs `deploy-slot.sh` end-to-end; failing the healthcheck leaves the active slot untouched.
 - [ ] **Phase 4**: Reconnected `web` and `mobile` clients re-sync unread counts/presence; `mobile` displays update prompt when `minSupportedVersion` is bumped.
-- [ ] **Phase 5**: `eas update --branch preview` delivers an OTA bundle to a preview build and applies cleanly on next app restart without interrupting an active session.
+- [ ] **Phase 5**: Publishing via `scripts/publish-mobile-ota.mjs` makes `GET /api/updates/manifest` return a valid manifest for the target `channel` / `runtimeVersion` / `platform`, and a preview build applies the OTA bundle cleanly on next app restart without interrupting an active session.
+
+---
+
+## 4. Multi-Instance Notification & Push Resilience
+
+- **Shared Redis Socket.IO adapter (`@softsurgery/nsa-redis`):**
+  - Implemented as an abstract shared package in `packages/softsurgery-abstractions/nsa-redis` (`RedisIoAdapter`, wrapping `@socket.io/redis-adapter` and `redis`).
+  - Enabled automatically in `apps/api/src/main.ts` when `REDIS_URL` is set; if unset or unreachable at startup, the API logs a warning and falls back cleanly to the default in-memory adapter.
+  - Redis runs as a host container alongside MySQL and RustFS (commented template entries exist in `docker-compose.yml` and `docker-compose.dev.yml`), reachable from both `blue` and `green` via `host.docker.internal:6379`.
+- **Push fallback guarantee:**
+  - Both `NotificationGateway.notifyUser()` and `ChatGateway.sendChatPushIfOffline()` always persist to MySQL and dispatch Expo remote push regardless of local socket presence.
+  - On reconnect and when `AppState` returns to `"active"`, mobile clients invalidate unread counts and notification lists from MySQL so UI counts and OS badges converge immediately.
+  - Client-side deduplication (`markNotificationPresented` / `wasNotificationRecentlyPresented`, 30s TTL) prevents duplicate banners when both push and live socket events arrive.
+- **Optional env vars (`env/prod/api.env`):**
+  - `EXPO_ACCESS_TOKEN`: Enable when Expo Enhanced Push Security is turned on.
+  - `REDIS_URL`: e.g. `redis://host.docker.internal:6379` to activate `RedisIoAdapter`.

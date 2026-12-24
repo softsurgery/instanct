@@ -11,10 +11,13 @@ import { SessionProvider } from "next-auth/react";
 import { AuthTokenSync } from "@/components/auth/AuthTokenSync";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiProvider, AppProvider, ThemeProvider } from "@softsurgery/contexts";
+import { ChunkSkewGuard } from "@softsurgery/components";
 import { api } from "@/lib/api";
 
 const inter = { className: "font-inter" };
 const queryClient = new QueryClient();
+const apiBaseUrl = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "");
+const versionUrl = apiBaseUrl ? `${apiBaseUrl}/app/version` : undefined;
 
 const App = ({
   Component,
@@ -57,12 +60,14 @@ const App = ({
               disableTransitionOnChange
             >
               <AppProvider value={{ appType: "admin", api }}>
-                <Application
-                  Component={Component}
-                  pageProps={pageProps}
-                  className={inter.className}
-                  router={router}
-                />
+                <ChunkSkewGuard versionUrl={versionUrl}>
+                  <Application
+                    Component={Component}
+                    pageProps={pageProps}
+                    className={inter.className}
+                    router={router}
+                  />
+                </ChunkSkewGuard>
               </AppProvider>
             </ThemeProvider>
           </ApiProvider>

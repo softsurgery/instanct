@@ -3,6 +3,11 @@ import { useCurrentUser } from "@softsurgery/um";
 import { identifyUser } from "@softsurgery/um";
 import { router } from "expo-router";
 import { clearAllImageCache, getAppVersionInfo } from "@softsurgery/mobile-lib";
+import { isVersionOutdated, useDebounce } from "@softsurgery/lib";
+import {
+  useApplicationVersionCheck,
+  useVersionPersistStore,
+} from "@softsurgery/mobile-hooks";
 import { version as appPackageVersion } from "~/package.json";
 import { ChevronRight, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -25,6 +30,7 @@ import { Separator, Switch, Text } from "@softsurgery/mobile-ui";
 import {
   useAppConfig,
   useLayoutConfig,
+  useLoader,
   useMonitorConfig,
 } from "@softsurgery/contexts";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
@@ -47,9 +53,17 @@ export const SettingsPortal = ({ className }: SettingsPortalProps) => {
   const api = useApi();
   const queryClient = useQueryClient();
   const { t: tSettings } = useTranslation("settings");
-  const { installedVersion } = React.useMemo(
+  const { installedVersion, platform } = React.useMemo(
     () => getAppVersionInfo(appPackageVersion),
     [],
+  );
+  const { refetchPolicy } = useApplicationVersionCheck();
+  const { setLoading } = useLoader();
+  const [isCheckingUpdates, setIsCheckingUpdates] = React.useState(false);
+  const [checkUpdateTrigger, setCheckUpdateTrigger] = React.useState(0);
+  const { value: debouncedCheckTrigger } = useDebounce(
+    checkUpdateTrigger,
+    2000,
   );
   const { enabled: monitorEnabled, setEnabled: setMonitorEnabled } =
     useMonitorConfig();
@@ -110,6 +124,80 @@ export const SettingsPortal = ({ className }: SettingsPortalProps) => {
     deleteAccountSheetRef.current?.show();
   };
 
+  const handleCheckForUpdates = React.useCallback(async () => {
+    if (isCheckingUpdates) return;
+    setIsCheckingUpdates(true);
+    setLoading(true);
+
+    try {
+      useVersionPersistStore.getState().dismissSoftUpdate(null);
+      const nextPolicy = await refetchPolicy();
+
+      if (!nextPolicy) {
+        toast.error(
+          tSettings(
+            "settings.info-legal.screens.check-updates.error",
+            "Unable to check for updates. Please try again.",
+          ),
+        );
+        return;
+      }
+
+      const platformPolicy =
+        platform === "ios"
+          ? nextPolicy.ios
+          : platform === "android"
+            ? nextPolicy.android
+            : null;
+
+      const latest = platformPolicy?.latestVersion?.trim();
+      const min = platformPolicy?.minVersion?.trim();
+      const hasUpdate =
+        (!!min && isVersionOutdated(installedVersion, min)) ||
+        (!!latest && isVersionOutdated(installedVersion, latest));
+
+      if (!hasUpdate) {
+        toast.success(
+          tSettings(
+            "settings.info-legal.screens.check-updates.upToDate",
+            "You're up to date",
+          ),
+          {
+            description: tSettings(
+              "settings.info-legal.screens.check-updates.upToDateDescription",
+              {
+                version: installedVersion,
+                defaultValue: `Version ${installedVersion} is the latest version.`,
+              },
+            ),
+          },
+        );
+      }
+    } finally {
+      setIsCheckingUpdates(false);
+      setLoading(false);
+    }
+  }, [
+    isCheckingUpdates,
+    setLoading,
+    refetchPolicy,
+    tSettings,
+    platform,
+    installedVersion,
+  ]);
+
+  const lastHandledCheckRef = React.useRef(0);
+  React.useEffect(() => {
+    if (
+      debouncedCheckTrigger === 0 ||
+      debouncedCheckTrigger === lastHandledCheckRef.current
+    ) {
+      return;
+    }
+    lastHandledCheckRef.current = debouncedCheckTrigger;
+    void handleCheckForUpdates();
+  }, [debouncedCheckTrigger, handleCheckForUpdates]);
+
   const settingsSections: SettingsSection[] = [
     {
       key: "account",
@@ -159,6 +247,22 @@ export const SettingsPortal = ({ className }: SettingsPortalProps) => {
           ),
           rightIcon: ChevronRight,
           onPress: () => router.push("/main/settings/theme"),
+        },
+        {
+          className: "p-1 px-4 mt-1",
+          title: tSettings(
+            "settings.info-legal.screens.check-updates.title",
+            "Check for Updates",
+          ),
+          description: tSettings(
+            "settings.info-legal.screens.check-updates.description",
+            "Check if a newer version of Instanct is available",
+          ),
+          disabled: isCheckingUpdates,
+          onPress: () => {
+            setLoading(true);
+            setCheckUpdateTrigger((prev) => prev + 1);
+          },
         },
       ],
       showOnDevelopment: false,
@@ -303,7 +407,9 @@ export const SettingsPortal = ({ className }: SettingsPortalProps) => {
         {
           className: "p-1 px-4 mt-1",
           title: tSettings("settings.session.actions.sign-out"),
-          description: tSettings("settings.session.actions.sign-out-description"),
+          description: tSettings(
+            "settings.session.actions.sign-out-description",
+          ),
           rightIcon: ChevronRight,
           onPress: logout,
         },

@@ -55,7 +55,7 @@ import {
   useWebThemeSync,
   useVersionPersistStore,
 } from "@softsurgery/mobile-hooks";
-import { ForceUpdateGate } from "@/components/version/ForceUpdateGate";
+import { UpdateGate } from "@/components/version/UpdateGate";
 import { AppMonitorOverlay } from "@/components/monitor/AppMonitorOverlay";
 import { setAndroidNavigationBar } from "@softsurgery/mobile-components/lib/android-navigation-bar";
 import {
@@ -265,7 +265,7 @@ function RootLayoutContent({
           />
           <PortalHost />
           <VideoThumbnailGeneratorHost />
-          <ForceUpdateGate />
+          <UpdateGate />
           <AppMonitorOverlay />
         </View>
       </GestureHandlerRootView>
