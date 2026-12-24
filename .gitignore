@@ -49,5 +49,8 @@ expo-env.d.ts
 .DS_Store
 *.pem
 
+# Generated Nginx blue/green active upstream state
+infra/nginx/upstreams/active-prod.conf
+
 #python
 *.pyc
