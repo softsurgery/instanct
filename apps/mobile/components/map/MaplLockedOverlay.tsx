@@ -7,7 +7,6 @@ import {
 } from "@softsurgery/mobile-hooks";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { Map } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import Animated, {
@@ -17,8 +16,6 @@ import Animated, {
   withDelay,
   withTiming,
 } from "react-native-reanimated";
-import { RadarRing } from "@softsurgery/mobile-components";
-import { Icon } from "@softsurgery/mobile-ui";
 
 interface MapLockedOverlayProps {
   className?: string;
@@ -45,14 +42,12 @@ const useReveal = (delay: number) => {
 export const MapLockedOverlay = ({
   className,
   blurRadius = 5,
-  isActive = true,
 }: MapLockedOverlayProps) => {
   const { isLandscape } = useScreenOrientation();
   const { t } = useTranslation("common");
   const { palette, colorScheme } = useColorPalette();
 
   const bg = hslToHex(palette.background);
-  const primary = hslToHex(palette.primary);
 
   // staggered entrance
   const iconReveal = useReveal(0);
@@ -115,20 +110,25 @@ export const MapLockedOverlay = ({
               : "max-w-sm flex-col",
           )}
         >
-          {/* Radar + lock */}
+          {/* Icon */}
           <Animated.View
             style={iconReveal}
             className={cn(
               "items-center justify-center",
-              isLandscape ? "h-24 w-24" : "mb-8 h-32 w-32",
+              isLandscape ? "" : "mb-6",
             )}
           >
-            <RadarRing delay={0} color={primary} isActive={isActive} />
-            <RadarRing delay={950} color={primary} isActive={isActive} />
-            <RadarRing delay={1900} color={primary} isActive={isActive} />
-
-            <View className="h-16 w-16 items-center justify-center">
-              <Icon as={Map} size={isLandscape ? 28 : 32} />
+            <View
+              className={cn(
+                "overflow-hidden rounded-2xl border border-border shadow-md",
+                isLandscape ? "h-20 w-20" : "h-24 w-24",
+              )}
+            >
+              <Image
+                source={require("@/assets/images/map-locked-icon.png")}
+                resizeMode="cover"
+                style={{ width: "100%", height: "100%" }}
+              />
             </View>
           </Animated.View>
 
