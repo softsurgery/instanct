@@ -41,6 +41,17 @@ echo "    Ports: api=$T_API web=$T_WEB landing=$T_LANDING"
 echo "==> Pulling images for $TARGET_PROJECT..."
 IMAGE_TAG="$TAG" docker compose -p "$TARGET_PROJECT" -f "$COMPOSE_FILE" pull
 
+echo "==> Ensuring OTA updates directory is writable by container user (1001:1001)..."
+EXPO_UPDATES_DIR_HOST="${EXPO_UPDATES_HOST_DIR:-$ROOT_DIR/data/expo-updates}"
+mkdir -p "$EXPO_UPDATES_DIR_HOST"
+if [[ "$(id -u)" -eq 0 ]]; then
+  chown -R 1001:1001 "$EXPO_UPDATES_DIR_HOST"
+elif [[ "$(stat -c '%u:%g' "$EXPO_UPDATES_DIR_HOST" 2>/dev/null || echo '')" != "1001:1001" ]]; then
+  chown -R 1001:1001 "$EXPO_UPDATES_DIR_HOST" 2>/dev/null \
+    || sudo -n chown -R 1001:1001 "$EXPO_UPDATES_DIR_HOST" 2>/dev/null \
+    || echo "WARNING: Could not chown $EXPO_UPDATES_DIR_HOST to 1001:1001; ensure it is writable by UID/GID 1001:1001" >&2
+fi
+
 echo "==> Starting $TARGET_PROJECT..."
 IMAGE_TAG="$TAG" API_PORT="$T_API" WEB_PORT="$T_WEB" LANDING_PORT="$T_LANDING" \
   docker compose -p "$TARGET_PROJECT" -f "$COMPOSE_FILE" up -d
