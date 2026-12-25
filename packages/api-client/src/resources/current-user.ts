@@ -73,10 +73,21 @@ export function createCurrentUserResource(http: AxiosInstance) {
     return response.data;
   };
 
+  const updateIndustries = async (
+    industries: number[],
+  ): Promise<ResponseUserDto> => {
+    const response = await http.put<ResponseUserDto>(
+      `/current-user/industries`,
+      { industries },
+    );
+    return response.data;
+  };
+
   return {
     find,
     update,
     updateCover,
+    updateIndustries,
     remove,
     getMapConfiguration,
     updateMapConfiguration,

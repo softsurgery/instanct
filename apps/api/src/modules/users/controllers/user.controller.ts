@@ -24,7 +24,6 @@ import { UserService } from '../services/user.service';
 import { ResponseUserDto } from '../dtos/user/response-user.dto';
 import { CreateUserDto } from '../dtos/user/create-user.dto';
 import { UpdateUserDto } from '../dtos/user/update-user.dto';
-import { UpdateUserIndustriesDto } from '../dtos/user/update-user-industries.dto';
 import { UserConfigurationService } from '../services/user-configuration.service';
 import { UpdateUserMapConfigurationDto } from '../dtos/configurations/update-map-configuration.dto';
 import { ResponseConfigurationNamespaceDto } from '@softsurgery/nsa-configurations/dtos/namespace/response-configuration-namespace.dto';
@@ -127,24 +126,6 @@ export class UserController {
       targetName: identifyUser(user as unknown as AbstractUserEntity),
     };
     return user;
-  }
-
-  @Put('/industries/:id')
-  @LogEvent(EventType.USER_UPDATE)
-  async updateIndustries(
-    @Param('id') id: string,
-    @Body() updateUserIndustriesDto: UpdateUserIndustriesDto,
-    @Request() req: AdvancedRequest,
-  ): Promise<ResponseUserDto | null> {
-    const user = await this.userService.updateIndustries(
-      id,
-      updateUserIndustriesDto.industries,
-    );
-    req.logInfo = {
-      targetUserId: id,
-      targetName: identifyUser(user),
-    };
-    return toDto(ResponseUserDto, user);
   }
 
   @Put('/current')

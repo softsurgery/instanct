@@ -62,7 +62,7 @@ export const IndustriesManagement = ({
   const { mutate: updateIndustries, isPending: isMutationPending } =
     useMutation({
       mutationFn: async (industryIds: number[]) =>
-        api.admin.user.updateIndustries(userId, industryIds),
+        api.currentUser.updateIndustries(industryIds),
       onSuccess: () => {
         queryClient.invalidateQueries({
           queryKey: ["user", userId],

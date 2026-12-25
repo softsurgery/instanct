@@ -97,7 +97,7 @@ export const Industries = ({ className, userId }: IndustriesProps) => {
   const { mutate: updateIndustries, isPending: isMutationPending } =
     useMutation({
       mutationFn: async (industryIds: number[]) =>
-        api.admin.user.updateIndustries(userId, industryIds),
+        api.currentUser.updateIndustries(industryIds),
       onSuccess: () => {
         toast.success(
           t(
