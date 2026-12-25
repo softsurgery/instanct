@@ -25,9 +25,13 @@ import { UserService } from 'src/modules/users/services/user.service';
 import { identifyUser } from '@softsurgery/nsa-um/utils/identify-user';
 import { UserEntity } from 'src/modules/users/entities/user.entity';
 import { RequestEvent } from '../enums/request-event.enum';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import { Roles } from '@softsurgery/nsa-auth/utils/permissions-strategy';
+import { assertOwnerOrAdmin } from '@softsurgery/nsa-auth/utils/ownership';
 
 @ApiTags('request-workflow')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin, BasicRoles.User)
 @UseInterceptors(ClassSerializerInterceptor)
 @UseInterceptors(LogInterceptor)
 @UseInterceptors(NotificationInterceptor)
@@ -45,8 +49,20 @@ export class RequestWorkflowController {
   @Get(':id')
   async findOneById(
     @Param('id') id: number,
+    @Request() req: AdvancedRequest,
     @Query('join') join?: string,
   ): Promise<ResponseRequestWorkflowDto | null> {
+    const request = await this.requestService.findOneById(
+      id,
+      'session,receivers',
+    );
+    if (request) {
+      assertOwnerOrAdmin(req, [
+        request.session?.userId,
+        request.session?.user?.id,
+        ...(request.receivers?.map((receiver) => receiver.id) ?? []),
+      ]);
+    }
     return toDto(
       ResponseRequestWorkflowDto,
       await this.requestWorkflowService.findOneById(id, join),
@@ -62,25 +78,30 @@ export class RequestWorkflowController {
     @Body() updateRequestStatusDto: UpdateRequestStatusDto,
     @Request() req: AdvancedRequest,
   ): Promise<ResponseRequestWorkflowDto> {
+    const request = await this.requestService.findOneById(
+      id,
+      'session.user,receivers',
+    );
+    const senderId = request?.session?.user?.id ?? request?.session?.userId;
+    const receiverIds =
+      request?.receivers?.map((receiver) => receiver.id) ?? [];
+
+    if (request) {
+      assertOwnerOrAdmin(req, [senderId, ...receiverIds]);
+    }
+
     const updatedRequest = await this.requestWorkflowService.next(
       id,
       updateRequestStatusDto.event,
       updateRequestStatusDto.cancelReason,
     );
 
-    const request = await this.requestService.findOneById(
-      id,
-      'session.user,receivers',
-    );
     const currentUser = (await this.userService.findOneById(
       req.user!.sub,
     )) as UserEntity;
-    const senderId = request?.session?.user?.id;
     const isSender = senderId === req.user!.sub;
     const recipientIds = isSender
-      ? (request?.receivers?.map((receiver) => receiver.id) ?? []).filter(
-          (uid) => uid !== req.user!.sub,
-        )
+      ? receiverIds.filter((uid) => uid !== req.user!.sub)
       : senderId
         ? [senderId]
         : [];

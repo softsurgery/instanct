@@ -28,9 +28,12 @@ import { ResponseUserBookmarkDto } from '../dtos/user-bookmark/response-user-boo
 import { IQueryObject } from '@softsurgery/nsa-database';
 import { PageDto } from '@softsurgery/nsa-database';
 import { identifyUser } from '@softsurgery/nsa-um/utils/identify-user';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import { Roles } from '@softsurgery/nsa-auth/utils/permissions-strategy';
 
 @ApiTags('current-user')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin, BasicRoles.User)
 @UseInterceptors(ClassSerializerInterceptor)
 @UseInterceptors(LogInterceptor)
 @Controller({

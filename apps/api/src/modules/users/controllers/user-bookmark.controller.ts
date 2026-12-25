@@ -18,9 +18,12 @@ import { ResponseUserBookmarkDto } from '../dtos/user-bookmark/response-user-boo
 import { toDto } from '@softsurgery/nsa-database';
 import { UserService } from '../services/user.service';
 import { identifyUser } from '@softsurgery/nsa-um/utils/identify-user';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import { Roles } from '@softsurgery/nsa-auth/utils/permissions-strategy';
 
 @ApiTags('user-bookmark')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin, BasicRoles.User)
 @UseInterceptors(ClassSerializerInterceptor)
 @UseInterceptors(LogInterceptor)
 @Controller({

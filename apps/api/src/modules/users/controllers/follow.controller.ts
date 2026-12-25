@@ -14,9 +14,12 @@ import { AdvancedRequest } from '@softsurgery/nsa-helpers/http';
 import { EventType } from 'src/app/enums/event-type.enum';
 import { LogEvent } from '@softsurgery/nsa-logger/decorators/log-event.decorator';
 import { identifyUser } from '@softsurgery/nsa-um/utils/identify-user';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import { Roles } from '@softsurgery/nsa-auth/utils/permissions-strategy';
 
 @ApiTags('follow')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin, BasicRoles.User)
 @UseInterceptors(ClassSerializerInterceptor)
 @Controller({
   version: '1',

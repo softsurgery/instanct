@@ -13,10 +13,14 @@ import { ConnectExperimentalGeolocationUserDto } from '../dtos/experimental/conn
 import { UpdateExperimentalGeolocationFlagsDto } from '../dtos/experimental/update-experimental-geolocation-flags.dto';
 import { UpdateExperimentalGeolocationUserLocationDto } from '../dtos/experimental/update-experimental-geolocation-user-location.dto';
 import { UpdateExperimentalGeolocationUserObjectivesDto } from '../dtos/experimental/update-experimental-geolocation-user-objectives.dto';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import { BasicPermissions } from 'src/app/enums/basic-permissions.enum';
+import { Permissions, Roles } from '@softsurgery/nsa-auth/utils/permissions-strategy';
 import { ExperimentalGeolocationService } from '../services/experimental-geolocation.service';
 
 @ApiTags('experimental-geolocation')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin)
 @UseInterceptors(ClassSerializerInterceptor)
 @Controller({
   version: '1',
@@ -28,16 +32,19 @@ export class ExperimentalGeolocationController {
   ) {}
 
   @Get()
+  @Permissions(BasicPermissions.READ_EXPERIMENTAL_MAP)
   async getState() {
     return this.experimentalGeolocationService.getState();
   }
 
   @Put('flags')
+  @Permissions(BasicPermissions.UPDATE_EXPERIMENTAL_MAP)
   async updateFlags(@Body() dto: UpdateExperimentalGeolocationFlagsDto) {
     return this.experimentalGeolocationService.updateFlags(dto);
   }
 
   @Post('users/:userId/connect')
+  @Permissions(BasicPermissions.UPDATE_EXPERIMENTAL_MAP)
   async connectUser(
     @Param('userId') userId: string,
     @Body() dto: ConnectExperimentalGeolocationUserDto,
@@ -46,11 +53,13 @@ export class ExperimentalGeolocationController {
   }
 
   @Post('users/:userId/disconnect')
+  @Permissions(BasicPermissions.UPDATE_EXPERIMENTAL_MAP)
   async disconnectUser(@Param('userId') userId: string) {
     return this.experimentalGeolocationService.disconnectUser(userId);
   }
 
   @Put('users/:userId/location')
+  @Permissions(BasicPermissions.UPDATE_EXPERIMENTAL_MAP)
   async updateUserLocation(
     @Param('userId') userId: string,
     @Body() dto: UpdateExperimentalGeolocationUserLocationDto,
@@ -63,6 +72,7 @@ export class ExperimentalGeolocationController {
   }
 
   @Put('users/:userId/objectives')
+  @Permissions(BasicPermissions.UPDATE_EXPERIMENTAL_MAP)
   async updateUserObjectives(
     @Param('userId') userId: string,
     @Body() dto: UpdateExperimentalGeolocationUserObjectivesDto,

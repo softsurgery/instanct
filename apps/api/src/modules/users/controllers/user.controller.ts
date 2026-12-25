@@ -30,9 +30,16 @@ import { ResponseConfigurationNamespaceDto } from '@softsurgery/nsa-configuratio
 import { Public } from '@softsurgery/nsa-auth/utils/public-strategy';
 import { identifyUser } from '@softsurgery/nsa-um/utils/identify-user';
 import { AbstractUserEntity } from '@softsurgery/nsa-um/entities/abstract-user.entity';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import { BasicPermissions } from 'src/app/enums/basic-permissions.enum';
+import {
+  Permissions,
+  Roles,
+} from '@softsurgery/nsa-auth/utils/permissions-strategy';
 
 @ApiTags('user')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin)
 @UseInterceptors(ClassSerializerInterceptor)
 @UseInterceptors(LogInterceptor)
 @Controller({
@@ -46,6 +53,7 @@ export class UserController {
   ) {}
 
   @Get()
+  @Permissions(BasicPermissions.READ_USER)
   async findOne(@Query() query: IQueryObject): Promise<ResponseUserDto | null> {
     return toDto(
       ResponseUserDto,
@@ -54,6 +62,7 @@ export class UserController {
   }
 
   @Get('list')
+  @Permissions(BasicPermissions.READ_USER)
   @ApiPaginatedResponse(ResponseUserDto)
   async findAllPaginated(
     @Query() query: IQueryObject,
@@ -63,6 +72,7 @@ export class UserController {
   }
 
   @Get('all')
+  @Permissions(BasicPermissions.READ_USER)
   async findAll(@Query() options: IQueryObject): Promise<ResponseUserDto[]> {
     const users = await this.userService.findAll(options);
     return toDtoArray(ResponseUserDto, users);
@@ -88,6 +98,7 @@ export class UserController {
   }
 
   @Get('configurations/maps/:id')
+  @Permissions(BasicPermissions.READ_USER)
   async getMapConfiguration(
     @Param('id') id: string,
   ): Promise<ResponseConfigurationNamespaceDto | null> {
@@ -98,6 +109,7 @@ export class UserController {
   }
 
   @Get(':id')
+  @Permissions(BasicPermissions.READ_USER)
   async findCurrentUser(
     @Param('id') id: string,
     @Query() query: Pick<IQueryObject, 'join'>,
@@ -107,11 +119,13 @@ export class UserController {
   }
 
   @Get('/industries/:id')
+  @Permissions(BasicPermissions.READ_USER)
   async getIndustries(@Param('id') id: string): Promise<number[]> {
     return this.userService.getIndustries(id);
   }
 
   @Post()
+  @Permissions(BasicPermissions.CREATE_USER)
   @LogEvent(EventType.USER_CREATE)
   async create(
     @Body() createUserDto: CreateUserDto,
@@ -129,6 +143,7 @@ export class UserController {
   }
 
   @Put('/current')
+  @Permissions(BasicPermissions.UPDATE_USER)
   @LogEvent(EventType.USER_UPDATE)
   async updateCurrentUser(
     @Body() updateUserDto: UpdateUserDto,
@@ -146,6 +161,7 @@ export class UserController {
   }
 
   @Put(':id')
+  @Permissions(BasicPermissions.UPDATE_USER)
   @LogEvent(EventType.USER_UPDATE)
   async update(
     @Param('id') id: string,
@@ -161,6 +177,7 @@ export class UserController {
   }
 
   @Put('/activate/:id')
+  @Permissions(BasicPermissions.ACTIVATE_USER)
   @LogEvent(EventType.USER_ACTIVATE)
   async activate(
     @Param('id') id: string,
@@ -175,6 +192,7 @@ export class UserController {
   }
 
   @Put('/deactivate/:id')
+  @Permissions(BasicPermissions.DEACTIVATE_USER)
   @LogEvent(EventType.USER_DEACTIVATE)
   async deactivate(
     @Param('id') id: string,
@@ -189,6 +207,7 @@ export class UserController {
   }
 
   @Put('/approve/:id')
+  @Permissions(BasicPermissions.UPDATE_USER)
   @LogEvent(EventType.USER_APPROVE)
   async approve(
     @Param('id') id: string,
@@ -203,6 +222,7 @@ export class UserController {
   }
 
   @Put('/disapprove/:id')
+  @Permissions(BasicPermissions.UPDATE_USER)
   @LogEvent(EventType.USER_DISAPPROVE)
   async disapprove(
     @Param('id') id: string,
@@ -217,6 +237,7 @@ export class UserController {
   }
 
   @Put('/configuration/maps/:id')
+  @Permissions(BasicPermissions.UPDATE_USER)
   @LogEvent(EventType.USER_UPDATE)
   async updateMapConfiguration(
     @Param('id') id: string,
@@ -237,6 +258,7 @@ export class UserController {
   }
 
   @Delete('destroy/:id')
+  @Permissions(BasicPermissions.DESTROY_USER)
   @LogEvent(EventType.USER_DELETE)
   async destroy(
     @Param('id') id: string,
@@ -251,6 +273,7 @@ export class UserController {
   }
 
   @Delete(':id')
+  @Permissions(BasicPermissions.DELETE_USER)
   @LogEvent(EventType.USER_DELETE)
   async delete(
     @Param('id') id: string,

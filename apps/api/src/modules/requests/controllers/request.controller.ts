@@ -29,9 +29,14 @@ import { NotificationType } from 'src/app/enums/notification-type.enum';
 import { UserService } from 'src/modules/users/services/user.service';
 import { identifyUser } from '@softsurgery/nsa-um/utils/identify-user';
 import { UserEntity } from 'src/modules/users/entities/user.entity';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import { BasicPermissions } from 'src/app/enums/basic-permissions.enum';
+import { Permissions, Roles } from '@softsurgery/nsa-auth/utils/permissions-strategy';
+import { assertOwnerOrAdmin } from '@softsurgery/nsa-auth/utils/ownership';
 
 @ApiTags('requests')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin, BasicRoles.User)
 @UseInterceptors(ClassSerializerInterceptor)
 @UseInterceptors(LogInterceptor)
 @UseInterceptors(NotificationInterceptor)
@@ -46,6 +51,8 @@ export class RequestController {
   ) {}
 
   @Get('/list')
+  @Roles(BasicRoles.Admin)
+  @Permissions(BasicPermissions.READ_REQUEST)
   @ApiPaginatedResponse(ResponseRequestDto)
   async findAllPaginated(
     @Query() query: IQueryObject,
@@ -58,6 +65,8 @@ export class RequestController {
   }
 
   @Get('/all')
+  @Roles(BasicRoles.Admin)
+  @Permissions(BasicPermissions.READ_REQUEST)
   async findAll(@Query() query: IQueryObject): Promise<ResponseRequestDto[]> {
     const requests = await this.requestService.findAll(query);
     return toDtoArray(ResponseRequestDto, requests);
@@ -103,8 +112,20 @@ export class RequestController {
   async findOneById(
     @Param('id') id: string,
     @Query() query: IQueryObject,
+    @Request() req: AdvancedRequest,
   ): Promise<ResponseRequestDto | null> {
     const request = await this.requestService.findOneById(id, query.join);
+    if (request) {
+      const participants = await this.requestService.findOneById(
+        id,
+        'session,receivers',
+      );
+      assertOwnerOrAdmin(req, [
+        participants?.session?.userId,
+        participants?.session?.user?.id,
+        ...(participants?.receivers?.map((receiver) => receiver.id) ?? []),
+      ]);
+    }
     return toDto(ResponseRequestDto, request);
   }
 

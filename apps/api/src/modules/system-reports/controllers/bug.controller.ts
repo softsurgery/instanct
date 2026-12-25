@@ -25,9 +25,16 @@ import { CreateBugDto } from '../dtos/bug/create-bug.dto';
 import { UpdateBugDto } from '../dtos/bug/update-bug.dto';
 import { BugStatus } from '../enums/bug-status.enum';
 import { AdvancedRequest } from '@softsurgery/nsa-helpers/http';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import { BasicPermissions } from 'src/app/enums/basic-permissions.enum';
+import {
+  Permissions,
+  Roles,
+} from '@softsurgery/nsa-auth/utils/permissions-strategy';
 
 @ApiTags('bug')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin, BasicRoles.User)
 @UseInterceptors(ClassSerializerInterceptor)
 @UseInterceptors(LogInterceptor)
 @Controller({
@@ -108,6 +115,8 @@ export class BugController {
   }
 
   @Patch(':id/status')
+  @Roles(BasicRoles.Admin)
+  @Permissions(BasicPermissions.UPDATE_BUG)
   async updateStatus(
     @Param('id') id: string,
     @Body('status') status: BugStatus,

@@ -20,9 +20,16 @@ import { AdvancedRequest } from '@softsurgery/nsa-helpers/http';
 import { ResponseEducationDto } from '../dtos/education/response-education.dto';
 import { CreateEducationDto } from '../dtos/education/create-education.dto';
 import { UpdateEducationDto } from '../dtos/education/update-education.dto';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import {
+  AllowSelf,
+  Roles,
+} from '@softsurgery/nsa-auth/utils/permissions-strategy';
+import { assertOwnerOrAdmin } from '@softsurgery/nsa-auth/utils/ownership';
 
 @ApiTags('education')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin, BasicRoles.User)
 @UseInterceptors(ClassSerializerInterceptor)
 @UseInterceptors(LogInterceptor)
 @Controller({
@@ -43,6 +50,8 @@ export class EducationController {
   }
 
   @Post('/user/:id')
+  @Roles(BasicRoles.Admin)
+  @AllowSelf({ param: 'id', source: 'params' })
   @LogEvent(EventType.USER_ADD_EDUCATION)
   async addEducation(
     @Param('id') id: string,
@@ -67,6 +76,10 @@ export class EducationController {
     @Body() updateEducationDto: UpdateEducationDto,
     @Req() request: AdvancedRequest,
   ): Promise<ResponseEducationDto> {
+    const existing = await this.educationService.findOneById(id);
+    if (existing) {
+      assertOwnerOrAdmin(request, existing.userId);
+    }
     const education = await this.educationService.updateEducation(
       id,
       updateEducationDto,
@@ -84,6 +97,10 @@ export class EducationController {
     @Param('id') id: number,
     @Req() request: AdvancedRequest,
   ): Promise<ResponseEducationDto | null> {
+    const existing = await this.educationService.findOneById(id);
+    if (existing) {
+      assertOwnerOrAdmin(request, existing.userId);
+    }
     const education = await this.educationService.deleteEducation(id);
     request.logInfo = {
       educationId: id,
