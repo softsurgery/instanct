@@ -15,7 +15,7 @@ import {
 } from "@softsurgery/mobile-components";
 import { Text, Icon, Button } from "@softsurgery/mobile-ui";
 import { Loader2 } from "lucide-react-native";
-import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@softsurgery/mobile-lib";
 import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { toast } from "sonner-native";
 import {
@@ -164,7 +164,7 @@ export const IndustriesManagement = ({
             size="sm"
             className="rounded-xl"
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              triggerHaptic();
               handleSave();
             }}
             disabled={isPending || selectedIndustries.length === 0}

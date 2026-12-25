@@ -1,6 +1,6 @@
 import React from "react";
 import { View, TouchableOpacity } from "react-native";
-import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@softsurgery/mobile-lib";
 import { type ActionSheetRef } from "react-native-actions-sheet";
 import { Icon, Text } from "@softsurgery/mobile-ui";
 import { ResponseUserDto } from "api-client";
@@ -110,7 +110,7 @@ export const BookmarkCard = ({
   }, [router, user?.id]);
 
   const handleLongPress = React.useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    triggerHaptic();
     sheetRef.current?.show();
   }, []);
 

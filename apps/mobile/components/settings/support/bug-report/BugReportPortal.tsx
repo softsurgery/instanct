@@ -25,8 +25,7 @@ import {
 import { toast } from "sonner-native";
 import { CreateBugDto, ResponseUserDeviceDto } from "api-client";
 import type { ServerErrorResponse } from "@softsurgery/x-materials";
-import * as Haptics from "expo-haptics";
-import { device as deviceUtils } from "@softsurgery/mobile-lib";
+import { device as deviceUtils, triggerHaptic } from "@softsurgery/mobile-lib";
 import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface BugReportPortalProps {
@@ -125,7 +124,7 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
             size="sm"
             className="rounded-xl"
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              triggerHaptic();
               handleSubmit();
             }}
             disabled={isReportBugPending}

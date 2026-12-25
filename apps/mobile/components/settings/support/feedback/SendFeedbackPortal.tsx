@@ -25,9 +25,7 @@ import {
 import { ResponseUserDeviceDto, CreateFeedbackDto } from "api-client";
 import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { toast } from "sonner-native";
-import * as Haptics from "expo-haptics";
-
-import { device as deviceUtils } from "@softsurgery/mobile-lib";
+import { device as deviceUtils, triggerHaptic } from "@softsurgery/mobile-lib";
 import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface SendFeedbackPortalProps {
@@ -129,7 +127,7 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
             size="sm"
             className="rounded-xl"
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              triggerHaptic();
               handleSubmit();
             }}
             disabled={isSendFeedbackPending}

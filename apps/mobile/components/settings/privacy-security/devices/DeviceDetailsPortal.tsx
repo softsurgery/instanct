@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { format, isToday, isYesterday, parseISO } from "date-fns";
 import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@softsurgery/mobile-lib";
 import { toast } from "sonner-native";
 import {
   Trash2,
@@ -174,7 +175,7 @@ export const DeviceDetailsPortal = ({
 
   const handleRevoke = () => {
     if (!device) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    triggerHaptic(Haptics.ImpactFeedbackStyle.Heavy);
     Alert.alert(
       t(
         "settings.account.screens.privacy-security.screens.account-security.devices.revokeAlert.title",
@@ -201,7 +202,7 @@ export const DeviceDetailsPortal = ({
   };
 
   const handleShowMore = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    triggerHaptic(Haptics.ImpactFeedbackStyle.Light);
     router.push({
       pathname: "/main/profile/device-connections",
       params: {

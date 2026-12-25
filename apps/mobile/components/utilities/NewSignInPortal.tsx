@@ -2,6 +2,7 @@ import React from "react";
 import { View, Pressable } from "react-native";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@softsurgery/mobile-lib";
 import { ShieldAlert } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import {
@@ -112,7 +113,7 @@ export const NewSignInPortal = ({
   );
 
   const handleSecurePress = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    triggerHaptic(Haptics.ImpactFeedbackStyle.Light);
     router.push("/main/profile/devices");
   };
 

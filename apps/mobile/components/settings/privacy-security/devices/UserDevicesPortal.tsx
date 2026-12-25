@@ -20,7 +20,7 @@ import { useApi } from "@softsurgery/contexts";
 import { ResponseUserDeviceDto } from "api-client";
 import { useLogout } from "@/hooks/useLogout";
 import { useCurrentDeviceFingerprint } from "@softsurgery/mobile-hooks";
-import { device as deviceUtils } from "@softsurgery/mobile-lib";
+import { device as deviceUtils, triggerHaptic } from "@softsurgery/mobile-lib";
 
 interface UserDevicesPortalProps {
   className?: string;
@@ -67,7 +67,7 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
   });
 
   const handleLogoutAllDevices = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    triggerHaptic(Haptics.ImpactFeedbackStyle.Heavy);
     Alert.alert(
       t(
         "settings.account.screens.privacy-security.screens.account-security.devices.logoutAllAlert.title",
@@ -98,7 +98,7 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
   };
 
   const handleDevicePress = (device: ResponseUserDeviceDto) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    triggerHaptic(Haptics.ImpactFeedbackStyle.Light);
     router.push({
       pathname: "/main/profile/device-details",
       params: {
