@@ -23,6 +23,7 @@ COPY packages/i18n/package.json ./packages/i18n/package.json
 COPY packages/softsurgery-abstractions/ota-updates/package.json ./packages/softsurgery-abstractions/ota-updates/package.json
 
 # Package stubs for pnpm install (all workspace members must be present)
+COPY packages/softsurgery-abstractions/auth/package.json ./packages/softsurgery-abstractions/auth/package.json
 COPY packages/softsurgery-abstractions/components/package.json ./packages/softsurgery-abstractions/components/package.json
 COPY packages/softsurgery-abstractions/contexts/package.json ./packages/softsurgery-abstractions/contexts/package.json
 COPY packages/softsurgery-abstractions/datatable-builder/package.json ./packages/softsurgery-abstractions/datatable-builder/package.json
@@ -54,6 +55,7 @@ RUN --mount=type=cache,id=pnpm,target=/root/.cache/pnpm \
 # Copy workspace packages mobile depends on
 COPY packages/api-client ./packages/api-client
 COPY packages/i18n ./packages/i18n
+COPY packages/softsurgery-abstractions/auth ./packages/softsurgery-abstractions/auth
 COPY packages/softsurgery-abstractions/hooks ./packages/softsurgery-abstractions/hooks
 COPY packages/softsurgery-abstractions/lib ./packages/softsurgery-abstractions/lib
 COPY packages/softsurgery-abstractions/map-materials ./packages/softsurgery-abstractions/map-materials

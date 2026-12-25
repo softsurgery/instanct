@@ -20,6 +20,7 @@ COPY packages/i18n/package.json ./packages/i18n/package.json
 COPY packages/softsurgery-abstractions/ota-updates/package.json ./packages/softsurgery-abstractions/ota-updates/package.json
 
 # Package stubs for pnpm install (all workspace members must be present)
+COPY packages/softsurgery-abstractions/auth/package.json ./packages/softsurgery-abstractions/auth/package.json
 COPY packages/softsurgery-abstractions/components/package.json ./packages/softsurgery-abstractions/components/package.json
 COPY packages/softsurgery-abstractions/contexts/package.json ./packages/softsurgery-abstractions/contexts/package.json
 COPY packages/softsurgery-abstractions/datatable-builder/package.json ./packages/softsurgery-abstractions/datatable-builder/package.json
@@ -53,6 +54,7 @@ COPY packages/softsurgery-abstractions/scripts/allowed-dev-origins.ts ./packages
 # Copy only the packages web actually uses
 COPY packages/api-client ./packages/api-client
 COPY packages/i18n ./packages/i18n
+COPY packages/softsurgery-abstractions/auth ./packages/softsurgery-abstractions/auth
 COPY packages/softsurgery-abstractions/components ./packages/softsurgery-abstractions/components
 COPY packages/softsurgery-abstractions/contexts ./packages/softsurgery-abstractions/contexts
 COPY packages/softsurgery-abstractions/datatable-builder ./packages/softsurgery-abstractions/datatable-builder

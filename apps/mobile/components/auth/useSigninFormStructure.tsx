@@ -5,7 +5,7 @@ import {
   FieldVariant,
   FormStructure,
 } from "@softsurgery/mobile-form-builder";
-import type { AuthStore } from "api-client/hooks/auth";
+import type { AuthStore } from "@softsurgery/auth/mobile";
 
 interface useSignInFormStructureProps {
   store: AuthStore;

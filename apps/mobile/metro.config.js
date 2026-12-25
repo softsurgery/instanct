@@ -16,6 +16,7 @@ const config = getDefaultConfig(projectRoot);
 
 config.watchFolders = [
   path.resolve(workspaceRoot, "packages/api-client"),
+  path.resolve(abstractionsRoot, "auth"),
   path.resolve(abstractionsRoot, "contexts"),
   path.resolve(abstractionsRoot, "mobile-components"),
   path.resolve(abstractionsRoot, "mobile-ui"),
@@ -49,6 +50,7 @@ config.resolver = {
   }),
   extraNodeModules: {
     "api-client": path.resolve(workspaceRoot, "packages/api-client"),
+    "@softsurgery/auth": path.resolve(abstractionsRoot, "auth"),
     "@softsurgery/contexts": path.resolve(abstractionsRoot, "contexts"),
     "@softsurgery/mobile-components": path.resolve(
       abstractionsRoot,

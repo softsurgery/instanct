@@ -2,7 +2,7 @@ import type {
   RequestClientCompleteOAuthDto as BaseRequestClientCompleteOAuthDto,
   RequestClientSignUpDto,
   ResponseClientSignupDto as BaseResponseClientSignupDto,
-} from "@softsurgery/x-materials";
+} from "@softsurgery/auth/shared";
 import type { ResponseUserDto } from "./user-management";
 
 export interface ResponseClientSignupDto

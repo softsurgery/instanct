@@ -1,8 +1,16 @@
 import type { AxiosInstance } from "axios";
-import { createAuthResource } from "./auth";
+import {
+  createAuthResource,
+  createClientAuthResource,
+} from "@softsurgery/auth/shared";
+import type {
+  RequestClientCompleteOAuthDto,
+  RequestSpecializedClientSignUpDto,
+  ResponseClientSignupDto,
+  ResponseSigninDto,
+} from "../types";
 import { createBookmarkResource } from "./bookmark";
 import { createChatResource } from "./chat";
-import { createClientAuthResource } from "./client-auth";
 import { createLandingConfigurationResource } from "./landing-configuration";
 import { createConfigurationResource } from "./configuration";
 import { createContentPageResource } from "./content";
@@ -34,8 +42,17 @@ import { createExperimentalGeolocationResource } from "./experimental-geolocatio
 
 export function createResources(http: AxiosInstance) {
   return {
-    auth: createAuthResource(http),
-    clientAuth: createClientAuthResource(http),
+    auth: createAuthResource<ResponseSigninDto>(http),
+    clientAuth: createClientAuthResource<
+      ResponseClientSignupDto,
+      RequestSpecializedClientSignUpDto,
+      RequestClientCompleteOAuthDto
+    >(http, {
+      endpoints: {
+        completeSsoSignUp: "/client-custom-auth/oauth/complete",
+        signUp: "/client-custom-auth/sign-up",
+      },
+    }),
     currentUser: createCurrentUserResource(http),
     session: createSessionResource(http),
     request: createRequestResource(http),

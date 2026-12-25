@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
     "landing-dev.instanct.com",
   ]),
   transpilePackages: [
+    "@softsurgery/auth",
     "@softsurgery/chat-materials",
     "@softsurgery/map-materials",
     "@softsurgery/storage-consumer",

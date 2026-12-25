@@ -8,7 +8,7 @@ import type {
   RequestClientSignInDto,
   RequestClientUpdateMailDto,
   RequestClientVerifyEmailDto,
-} from "@softsurgery/x-materials";
+} from "@softsurgery/auth/shared";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
 import { device as deviceUtils } from "@softsurgery/mobile-lib";
 

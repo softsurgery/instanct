@@ -21,6 +21,7 @@ COPY packages/i18n/package.json ./packages/i18n/package.json
 COPY packages/softsurgery-abstractions/ota-updates/package.json ./packages/softsurgery-abstractions/ota-updates/package.json
 
 # Package stubs for pnpm install (all workspace members must be present)
+COPY packages/softsurgery-abstractions/auth/package.json ./packages/softsurgery-abstractions/auth/package.json
 COPY packages/softsurgery-abstractions/components/package.json ./packages/softsurgery-abstractions/components/package.json
 COPY packages/softsurgery-abstractions/contexts/package.json ./packages/softsurgery-abstractions/contexts/package.json
 COPY packages/softsurgery-abstractions/datatable-builder/package.json ./packages/softsurgery-abstractions/datatable-builder/package.json

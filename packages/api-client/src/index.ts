@@ -36,10 +36,10 @@ export {
 } from "@softsurgery/lib/axios";
 export { createResources } from "./resources";
 export type { ApiResources } from "./resources";
-export type { AuthResource } from "./resources/auth";
+export type AuthResource = ApiResources["auth"];
 export type { BookmarkResource } from "./resources/bookmark";
 export type { ChatResource } from "./resources/chat";
-export type { ClientAuthResource } from "./resources/client-auth";
+export type ClientAuthResource = ApiResources["clientAuth"];
 export type { CurrentUserResource } from "./resources/current-user";
 export type UserDevicesResource = ApiResources["userDevices"];
 export type UserDeviceHistoryResource = ApiResources["userDeviceHistory"];
