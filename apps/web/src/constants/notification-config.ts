@@ -35,6 +35,7 @@ export const NOTIFICATION_CONFIG: NotificationConfig = {
   typeImageSources: {
     [NotificationType.NEW_SIGNIN]: "/new-signin.png",
   },
+  grouping: true,
   layout: {
     width: "w-112 max-w-[calc(100vw-2rem)]",
     maxHeight: "max-h-[80vh]",

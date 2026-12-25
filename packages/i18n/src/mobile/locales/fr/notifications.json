@@ -19,6 +19,15 @@
     "REQUEST_CANCELLED": "{{responderIdentification}} a annulé la demande. Appuyez pour voir la raison",
     "fallback": "Vous avez une nouvelle notification"
   },
+  "filters": {
+    "all": "Toutes",
+    "unread": "Non lues"
+  },
+  "sections": {
+    "new": "Nouveau",
+    "today": "Aujourd'hui",
+    "earlier": "Plus tôt"
+  },
   "screens": {
     "new-signin": {
       "header": "Alerte de sécurité",

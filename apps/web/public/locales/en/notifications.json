@@ -23,6 +23,15 @@
     "name": "Notifications",
     "description": "Stay up to date with your latest alerts and activity.",
     "markAllAsRead": "Mark all as read",
+    "filters": {
+      "all": "All",
+      "unread": "Unread"
+    },
+    "sections": {
+      "new": "New",
+      "today": "Today",
+      "earlier": "Earlier"
+    },
     "singular": "Notification",
     "plural": "Notifications",
     "columns": {

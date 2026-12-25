@@ -18,5 +18,14 @@
     "REQUEST_REJECTED": "{{responderIdentification}} قد رفض طلبك. لا تقلق",
     "REQUEST_CANCELLED": "قام {{responderIdentification}} بإلغاء الطلب. اضغط لمعرفة السبب",
     "fallback": "لديك إشعار جديد"
+  },
+  "filters": {
+    "all": "الكل",
+    "unread": "غير مقروءة"
+  },
+  "sections": {
+    "new": "جديد",
+    "today": "اليوم",
+    "earlier": "سابقًا"
   }
 }

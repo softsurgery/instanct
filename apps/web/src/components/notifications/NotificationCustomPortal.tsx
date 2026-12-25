@@ -14,7 +14,12 @@ export function NotificationCustomPortal() {
   const { t, ready } = useTranslation("notifications");
   const { setRoutes, clearRoutes } = useBreadcrumb();
   const { setIntro, clearIntro, setFloating, clearFloating } = useIntro();
-  const { setEnableContainer, clearEnableContainer } = useUI();
+  const {
+    setEnableContainer,
+    clearEnableContainer,
+    setEnableMainOverflow,
+    clearEnableMainOverflow,
+  } = useUI();
   const { count, resetCount } = useNotificationContext();
 
   React.useEffect(() => {
@@ -26,11 +31,13 @@ export function NotificationCustomPortal() {
     ]);
     setIntro?.(t("notifications.name"), t("notifications.description"));
     setEnableContainer?.(false);
+    setEnableMainOverflow?.(true);
     return () => {
       clearRoutes?.();
       clearIntro?.();
       clearFloating?.();
       clearEnableContainer?.();
+      clearEnableMainOverflow?.();
     };
   }, [
     ready,
@@ -42,6 +49,8 @@ export function NotificationCustomPortal() {
     clearFloating,
     setEnableContainer,
     clearEnableContainer,
+    setEnableMainOverflow,
+    clearEnableMainOverflow,
   ]);
 
   React.useEffect(() => {
@@ -64,13 +73,13 @@ export function NotificationCustomPortal() {
   if (!user) return null;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex flex-col">
       <NotificationsPortal
         entrySize="lg"
         showHeader={false}
         resetCount={resetCount}
-        className="w-full rounded-none border-0"
-        listClassName="px-0 py-2"
+        className="w-full overflow-visible rounded-none border-0"
+        listClassName="overflow-visible px-0 py-2"
       />
     </div>
   );

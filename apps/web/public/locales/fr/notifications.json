@@ -23,6 +23,15 @@
     "name": "Notifications",
     "description": "Restez informé de vos dernières alertes et activités.",
     "markAllAsRead": "Tout marquer comme lu",
+    "filters": {
+      "all": "Toutes",
+      "unread": "Non lues"
+    },
+    "sections": {
+      "new": "Nouveau",
+      "today": "Aujourd'hui",
+      "earlier": "Plus tôt"
+    },
     "singularName": "Notification",
     "pluralName": "Notifications",
     "columns": {

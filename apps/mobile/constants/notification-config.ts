@@ -85,6 +85,7 @@ export function useBootstrapNotificationConfig(): NotificationConfig {
       safeAreaClassNames,
       applicationHeaderClassNames,
       getNotificationDestination,
+      grouping: true,
       fallbackImageSource: require("@/assets/images/icon.png"),
       typeImageSources: {
         [NotificationType.NEW_SIGNIN]: require("@/assets/images/new-signin.png"),
