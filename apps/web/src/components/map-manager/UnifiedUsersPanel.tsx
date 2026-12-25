@@ -361,7 +361,6 @@ export const UnifiedUsersPanel: React.FC<UnifiedUsersPanelProps> = ({
                 <div className="px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                   {t("map.users.selectedCount", {
                     count: selectedItems.length,
-                    defaultValue: `Selected (${selectedItems.length})`,
                   })}
                 </div>
                 {selectedItems.map(renderUserRow)}
@@ -372,7 +371,6 @@ export const UnifiedUsersPanel: React.FC<UnifiedUsersPanelProps> = ({
                 <div className="px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                   {t("map.users.notSelectedCount", {
                     count: unselectedItems.length,
-                    defaultValue: `Not Selected (${unselectedItems.length})`,
                   })}
                 </div>
                 {unselectedItems.map(renderUserRow)}

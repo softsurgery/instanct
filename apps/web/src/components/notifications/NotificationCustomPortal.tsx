@@ -63,9 +63,7 @@ export function NotificationCustomPortal() {
         onClick={() => resetCount()}
       >
         <CheckCheck className="mr-2 h-4 w-4" />
-        {t("notifications.markAllAsRead", {
-          defaultValue: "Mark all as read",
-        })}
+        {t("notifications.markAllAsRead")}
       </Button>,
     );
   }, [setFloating, count, resetCount, t]);

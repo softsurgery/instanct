@@ -286,16 +286,12 @@ function RootLayout() {
   const { colorScheme } = useColorScheme();
   const routeTitles = React.useMemo(
     () => ({
-      "/main": t("screens.explore", { defaultValue: MOBILE_WEB_TITLE }),
-      "/main/map": t("screens.map", { defaultValue: MOBILE_WEB_TITLE }),
-      "/main/activities": t("screens.activities", {
-        defaultValue: MOBILE_WEB_TITLE,
-      }),
-      "/main/menu": t("screens.menu", { defaultValue: MOBILE_WEB_TITLE }),
-      "/main/notifications": t("screens.notifications", {
-        defaultValue: MOBILE_WEB_TITLE,
-      }),
-      "/main/chat": t("screens.chat", { defaultValue: MOBILE_WEB_TITLE }),
+      "/main": t("screens.explore"),
+      "/main/map": t("screens.map"),
+      "/main/activities": t("screens.activities"),
+      "/main/menu": t("screens.menu"),
+      "/main/notifications": t("screens.notifications"),
+      "/main/chat": t("screens.chat"),
     }),
     [t, mobileI18n.language],
   );
