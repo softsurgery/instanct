@@ -17,3 +17,7 @@
 ## Web Pages (`apps/web/src/pages`)
 
 - Keep route files under `apps/web/src/pages/` thin: they should only import and render a dedicated feature/page component (from `@/components/*` or `@softsurgery/*`) that encapsulates all hooks, state, layout effects (`useIntro`, `useBreadcrumb`, `useUI`), and UI logic.
+
+## Translations (i18n)
+
+- Never pass `defaultValue` in translation calls (e.g., `t("key", { defaultValue: "..." })`). All translation strings must be defined in the translation/locale files rather than inline fallbacks.
