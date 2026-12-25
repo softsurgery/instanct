@@ -59,7 +59,7 @@ export const ConnectionCard = ({
   if (isLatest) {
     return (
       <View className={cn("mx-4 mb-3", className)}>
-        <View className="bg-card rounded-2xl p-4 border border-border/50 flex-row items-center justify-between shadow-sm">
+        <View className="bg-card/75 rounded-2xl p-4 border border-border/50 flex-row items-center justify-between">
           {/* Left: Map illustration + Location/IP */}
           <View className="flex-row items-center gap-3 flex-1 pr-2">
             <ActiveLocationBadge />
@@ -112,7 +112,7 @@ export const ConnectionCard = ({
   return (
     <View className={cn("flex-row items-center pl-2 pr-4 mb-2.5", className)}>
       <TimelineNode isFirst={isFirst} isLast={isLast} />
-      <View className="flex-1 bg-card rounded-2xl px-4 py-3.5 border border-border/40 shadow-sm flex-row items-center justify-between">
+      <View className="flex-1 bg-transparent rounded-2xl px-4 py-3.5 border border-border/40 flex-row items-center justify-between">
         <View className="flex-1 pr-2">
           <Text
             className="text-base font-bold text-foreground"
