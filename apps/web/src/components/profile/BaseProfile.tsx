@@ -7,6 +7,7 @@ import {
   BellIcon,
   Briefcase,
   Smartphone,
+  SlidersHorizontal,
   Wifi,
 } from "lucide-react";
 import { NavTab, Spinner } from "@softsurgery/components";
@@ -17,6 +18,7 @@ import { Activity } from "./cards/Activity";
 import { Conversations } from "./cards/Conversations";
 import { Devices } from "./cards/devices/Devices";
 import { Connections } from "./cards/connections/Connections";
+import { Configurations } from "./cards/Configurations";
 import { cn } from "@softsurgery/lib";
 import { useUserStore } from "@/hooks/stores/useUserStore";
 import { Avatar, AvatarFallback, AvatarImage } from "@softsurgery/ui";
@@ -156,6 +158,12 @@ export const BaseProfile = ({
       label: t("userManagement.inspect.tabs.connections"),
       icon: Wifi,
       content: <Connections userId={user?.id} />,
+    },
+    {
+      value: "configurations",
+      label: t("userManagement.inspect.tabs.configurations", "Configurations"),
+      icon: SlidersHorizontal,
+      content: <Configurations userId={user?.id} />,
     },
     {
       value: "settings",
