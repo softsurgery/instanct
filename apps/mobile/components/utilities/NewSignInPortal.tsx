@@ -30,7 +30,7 @@ interface NewSignInPortalProps {
   time?: string;
   when?: string;
   deviceId?: string;
-  macAddress?: string;
+  fingerprint?: string;
   connectionId?: string;
 }
 
@@ -48,7 +48,7 @@ export const NewSignInPortal = ({
   time,
   when,
   deviceId,
-  macAddress,
+  fingerprint,
   connectionId,
 }: NewSignInPortalProps) => {
   const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
@@ -96,7 +96,7 @@ export const NewSignInPortal = ({
               minute: "2-digit",
             })
           : ""),
-      macAddress: macAddress || fetchedDevice?.macAddress,
+      fingerprint: fingerprint || fetchedDevice?.fingerprint,
     }),
     [
       deviceId,
@@ -105,7 +105,7 @@ export const NewSignInPortal = ({
       ip,
       location,
       time,
-      macAddress,
+      fingerprint,
       fetchedDevice,
       targetConnection,
     ],

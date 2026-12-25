@@ -16,7 +16,7 @@ export const useBugDeviceDialog = ({
   const deviceName = device?.deviceName || "Unknown";
   const deviceModel = device?.deviceModel || "Unknown";
   const os = device?.os || "Unknown";
-  const macAddress = device?.macAddress || "Unknown";
+  const fingerprint = device?.fingerprint || "Unknown";
 
   const {
     DialogFragment: BugDeviceDialog,
@@ -50,24 +50,24 @@ export const useBugDeviceDialog = ({
             </div>
             <div className="flex justify-between border-b pb-2">
               <span className="font-semibold text-muted-foreground">
-                MAC Address:
+                Fingerprint:
               </span>
               <div className="flex items-center gap-1.5">
                 <span
                   className="font-mono text-xs max-w-50 truncate"
-                  title={macAddress}
+                  title={fingerprint}
                 >
-                  {macAddress}
+                  {fingerprint}
                 </span>
-                {device?.macAddress && (
+                {fingerprint !== "Unknown" && (
                   <button
                     type="button"
                     onClick={() => {
-                      navigator.clipboard.writeText(device.macAddress);
-                      toast.success("MAC address copied to clipboard");
+                      navigator.clipboard.writeText(fingerprint);
+                      toast.success("Fingerprint copied to clipboard");
                     }}
                     className="text-muted-foreground hover:text-foreground transition-colors p-0.5 rounded cursor-pointer"
-                    title="Copy MAC Address"
+                    title="Copy Fingerprint"
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>

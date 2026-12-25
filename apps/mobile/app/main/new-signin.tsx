@@ -16,7 +16,7 @@ export default function Screen() {
     time?: string;
     when?: string;
     deviceId?: string;
-    macAddress?: string;
+    fingerprint?: string;
     connectionId?: string;
   }>();
 

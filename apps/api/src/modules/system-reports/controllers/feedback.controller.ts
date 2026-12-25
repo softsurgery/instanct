@@ -70,13 +70,11 @@ export class FeedbackController {
     @Body() createFeedbackDto: CreateFeedbackDto,
     @Request() req: AdvancedRequest,
   ): Promise<ResponseFeedbackDto> {
-    const macAddress =
-      (req.headers['x-mac-address'] as string) ||
-      (req.headers['x-device-mac'] as string) ||
-      undefined;
+    const fingerprint =
+      (req.headers['x-device-fingerprint'] as string) || undefined;
     const feedback = await this.feedbackService.create(createFeedbackDto, {
       userId: req?.user?.sub,
-      macAddress,
+      fingerprint,
     });
     req.logInfo = {
       feedbackId: feedback.id,

@@ -384,7 +384,7 @@
           "deviceName": "Device Name",
           "deviceModel": "Model",
           "os": "Operating System",
-          "macAddress": "MAC Address",
+          "fingerprint": "Fingerprint",
           "status": "Status",
           "trusted": "Trusted",
           "untrusted": "Untrusted",

@@ -3,7 +3,7 @@ import type { DatabaseEntity } from "@softsurgery/x-materials";
 export interface ResponseUserDeviceDto extends DatabaseEntity {
   id: string;
   userId: string;
-  macAddress: string;
+  fingerprint: string;
   deviceName?: string;
   deviceModel?: string;
   os?: string;
@@ -11,7 +11,7 @@ export interface ResponseUserDeviceDto extends DatabaseEntity {
 }
 
 export interface CreateUserDeviceDto {
-  macAddress: string;
+  fingerprint: string;
   deviceName?: string;
   deviceModel?: string;
   os?: string;

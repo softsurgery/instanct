@@ -4,6 +4,7 @@ import {
   type AxiosAuthAdapter,
 } from "api-client";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
+import { device as deviceUtils } from "@softsurgery/mobile-lib";
 import {
   createMobileMediaStorageResource,
   createMobileUploadResource,
@@ -41,6 +42,20 @@ export function createMobileApi() {
     onUnauthorized: () => {
       performLogout();
     },
+  });
+
+  client.http.interceptors.request.use(async (config) => {
+    if (!config.headers.has("x-device-fingerprint")) {
+      try {
+        const fingerprint = await deviceUtils.info.getFingerprint();
+        if (fingerprint) {
+          config.headers.set("x-device-fingerprint", fingerprint);
+        }
+      } catch {
+        // Ignore device fingerprint lookup errors
+      }
+    }
+    return config;
   });
 
   return {

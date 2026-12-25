@@ -57,7 +57,7 @@ export const Devices = ({ className, userId }: DevicesProps) => {
           d.deviceName?.toLowerCase().includes(term) ||
           d.deviceModel?.toLowerCase().includes(term) ||
           d.os?.toLowerCase().includes(term) ||
-          d.macAddress?.toLowerCase().includes(term),
+          d.fingerprint?.toLowerCase().includes(term),
       );
     }
 

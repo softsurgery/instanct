@@ -19,7 +19,7 @@ import { Text, Badge, Button, Separator, Icon } from "@softsurgery/mobile-ui";
 import { useApi } from "@softsurgery/contexts";
 import { ResponseUserDeviceDto } from "api-client";
 import { useLogout } from "@/hooks/useLogout";
-import { useCurrentDeviceMac } from "@softsurgery/mobile-hooks";
+import { useCurrentDeviceFingerprint } from "@softsurgery/mobile-hooks";
 import { device as deviceUtils } from "@softsurgery/mobile-lib";
 
 interface UserDevicesPortalProps {
@@ -32,7 +32,7 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
   const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const logout = useLogout();
-  const currentMacAddress = useCurrentDeviceMac();
+  const currentFingerprint = useCurrentDeviceFingerprint();
 
   const {
     data: devices = [],
@@ -190,7 +190,7 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
             {devices.map((device, index) => {
               const isThisDevice = deviceUtils.common.isCurrent(
                 device,
-                currentMacAddress,
+                currentFingerprint,
               );
               const isLast = index === devices.length - 1;
 

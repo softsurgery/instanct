@@ -64,13 +64,11 @@ export class BugController {
     @Body() createBugDto: CreateBugDto,
     @Request() req: AdvancedRequest,
   ): Promise<ResponseBugDto> {
-    const macAddress =
-      (req.headers['x-mac-address'] as string) ||
-      (req.headers['x-device-mac'] as string) ||
-      undefined;
+    const fingerprint =
+      (req.headers['x-device-fingerprint'] as string) || undefined;
     const bug = await this.bugService.create(createBugDto, {
       userId: req?.user?.sub,
-      macAddress,
+      fingerprint,
     });
     req.logInfo = {
       bugId: bug.id,

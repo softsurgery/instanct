@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useTheme } from "next-themes";
 import { authEn, authFr } from "i18n/web";
 import { LanguageSwitcher, ThemeSwitcher } from "@softsurgery/components";
+import { getWebDeviceId, getWebDeviceInfo } from "@softsurgery/lib";
 import { Button, Input, Label } from "@softsurgery/ui";
 import { PasswordField } from "@softsurgery/form-builder";
 import type { ServerErrorResponse } from "@softsurgery/x-materials";
@@ -38,11 +39,16 @@ export const Authentication = () => {
       usernameOrEmail: string;
       password: string;
     }) => {
+      const fingerprint = getWebDeviceId();
+      const webInfo = getWebDeviceInfo();
       const result = await signIn("credentials", {
         redirect: false,
         callbackUrl: "/",
         usernameOrEmail: data.usernameOrEmail,
         password: data.password,
+        fingerprint,
+        device: webInfo.device,
+        os: webInfo.os,
       });
       if (result?.error) {
         throw new Error(result.error);

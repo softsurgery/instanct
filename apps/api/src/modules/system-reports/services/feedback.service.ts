@@ -105,13 +105,13 @@ export class FeedbackService {
   @Transactional()
   async create(
     createFeedbackDto: CreateFeedbackDto,
-    context?: { userId?: string; macAddress?: string },
+    context?: { userId?: string; fingerprint?: string },
   ): Promise<FeedbackEntity> {
     const deviceId = await this.userDeviceService.resolveDeviceId(
       context?.userId,
       {
         deviceId: createFeedbackDto.deviceId,
-        macAddress: context?.macAddress,
+        fingerprint: context?.fingerprint,
       },
     );
 

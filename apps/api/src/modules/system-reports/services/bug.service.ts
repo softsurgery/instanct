@@ -36,16 +36,16 @@ export class BugService extends AbstractCrudService<BugEntity> {
   @Transactional()
   async create(
     createBugDto: CreateBugDto,
-    context?: { userId?: string; macAddress?: string },
+    context?: { userId?: string; fingerprint?: string },
   ): Promise<BugEntity> {
     const userId = createBugDto.userId || context?.userId;
     let deviceId: string | null = null;
     if (createBugDto.deviceId) {
       deviceId = createBugDto.deviceId;
-    } else if (createBugDto.deviceId === undefined && context?.macAddress) {
+    } else if (createBugDto.deviceId === undefined && context?.fingerprint) {
       deviceId =
         (await this.userDeviceService.resolveDeviceId(userId, {
-          macAddress: context.macAddress,
+          fingerprint: context.fingerprint,
         })) || null;
     }
 

@@ -27,7 +27,7 @@ import {
   ResponseUserDeviceDto,
   ResponseUserConnectionHistoryDto,
 } from "api-client";
-import { useCurrentDeviceMac } from "@softsurgery/mobile-hooks";
+import { useCurrentDeviceFingerprint } from "@softsurgery/mobile-hooks";
 import { device as deviceUtils } from "@softsurgery/mobile-lib";
 import { useLogout } from "@/hooks/useLogout";
 import { DeviceDetailsSection } from "./DeviceDetailsSection";
@@ -52,7 +52,7 @@ export const DeviceDetailsPortal = ({
   const params = useLocalSearchParams<{ id?: string; deviceData?: string }>();
   const id = params.id;
 
-  const currentMacAddress = useCurrentDeviceMac();
+  const currentFingerprint = useCurrentDeviceFingerprint();
 
   const initialDevice = React.useMemo<ResponseUserDeviceDto | null>(() => {
     if (params.deviceData) {
@@ -97,7 +97,7 @@ export const DeviceDetailsPortal = ({
 
   const displayLocation = latestConnection?.location;
 
-  const isThisDevice = deviceUtils.common.isCurrent(device, currentMacAddress);
+  const isThisDevice = deviceUtils.common.isCurrent(device, currentFingerprint);
 
   const visibleConnections = React.useMemo(
     () => history.slice(0, INITIAL_VISIBLE_CONNECTIONS),

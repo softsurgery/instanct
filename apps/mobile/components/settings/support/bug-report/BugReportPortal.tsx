@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next";
 import { createBugSchema } from "@/types/validations/system-reports.validation";
 import { useReportBugStore } from "@/stores/useReportBugStore";
 import {
-  useCurrentDeviceMac,
+  useCurrentDeviceFingerprint,
   useKeyboardVisible,
 } from "@softsurgery/mobile-hooks";
 import { toast } from "sonner-native";
@@ -40,7 +40,7 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
   const isKeyboardVisible = useKeyboardVisible();
   const bugStore = useReportBugStore();
   const resetBugStore = useReportBugStore((s) => s.reset);
-  const currentMacAddress = useCurrentDeviceMac();
+  const currentFingerprint = useCurrentDeviceFingerprint();
 
   const { data: devices = [] } = useQuery<ResponseUserDeviceDto[]>({
     queryKey: ["user-devices"],
@@ -48,8 +48,8 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
   });
 
   const currentDevice = React.useMemo(
-    () => deviceUtils.common.getCurrent(devices, currentMacAddress),
-    [devices, currentMacAddress],
+    () => deviceUtils.common.getCurrent(devices, currentFingerprint),
+    [devices, currentFingerprint],
   );
 
   React.useEffect(() => {
