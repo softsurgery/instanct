@@ -13,3 +13,11 @@
   1. **Expand**: Make additive, backward-compatible changes only — add new tables, add new columns as `NULL`able (or with a `DEFAULT`), or dual-write to both old and new columns. Never drop, rename, or incompatibly alter columns/tables in the same release that introduces code using the new schema.
   2. **Deploy**: Roll out the new application code that reads/writes the new schema while keeping compatibility with the old schema during cutover.
   3. **Contract**: Only in a _subsequent_ release (after `blue` is completely shut down), drop the old column/table or tighten constraints (e.g., `NOT NULL`).
+
+## Web Pages (`apps/web/src/pages`)
+
+- Keep route files under `apps/web/src/pages/` thin: they should only import and render a dedicated feature/page component (from `@/components/*` or `@softsurgery/*`) that encapsulates all hooks, state, layout effects (`useIntro`, `useBreadcrumb`, `useUI`), and UI logic.
+
+## Translations (i18n)
+
+- Never pass `defaultValue` in translation calls (e.g., `t("key", { defaultValue: "..." })`). All translation strings must be defined in the translation/locale files rather than inline fallbacks.

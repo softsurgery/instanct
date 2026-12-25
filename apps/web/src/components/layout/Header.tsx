@@ -1,3 +1,4 @@
+import React from "react";
 import { cn } from "@softsurgery/lib";
 
 import {
@@ -6,7 +7,12 @@ import {
   LanguageSwitcher,
 } from "@softsurgery/components";
 import { useBreadcrumb } from "@softsurgery/contexts";
+import {
+  NotificationsDropdown,
+  useNotificationContext,
+} from "@softsurgery/notification-materials/web";
 import { useTheme } from "next-themes";
+import { useRouter } from "next/router";
 import { UserNav } from "./UserNav";
 import { Separator, SidebarTrigger } from "@softsurgery/ui";
 import { useQuery } from "@tanstack/react-query";
@@ -19,6 +25,8 @@ interface HeaderProps {
 export const Header = ({ className }: HeaderProps) => {
   const { routes } = useBreadcrumb();
   const { theme, setTheme } = useTheme();
+  const router = useRouter();
+  const { count, resetCount } = useNotificationContext();
 
   const { data: config } = useQuery({
     queryKey: ["configuration", "application"],
@@ -52,6 +60,11 @@ export const Header = ({ className }: HeaderProps) => {
           <ThemeSwitcher
             value={theme as "light" | "dark" | "system"}
             onChange={setTheme}
+          />
+          <NotificationsDropdown
+            count={count}
+            resetCount={resetCount}
+            onViewAll={() => router.push("/notifications")}
           />
           <UserNav />
         </div>

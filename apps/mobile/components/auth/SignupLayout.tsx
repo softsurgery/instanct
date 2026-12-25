@@ -15,7 +15,17 @@ import React from "react";
 import { useIndustries } from "api-client/hooks";
 import { useUploadMutation } from "@softsurgery/storage-consumer";
 import { useApi } from "@softsurgery/contexts";
-import { useAuthStore, useAuthValidation } from "api-client/hooks/auth";
+import {
+  useAuthValidation,
+  validateConfirmPassword,
+  validateEmail,
+  validateFirstName,
+  validateLastName,
+  validatePassword,
+  validateUsername,
+} from "@softsurgery/auth/mobile";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { validateIndustries } from "@/types/validations/auth.validation";
 import type { Upload } from "@softsurgery/storage-consumer";
 import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { toast } from "sonner-native";
@@ -26,15 +36,6 @@ import {
   useIsPickingPicture,
   useScreenOrientation,
 } from "@softsurgery/mobile-hooks";
-import {
-  validateConfirmPassword,
-  validateEmail,
-  validateFirstName,
-  validateIndustries,
-  validateLastName,
-  validatePassword,
-  validateUsername,
-} from "api-client/hooks/auth/useAuthValidation";
 
 interface SignupLayoutProps {
   className?: string;
@@ -100,10 +101,12 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
 
   const { mutate: signUp, isPending: isSignUpPending } = useMutation({
     mutationFn: async () => {
+      const { extra, ...signUpFields } = authStore.signUpRequest;
       const payload = {
-        ...authStore.signUpRequest,
+        ...signUpFields,
         firstName: authStore.signUpRequest.firstName?.trim() || undefined,
         lastName: authStore.signUpRequest.lastName?.trim() || undefined,
+        industries: extra.industries,
       };
       return api.clientAuth.signUp(payload);
     },
@@ -172,7 +175,7 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
   };
 
   const validateStep2 = () => {
-    const error = validateIndustries(authStore.signUpRequest.industries);
+    const error = validateIndustries(authStore.signUpRequest.extra.industries);
     if (error) {
       authStore.setNested("signUpRequestErrors.industries", [error]);
       return false;
@@ -261,7 +264,7 @@ export const SignupLayout = ({ className }: SignupLayoutProps) => {
                     structure={industriesFormStructure}
                   />
                 ),
-                validation: !!authStore.signUpRequest.industries.length,
+                validation: !!authStore.signUpRequest.extra.industries.length,
                 onNext: () => validateStep2(),
               },
               {

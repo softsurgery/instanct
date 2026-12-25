@@ -13,7 +13,6 @@ import {
 import { cn } from "@softsurgery/lib";
 import { identifyUserAvatar } from "@softsurgery/um";
 import { useTranslation } from "react-i18next";
-import type { AuthStore } from "api-client/hooks/auth";
 import {
   validateConfirmPassword,
   validateEmail,
@@ -21,10 +20,11 @@ import {
   validateLastName,
   validatePassword,
   validateUsername,
-} from "api-client/hooks/auth/useAuthValidation";
+} from "@softsurgery/auth/mobile";
+import type { AppAuthStore } from "@/stores/useAuthStore";
 
 interface useSignUpFormStructureProps {
-  store: AuthStore;
+  store: AppAuthStore;
   isPending?: boolean;
   usernameValidation: {
     usernameError: string | null;
@@ -302,10 +302,10 @@ export const useSignUpFormStructure = ({
                   ? t(store.signUpRequestErrors.industries[0])
                   : undefined,
                 props: {
-                  value: store.signUpRequest.industries.map(String),
+                  value: store.signUpRequest.extra.industries.map(String),
                   onSelect: (ids) => {
                     store.setNested(
-                      "signUpRequest.industries",
+                      "signUpRequest.extra.industries",
                       ids.map(Number),
                     );
                     if (ids.length > 0) {

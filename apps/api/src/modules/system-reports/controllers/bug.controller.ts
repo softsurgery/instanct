@@ -25,9 +25,16 @@ import { CreateBugDto } from '../dtos/bug/create-bug.dto';
 import { UpdateBugDto } from '../dtos/bug/update-bug.dto';
 import { BugStatus } from '../enums/bug-status.enum';
 import { AdvancedRequest } from '@softsurgery/nsa-helpers/http';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import { BasicPermissions } from 'src/app/enums/basic-permissions.enum';
+import {
+  Permissions,
+  Roles,
+} from '@softsurgery/nsa-auth/utils/permissions-strategy';
 
 @ApiTags('bug')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin, BasicRoles.User)
 @UseInterceptors(ClassSerializerInterceptor)
 @UseInterceptors(LogInterceptor)
 @Controller({
@@ -64,13 +71,11 @@ export class BugController {
     @Body() createBugDto: CreateBugDto,
     @Request() req: AdvancedRequest,
   ): Promise<ResponseBugDto> {
-    const macAddress =
-      (req.headers['x-mac-address'] as string) ||
-      (req.headers['x-device-mac'] as string) ||
-      undefined;
+    const fingerprint =
+      (req.headers['x-device-fingerprint'] as string) || undefined;
     const bug = await this.bugService.create(createBugDto, {
       userId: req?.user?.sub,
-      macAddress,
+      fingerprint,
     });
     req.logInfo = {
       bugId: bug.id,
@@ -110,6 +115,8 @@ export class BugController {
   }
 
   @Patch(':id/status')
+  @Roles(BasicRoles.Admin)
+  @Permissions(BasicPermissions.UPDATE_BUG)
   async updateStatus(
     @Param('id') id: string,
     @Body('status') status: BugStatus,

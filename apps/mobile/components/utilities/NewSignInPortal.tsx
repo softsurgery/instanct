@@ -2,6 +2,7 @@ import React from "react";
 import { View, Pressable } from "react-native";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@softsurgery/mobile-lib";
 import { ShieldAlert } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import {
@@ -30,7 +31,7 @@ interface NewSignInPortalProps {
   time?: string;
   when?: string;
   deviceId?: string;
-  macAddress?: string;
+  fingerprint?: string;
   connectionId?: string;
 }
 
@@ -48,7 +49,7 @@ export const NewSignInPortal = ({
   time,
   when,
   deviceId,
-  macAddress,
+  fingerprint,
   connectionId,
 }: NewSignInPortalProps) => {
   const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
@@ -96,7 +97,7 @@ export const NewSignInPortal = ({
               minute: "2-digit",
             })
           : ""),
-      macAddress: macAddress || fetchedDevice?.macAddress,
+      fingerprint: fingerprint || fetchedDevice?.fingerprint,
     }),
     [
       deviceId,
@@ -105,14 +106,14 @@ export const NewSignInPortal = ({
       ip,
       location,
       time,
-      macAddress,
+      fingerprint,
       fetchedDevice,
       targetConnection,
     ],
   );
 
   const handleSecurePress = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    triggerHaptic(Haptics.ImpactFeedbackStyle.Light);
     router.push("/main/profile/devices");
   };
 

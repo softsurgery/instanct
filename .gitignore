@@ -52,5 +52,8 @@ expo-env.d.ts
 # Generated Nginx blue/green active upstream state
 infra/nginx/upstreams/active-prod.conf
 
+# Runtime data / OTA uploads bind mount
+/data/
+
 #python
 *.pyc

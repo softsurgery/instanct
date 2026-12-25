@@ -1,6 +1,15 @@
+import React from "react";
 import type { CSSProperties, ReactNode } from "react";
+import Head from "next/head";
+import { useRouter } from "next/router";
 import { SidebarInset, SidebarProvider } from "@softsurgery/ui";
-import { useFooter, useIntro, useUI } from "@softsurgery/contexts";
+import {
+  useBreadcrumb,
+  useFooter,
+  useIntro,
+  useUI,
+} from "@softsurgery/contexts";
+import { useDocumentTitle } from "@softsurgery/hooks";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -12,7 +21,21 @@ interface LayoutProps {
   children?: ReactNode;
 }
 
+const APP_TITLE = "Instanct Backoffice";
+
+const PATH_TITLE_OVERRIDES: Record<string, string> = {
+  "/": "Dashboard",
+  "/dashboard": "Dashboard",
+  "/chat": "Chat",
+  "/chat/[id]": "Chat",
+  "/profile": "Profile",
+  "/map-manager": "Map Manager",
+  "/notifications": "Notifications",
+};
+
 function LayoutShell({ className, children }: LayoutProps) {
+  const router = useRouter();
+  const { routes } = useBreadcrumb();
   const {
     title,
     description,
@@ -27,8 +50,20 @@ function LayoutShell({ className, children }: LayoutProps) {
     enableContainer,
   } = useUI();
 
+  const { documentTitle } = useDocumentTitle({
+    appName: APP_TITLE,
+    pathname: router.pathname,
+    title,
+    fallbackTitle: routes?.[routes.length - 1]?.title,
+    routeTitles: PATH_TITLE_OVERRIDES,
+  });
+
   return (
-    <SidebarProvider
+    <>
+      <Head>
+        <title>{documentTitle}</title>
+      </Head>
+      <SidebarProvider
       className="h-svh overflow-hidden"
       style={
         {
@@ -99,6 +134,7 @@ function LayoutShell({ className, children }: LayoutProps) {
         </div>
       </SidebarInset>
     </SidebarProvider>
+    </>
   );
 }
 

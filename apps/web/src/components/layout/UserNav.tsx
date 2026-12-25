@@ -1,5 +1,5 @@
 import React from "react";
-import { BadgeCheck, Bell, CreditCard, LogOut, User } from "lucide-react";
+import { LogOut, User } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@softsurgery/ui";
 import {
   DropdownMenu,
@@ -81,21 +81,6 @@ export function UserNav({ className }: UserNavProps) {
           <DropdownMenuItem onClick={() => router.push("/profile")}>
             <User />
             {t("common.buttons.profile")}
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <BadgeCheck />
-            {t("common.buttons.account")}
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <CreditCard />
-            {t("common.buttons.billing")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => router.push("/notifications")}>
-            <Bell />
-            {t("common.buttons.notifications")}
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

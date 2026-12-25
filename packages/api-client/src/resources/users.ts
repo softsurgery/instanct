@@ -12,16 +12,6 @@ export function createUserResource(http: AxiosInstance) {
     QueryParams
   >(http);
 
-  const updateIndustries = async (
-    id: string,
-    industries: number[],
-  ): Promise<ResponseUserDto> => {
-    const response = await http.put(`/admin/user/industries/${id}`, {
-      industries,
-    });
-    return response.data;
-  };
-
   const getIndustries = async (id: string): Promise<number[] | null> => {
     const response = await http.get(`/admin/user/industries/${id}`);
     return response.data;
@@ -29,7 +19,6 @@ export function createUserResource(http: AxiosInstance) {
 
   return {
     ...base,
-    updateIndustries,
     getIndustries,
   };
 }

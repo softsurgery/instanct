@@ -23,4 +23,7 @@ export const APP_CONFIG: AppConfigValue = {
     { code: "en" },
     { code: "fr" },
   ],
+  auth: {
+    allowedRoutes: ["/", "/main", "/auth/*", "/oauth"],
+  },
 };

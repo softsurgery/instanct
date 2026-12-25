@@ -77,17 +77,19 @@ export const useDeviceColumns = (
       enableHiding: true,
     },
     {
-      accessorKey: "macAddress",
+      accessorKey: "fingerprint",
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
-          title={t("userManagement.inspect.devices.columns.macAddress")}
-          attribute="macAddress"
+          title={t("userManagement.inspect.devices.columns.fingerprint")}
+          attribute="fingerprint"
           context={context}
         />
       ),
       cell: ({ row }) => (
-        <span className="font-mono text-xs">{row.original.macAddress}</span>
+        <span className="font-mono text-xs">
+          {row.original.fingerprint || "-"}
+        </span>
       ),
       enableSorting: true,
       enableHiding: true,

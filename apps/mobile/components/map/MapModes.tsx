@@ -1,7 +1,7 @@
 import { cn } from "@softsurgery/lib";
 import { View } from "react-native";
 import { Icon } from "@softsurgery/mobile-ui";
-import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@softsurgery/mobile-lib";
 import { Crosshair, RefreshCcw, SatelliteDish } from "lucide-react-native";
 import { useMapStore } from "api-client/hooks/stores/useMapStore";
 import { useLiveGeolocation } from "api-client/hooks/geolocation";
@@ -57,7 +57,7 @@ export const MapModes = ({
 
   const withHaptic = (functions: Function[]) => {
     return async () => {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      await triggerHaptic();
       functions.forEach((fn) => fn());
     };
   };

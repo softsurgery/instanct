@@ -10,7 +10,6 @@
     "./types": "./src/types/index.ts",
     "./types/*": "./src/types/*.ts",
     "./hooks": "./src/hooks/index.ts",
-    "./hooks/auth": "./src/hooks/auth/index.ts",
     "./hooks/geolocation": "./src/hooks/geolocation/index.ts",
     "./hooks/*": "./src/hooks/*.ts",
     "./hooks/*/*": "./src/hooks/*/*.ts",
@@ -32,6 +31,7 @@
     "clean": "rm -rf node_modules .next dist build .turbo"
   },
   "dependencies": {
+    "@softsurgery/auth": "workspace:*",
     "@softsurgery/chat-materials": "workspace:*",
     "@softsurgery/contexts": "workspace:*",
     "@softsurgery/form-builder": "workspace:*",

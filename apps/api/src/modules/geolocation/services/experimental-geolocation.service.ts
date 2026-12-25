@@ -481,8 +481,7 @@ export class ExperimentalGeolocationService implements OnModuleInit {
     activeSession?: SessionEntity,
   ): ExperimentalConnectedUserState {
     const payload = activeSession?.payload as
-      | Record<string, unknown>
-      | undefined;
+      Record<string, unknown> | undefined;
     const objectives = Array.isArray(payload?.objectives)
       ? payload.objectives.filter((id): id is number => typeof id === 'number')
       : undefined;

@@ -21,9 +21,12 @@ import { LogEvent } from '@softsurgery/nsa-logger/decorators/log-event.decorator
 import { EventType } from 'src/app/enums/event-type.enum';
 import { CreateFeedbackDto } from '../dtos/feedback/create-feedback.dto';
 import { AdvancedRequest } from '@softsurgery/nsa-helpers/http';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import { Roles } from '@softsurgery/nsa-auth/utils/permissions-strategy';
 
 @ApiTags('feedback')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin, BasicRoles.User)
 @UseInterceptors(ClassSerializerInterceptor)
 @UseInterceptors(LogInterceptor)
 @Controller({
@@ -70,13 +73,11 @@ export class FeedbackController {
     @Body() createFeedbackDto: CreateFeedbackDto,
     @Request() req: AdvancedRequest,
   ): Promise<ResponseFeedbackDto> {
-    const macAddress =
-      (req.headers['x-mac-address'] as string) ||
-      (req.headers['x-device-mac'] as string) ||
-      undefined;
+    const fingerprint =
+      (req.headers['x-device-fingerprint'] as string) || undefined;
     const feedback = await this.feedbackService.create(createFeedbackDto, {
       userId: req?.user?.sub,
-      macAddress,
+      fingerprint,
     });
     req.logInfo = {
       feedbackId: feedback.id,

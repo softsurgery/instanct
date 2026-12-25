@@ -20,9 +20,13 @@ import { LogEvent } from '@softsurgery/nsa-logger/decorators/log-event.decorator
 import { EventType } from 'src/app/enums/event-type.enum';
 import { AdvancedRequest } from '@softsurgery/nsa-helpers/http';
 import { UpdateExperienceDto } from '../dtos/experience/update-experience.dto';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import { AllowSelf, Roles } from '@softsurgery/nsa-auth/utils/permissions-strategy';
+import { assertOwnerOrAdmin } from '@softsurgery/nsa-auth/utils/ownership';
 
 @ApiTags('experience')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin, BasicRoles.User)
 @UseInterceptors(ClassSerializerInterceptor)
 @UseInterceptors(LogInterceptor)
 @Controller({
@@ -43,6 +47,8 @@ export class ExperienceController {
   }
 
   @Post('/user/:id')
+  @Roles(BasicRoles.Admin)
+  @AllowSelf({ param: 'id', source: 'params' })
   @LogEvent(EventType.USER_ADD_EXPERIENCE)
   async addExperience(
     @Param('id') id: string,
@@ -67,6 +73,10 @@ export class ExperienceController {
     @Body() updateExperienceDto: UpdateExperienceDto,
     @Req() request: AdvancedRequest,
   ): Promise<ResponseExperienceDto> {
+    const existing = await this.experienceService.findOneById(id);
+    if (existing) {
+      assertOwnerOrAdmin(request, existing.userId);
+    }
     const experience = await this.experienceService.updateExperience(
       id,
       updateExperienceDto,
@@ -84,6 +94,10 @@ export class ExperienceController {
     @Param('id') id: number,
     @Req() request: AdvancedRequest,
   ): Promise<ResponseExperienceDto | null> {
+    const existing = await this.experienceService.findOneById(id);
+    if (existing) {
+      assertOwnerOrAdmin(request, existing.userId);
+    }
     const experience = await this.experienceService.deleteExperience(id);
     request.logInfo = {
       experienceId: id,

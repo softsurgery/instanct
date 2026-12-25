@@ -14,9 +14,12 @@ import { toDto } from '@softsurgery/nsa-database';
 import { ResponseUserBlockDto } from '../dtos/user-block/response-user-block.dto';
 import { ConversationService } from '@softsurgery/nsa-chat/services/conversation.service';
 import { ChatGateway } from '@softsurgery/nsa-chat/gateways/chat.gateway';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import { Roles } from '@softsurgery/nsa-auth/utils/permissions-strategy';
 
 @ApiTags('user-block')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin, BasicRoles.User)
 @UseInterceptors(ClassSerializerInterceptor)
 @UseInterceptors(LogInterceptor)
 @Controller({

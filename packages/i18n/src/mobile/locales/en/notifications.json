@@ -19,6 +19,15 @@
     "REQUEST_CANCELLED": "{{responderIdentification}} has canceled the request. Tap to see reason",
     "fallback": "You have a new notification"
   },
+  "filters": {
+    "all": "All",
+    "unread": "Unread"
+  },
+  "sections": {
+    "new": "New",
+    "today": "Today",
+    "earlier": "Earlier"
+  },
   "screens": {
     "new-signin": {
       "header": "Security alert",

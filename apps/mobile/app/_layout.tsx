@@ -19,7 +19,7 @@ import { useColorScheme } from "nativewind";
 import { PortalHost } from "@rn-primitives/portal";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { focusManager } from "@tanstack/react-query";
-import { SplashScreen, Stack } from "expo-router";
+import { SplashScreen, Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as Localization from "expo-localization";
 import * as SystemUI from "expo-system-ui";
@@ -36,7 +36,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { enableScreens } from "react-native-screens";
 import "../global.css";
 import i18n from "i18n/mobile";
-import { I18nextProvider } from "react-i18next";
+import { I18nextProvider, useTranslation } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toaster } from "sonner-native";
 import { VideoThumbnailGeneratorHost } from "@softsurgery/mobile-components";
@@ -50,7 +50,11 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { ApiProvider, type ApiClient } from "@softsurgery/contexts";
 import { api } from "@/lib/api";
 import { LoaderOverlay } from "@softsurgery/contexts/LoaderOverlay";
-import { useCustomCursor, usePreferencePersistStore } from "@softsurgery/hooks";
+import {
+  useCustomCursor,
+  useDocumentTitle,
+  usePreferencePersistStore,
+} from "@softsurgery/hooks";
 import {
   useWebThemeSync,
   useVersionPersistStore,
@@ -273,8 +277,32 @@ function RootLayoutContent({
   );
 }
 
+const MOBILE_WEB_TITLE = "Instanct";
+const MOBILE_IGNORED_PATHNAMES = ["/", "/index"];
+
 function RootLayout() {
+  const pathname = usePathname();
+  const { t, i18n: mobileI18n } = useTranslation("common");
   const { colorScheme } = useColorScheme();
+  const routeTitles = React.useMemo(
+    () => ({
+      "/main": t("screens.explore"),
+      "/main/map": t("screens.map"),
+      "/main/activities": t("screens.activities"),
+      "/main/menu": t("screens.menu"),
+      "/main/notifications": t("screens.notifications"),
+      "/main/chat": t("screens.chat"),
+    }),
+    [t, mobileI18n.language],
+  );
+
+  useDocumentTitle({
+    appName: MOBILE_WEB_TITLE,
+    pathname,
+    routeTitles,
+    ignorePathnames: MOBILE_IGNORED_PATHNAMES,
+    enabled: Platform.OS === "web",
+  });
   const isPreferenceReady = usePreferencePersistStore((state) => state.isReady);
   const isVersionReady = useVersionPersistStore((state) => state.isReady);
   const monitorConfig = useBootstrapMonitorConfig();

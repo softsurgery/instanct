@@ -22,14 +22,18 @@ import { UserConfigurationService } from '../services/user-configuration.service
 import { UpdateUserMapConfigurationDto } from '../dtos/configurations/update-map-configuration.dto';
 import { ResponseConfigurationNamespaceDto } from '@softsurgery/nsa-configurations/dtos/namespace/response-configuration-namespace.dto';
 import { UpdateUserCoverDto } from '../dtos/user/update-user-cover.dto';
+import { UpdateUserIndustriesDto } from '../dtos/user/update-user-industries.dto';
 import { UserBookmarkService } from '../services/user-bookmark.service';
 import { ResponseUserBookmarkDto } from '../dtos/user-bookmark/response-user-bookmark.dto';
 import { IQueryObject } from '@softsurgery/nsa-database';
 import { PageDto } from '@softsurgery/nsa-database';
 import { identifyUser } from '@softsurgery/nsa-um/utils/identify-user';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
+import { Roles } from '@softsurgery/nsa-auth/utils/permissions-strategy';
 
 @ApiTags('current-user')
 @ApiBearerAuth('access_token')
+@Roles(BasicRoles.Admin, BasicRoles.User)
 @UseInterceptors(ClassSerializerInterceptor)
 @UseInterceptors(LogInterceptor)
 @Controller({
@@ -127,6 +131,26 @@ export class CurrentUserController {
       targetName: identifyUser(user),
     };
     return toDto(ResponseConfigurationNamespaceDto, config);
+  }
+
+  @Put('/industries')
+  @LogEvent(EventType.USER_UPDATE)
+  async updateCurrentUserIndustries(
+    @Body() updateUserIndustriesDto: UpdateUserIndustriesDto,
+    @Request() req: AdvancedRequest,
+  ): Promise<ResponseUserDto | null> {
+    if (!req?.user?.sub) {
+      return null;
+    }
+    const user = await this.userService.updateIndustries(
+      req.user.sub,
+      updateUserIndustriesDto.industries,
+    );
+    req.logInfo = {
+      targetUserId: req.user.sub,
+      targetName: identifyUser(user),
+    };
+    return toDto(ResponseUserDto, user);
   }
 
   @Put('/cover')

@@ -19,7 +19,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useApi } from "@softsurgery/contexts";
 import { toast } from "sonner-native";
 import type { ServerErrorResponse } from "@softsurgery/x-materials";
-import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@softsurgery/mobile-lib";
 import { useLogout } from "@/hooks/useLogout";
 import { useLayoutConfig } from "@softsurgery/contexts";
 
@@ -110,7 +110,7 @@ export const ChangePassword = ({ className }: ChangePasswordProps) => {
             size="sm"
             className="rounded-xl"
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              triggerHaptic();
               handleSave();
             }}
             disabled={isPending}

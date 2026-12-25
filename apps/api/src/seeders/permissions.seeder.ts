@@ -2,6 +2,7 @@ import { Command } from 'nestjs-command';
 import { Injectable } from '@nestjs/common';
 import { PermissionService } from '@softsurgery/nsa-um/services/permission.service';
 import {
+  extraPermissionsSeed,
   permissionActionsSeed,
   permissionEntitiesSeed,
 } from './data/permissions.data';
@@ -19,8 +20,8 @@ export class PermissionsSeedCommand {
     console.log('🚀 Starting seeding of permissions...');
     //=============================================================================================
 
-    await this.permissionService.saveMany(
-      permissionEntitiesSeed.flatMap((entity) => {
+    await this.permissionService.saveMany([
+      ...permissionEntitiesSeed.flatMap((entity) => {
         return permissionActionsSeed.map((action) => {
           const id = `${action.toUpperCase()}_${entity.toUpperCase()}`;
 
@@ -34,7 +35,8 @@ export class PermissionsSeedCommand {
           };
         });
       }),
-    );
+      ...extraPermissionsSeed,
+    ]);
     //=============================================================================================
     const end = new Date();
     console.log(

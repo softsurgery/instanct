@@ -8,7 +8,7 @@ import { useChangeEmailFormStructure } from "./useChangeEmailFormStructure";
 import { useUserStore } from "@/stores/useUserStore";
 import { Text, Button, Icon } from "@softsurgery/mobile-ui";
 import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
-import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@softsurgery/mobile-lib";
 import { useCurrentUser } from "@softsurgery/um";
 import { useMutation } from "@tanstack/react-query";
 import { useApi } from "@softsurgery/contexts";
@@ -112,7 +112,7 @@ export const ChangeEmailPortal = ({ className }: ChangeEmailPortalProps) => {
             size="sm"
             className="rounded-xl"
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              triggerHaptic();
               handleSave();
             }}
             disabled={isPending}

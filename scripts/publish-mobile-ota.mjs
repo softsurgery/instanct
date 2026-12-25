@@ -47,6 +47,27 @@ async function collectFiles(rootDir, currentDir = rootDir) {
   return files;
 }
 
+async function fetchWithRetry(url, init, { maxRetries = 5 } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, init);
+    if (res.status !== 429 || attempt >= maxRetries) {
+      return res;
+    }
+    const retryAfterHeader = res.headers.get("retry-after");
+    const retryAfterSeconds = retryAfterHeader
+      ? Number.parseInt(retryAfterHeader, 10)
+      : NaN;
+    const waitMs =
+      Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+        ? retryAfterSeconds * 1000
+        : Math.min(60000, 10000 * (attempt + 1));
+    console.warn(
+      `Received HTTP 429 for ${url}; retrying in ${Math.round(waitMs / 1000)}s (attempt ${attempt + 1}/${maxRetries})...`,
+    );
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const distDir = path.resolve(args.dist || "apps/mobile/dist");
@@ -93,7 +114,7 @@ async function main() {
     form.append("file", new Blob([buffer]), path.basename(file.fullPath));
 
     const uploadUrl = `${baseReleaseUrl}/files?path=${encodeURIComponent(file.rel)}`;
-    const res = await fetch(uploadUrl, {
+    const res = await fetchWithRetry(uploadUrl, {
       method: "PUT",
       headers: {
         "x-updates-token": token,
@@ -108,7 +129,7 @@ async function main() {
     }
   }
 
-  const activateRes = await fetch(`${baseReleaseUrl}/activate`, {
+  const activateRes = await fetchWithRetry(`${baseReleaseUrl}/activate`, {
     method: "POST",
     headers: {
       "x-updates-token": token,

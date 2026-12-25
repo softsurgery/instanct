@@ -19,15 +19,13 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSendFeedbackStore } from "@/stores/useFeedbackStore";
 import {
-  useCurrentDeviceMac,
+  useCurrentDeviceFingerprint,
   useKeyboardVisible,
 } from "@softsurgery/mobile-hooks";
 import { ResponseUserDeviceDto, CreateFeedbackDto } from "api-client";
 import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { toast } from "sonner-native";
-import * as Haptics from "expo-haptics";
-
-import { device as deviceUtils } from "@softsurgery/mobile-lib";
+import { device as deviceUtils, triggerHaptic } from "@softsurgery/mobile-lib";
 import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface SendFeedbackPortalProps {
@@ -41,7 +39,7 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
   const isKeyboardVisible = useKeyboardVisible();
   const sendFeedbackStore = useSendFeedbackStore();
   const resetSendFeedbackStore = useSendFeedbackStore((s) => s.reset);
-  const currentMacAddress = useCurrentDeviceMac();
+  const currentFingerprint = useCurrentDeviceFingerprint();
 
   const { data: devices = [] } = useQuery<ResponseUserDeviceDto[]>({
     queryKey: ["user-devices"],
@@ -49,8 +47,8 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
   });
 
   const currentDevice = React.useMemo(
-    () => deviceUtils.common.getCurrent(devices, currentMacAddress),
-    [devices, currentMacAddress],
+    () => deviceUtils.common.getCurrent(devices, currentFingerprint),
+    [devices, currentFingerprint],
   );
 
   React.useEffect(() => {
@@ -129,7 +127,7 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
             size="sm"
             className="rounded-xl"
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              triggerHaptic();
               handleSubmit();
             }}
             disabled={isSendFeedbackPending}

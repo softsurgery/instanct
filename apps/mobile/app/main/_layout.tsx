@@ -1,18 +1,23 @@
-import { useChatConfig } from "@softsurgery/contexts";
+import { useAppConfig, useChatConfig } from "@softsurgery/contexts";
 import { ChatContext } from "@softsurgery/chat-materials/mobile";
 import {
   ChatConfigProvider,
   presentChatMessageNotification,
 } from "@softsurgery/chat-materials/mobile";
 import { NotificationContext } from "@softsurgery/notification-materials/mobile";
-import { useChat, useChatPendingSync } from "@softsurgery/chat-materials/mobile";
+import {
+  useChat,
+  useChatPendingSync,
+} from "@softsurgery/chat-materials/mobile";
 import {
   refreshLiveGeolocationUsers,
   useLiveGeolocation,
 } from "api-client/hooks/geolocation";
 import { useCheckHealth } from "@softsurgery/hooks";
 import { useMobilePresence } from "@softsurgery/mobile-hooks";
-import { useAuthPersistStore } from "@softsurgery/hooks/stores";
+import { ActivityIndicator, View } from "react-native";
+import { useMobileAuthGuard } from "@softsurgery/auth/mobile";
+import { performLogout } from "@/lib/logout";
 import { Stack } from "expo-router";
 import {
   NotificationConfigProvider,
@@ -47,27 +52,32 @@ const GEOLOCATION_JOIN = ["user", "user.industries", "user.sessions"];
 
 export default function MainLayout() {
   const queryClient = useQueryClient();
-  const isAuthenticated = useAuthPersistStore((s) => s.isAuthenticated);
+  const { auth } = useAppConfig();
+  const { hasValidSession, shouldBlockRender } = useMobileAuthGuard({
+    allowedRoutes: auth?.allowedRoutes,
+    onUnauthorized: performLogout,
+  });
+
   const { mapSession, isSessionsPending } = useActiveSessions({
-    enabled: isAuthenticated,
+    enabled: hasValidSession,
   });
 
   useLiveGeolocation({
-    enabled: isAuthenticated && Boolean(mapSession),
+    enabled: hasValidSession && Boolean(mapSession),
     join: GEOLOCATION_JOIN,
     subscribe: false,
   });
   useCheckHealth({
-    enabled: isAuthenticated,
+    enabled: hasValidSession,
   });
   useMobilePresence({
-    enabled: isAuthenticated,
+    enabled: hasValidSession,
   });
-  useNotificationResponseNavigation(isAuthenticated);
+  useNotificationResponseNavigation(hasValidSession);
 
   const chatConfig = useChatConfig();
   const { count: chatCount, resetCount: resetChatCount } = useChat({
-    enabled: isAuthenticated,
+    enabled: hasValidSession,
     fetchConversations: false,
     onIncomingMessageNotification: (input) =>
       presentChatMessageNotification({
@@ -76,7 +86,7 @@ export default function MainLayout() {
       }),
   });
   useChatPendingSync({
-    enabled: isAuthenticated,
+    enabled: hasValidSession,
   });
 
   const notificationConsequences = React.useMemo(
@@ -108,7 +118,7 @@ export default function MainLayout() {
     notifications,
     resetCount: resetNotificationCount,
   } = useNotifications({
-    enabled: isAuthenticated,
+    enabled: hasValidSession,
     consequences: notificationConsequences,
     getDestination: getNotificationDestination,
   });
@@ -139,6 +149,14 @@ export default function MainLayout() {
     }),
     [chatCount, resetChatCount],
   );
+
+  if (shouldBlockRender) {
+    return (
+      <View className="flex-1 items-center justify-center">
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
 
   return (
     <ActiveMapSessionContext.Provider value={activeMapSessionValue}>

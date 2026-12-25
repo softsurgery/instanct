@@ -167,7 +167,6 @@ export const SettingsPortal = ({ className }: SettingsPortalProps) => {
               "settings.info-legal.screens.check-updates.upToDateDescription",
               {
                 version: installedVersion,
-                defaultValue: `Version ${installedVersion} is the latest version.`,
               },
             ),
           },

@@ -19,8 +19,8 @@ import { Text, Badge, Button, Separator, Icon } from "@softsurgery/mobile-ui";
 import { useApi } from "@softsurgery/contexts";
 import { ResponseUserDeviceDto } from "api-client";
 import { useLogout } from "@/hooks/useLogout";
-import { useCurrentDeviceMac } from "@softsurgery/mobile-hooks";
-import { device as deviceUtils } from "@softsurgery/mobile-lib";
+import { useCurrentDeviceFingerprint } from "@softsurgery/mobile-hooks";
+import { device as deviceUtils, triggerHaptic } from "@softsurgery/mobile-lib";
 
 interface UserDevicesPortalProps {
   className?: string;
@@ -32,7 +32,7 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
   const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const logout = useLogout();
-  const currentMacAddress = useCurrentDeviceMac();
+  const currentFingerprint = useCurrentDeviceFingerprint();
 
   const {
     data: devices = [],
@@ -67,7 +67,7 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
   });
 
   const handleLogoutAllDevices = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    triggerHaptic(Haptics.ImpactFeedbackStyle.Heavy);
     Alert.alert(
       t(
         "settings.account.screens.privacy-security.screens.account-security.devices.logoutAllAlert.title",
@@ -98,7 +98,7 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
   };
 
   const handleDevicePress = (device: ResponseUserDeviceDto) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    triggerHaptic(Haptics.ImpactFeedbackStyle.Light);
     router.push({
       pathname: "/main/profile/device-details",
       params: {
@@ -190,7 +190,7 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
             {devices.map((device, index) => {
               const isThisDevice = deviceUtils.common.isCurrent(
                 device,
-                currentMacAddress,
+                currentFingerprint,
               );
               const isLast = index === devices.length - 1;
 

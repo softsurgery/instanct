@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { format, isToday, isYesterday, parseISO } from "date-fns";
 import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@softsurgery/mobile-lib";
 import { toast } from "sonner-native";
 import {
   Trash2,
@@ -27,7 +28,7 @@ import {
   ResponseUserDeviceDto,
   ResponseUserConnectionHistoryDto,
 } from "api-client";
-import { useCurrentDeviceMac } from "@softsurgery/mobile-hooks";
+import { useCurrentDeviceFingerprint } from "@softsurgery/mobile-hooks";
 import { device as deviceUtils } from "@softsurgery/mobile-lib";
 import { useLogout } from "@/hooks/useLogout";
 import { DeviceDetailsSection } from "./DeviceDetailsSection";
@@ -52,7 +53,7 @@ export const DeviceDetailsPortal = ({
   const params = useLocalSearchParams<{ id?: string; deviceData?: string }>();
   const id = params.id;
 
-  const currentMacAddress = useCurrentDeviceMac();
+  const currentFingerprint = useCurrentDeviceFingerprint();
 
   const initialDevice = React.useMemo<ResponseUserDeviceDto | null>(() => {
     if (params.deviceData) {
@@ -97,7 +98,7 @@ export const DeviceDetailsPortal = ({
 
   const displayLocation = latestConnection?.location;
 
-  const isThisDevice = deviceUtils.common.isCurrent(device, currentMacAddress);
+  const isThisDevice = deviceUtils.common.isCurrent(device, currentFingerprint);
 
   const visibleConnections = React.useMemo(
     () => history.slice(0, INITIAL_VISIBLE_CONNECTIONS),
@@ -174,7 +175,7 @@ export const DeviceDetailsPortal = ({
 
   const handleRevoke = () => {
     if (!device) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    triggerHaptic(Haptics.ImpactFeedbackStyle.Heavy);
     Alert.alert(
       t(
         "settings.account.screens.privacy-security.screens.account-security.devices.revokeAlert.title",
@@ -201,7 +202,7 @@ export const DeviceDetailsPortal = ({
   };
 
   const handleShowMore = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    triggerHaptic(Haptics.ImpactFeedbackStyle.Light);
     router.push({
       pathname: "/main/profile/device-connections",
       params: {

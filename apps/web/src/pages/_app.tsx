@@ -10,7 +10,13 @@ import "@softsurgery/ui/components/editor/style.css";
 import { SessionProvider } from "next-auth/react";
 import { AuthTokenSync } from "@/components/auth/AuthTokenSync";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiProvider, AppProvider, ThemeProvider } from "@softsurgery/contexts";
+import {
+  ApiProvider,
+  AppConfigProvider,
+  AppProvider,
+  ThemeProvider,
+} from "@softsurgery/contexts";
+import { APP_CONFIG } from "@/constants/app-config";
 import { ChunkSkewGuard } from "@softsurgery/components";
 import { api } from "@/lib/api";
 
@@ -59,16 +65,18 @@ const App = ({
               enableSystem
               disableTransitionOnChange
             >
-              <AppProvider value={{ appType: "admin", api }}>
-                <ChunkSkewGuard versionUrl={versionUrl}>
-                  <Application
-                    Component={Component}
-                    pageProps={pageProps}
-                    className={inter.className}
-                    router={router}
-                  />
-                </ChunkSkewGuard>
-              </AppProvider>
+              <AppConfigProvider value={APP_CONFIG}>
+                <AppProvider value={{ appType: "admin", api }}>
+                  <ChunkSkewGuard versionUrl={versionUrl}>
+                    <Application
+                      Component={Component}
+                      pageProps={pageProps}
+                      className={inter.className}
+                      router={router}
+                    />
+                  </ChunkSkewGuard>
+                </AppProvider>
+              </AppConfigProvider>
             </ThemeProvider>
           </ApiProvider>
         </QueryClientProvider>

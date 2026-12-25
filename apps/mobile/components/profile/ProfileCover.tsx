@@ -6,6 +6,7 @@ import {
   PhotoPreviewRef,
 } from "@softsurgery/mobile-components";
 import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@softsurgery/mobile-lib";
 import { Keyboard, Pressable, View } from "react-native";
 import { cn } from "@softsurgery/lib";
 import { Eye, Camera } from "lucide-react-native";
@@ -132,7 +133,7 @@ export const ProfileCover = ({
 
   const handlePress = () => {
     Keyboard.dismiss();
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    triggerHaptic(Haptics.ImpactFeedbackStyle.Light);
 
     if (isCurrentUser) {
       sheetRef.current?.show();

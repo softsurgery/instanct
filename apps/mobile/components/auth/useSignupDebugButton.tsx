@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { Button, Text } from "@softsurgery/mobile-ui";
 import { cn } from "@softsurgery/lib";
 import { toast } from "sonner-native";
-import { type AuthStore, useAuthStore } from "api-client/hooks/auth";
+import { type AuthStore, useAuthStore } from "@softsurgery/auth/mobile";
 
 export interface UseSignupDebugButtonProps {
   store?: AuthStore;

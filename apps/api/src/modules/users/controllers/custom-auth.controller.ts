@@ -73,7 +73,7 @@ export class ClientCustomAuthController {
       const meta = await getSigninMetadata(req, completeDto);
       await this.userConnectionHistoryService.registerConnection({
         userId: result.user.id,
-        macAddress: meta.macAddress,
+        fingerprint: meta.fingerprint,
         deviceName: meta.device,
         os: meta.os,
         source: 'signin',

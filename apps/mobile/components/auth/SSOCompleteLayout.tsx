@@ -15,9 +15,12 @@ import { useIndustries } from "api-client/hooks";
 import { useUploadMutation } from "@softsurgery/storage-consumer";
 import { useApi } from "@softsurgery/contexts";
 import {
-  useAuthStore,
   useAuthValidation,
-} from "api-client/hooks/auth";
+  validateFirstName,
+  validateLastName,
+} from "@softsurgery/auth/mobile";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { validateIndustries } from "@/types/validations/auth.validation";
 import type { Upload } from "@softsurgery/storage-consumer";
 import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { toast } from "sonner-native";
@@ -28,11 +31,6 @@ import {
   useIsPickingPicture,
   useScreenOrientation,
 } from "@softsurgery/mobile-hooks";
-import {
-  validateFirstName,
-  validateIndustries,
-  validateLastName,
-} from "api-client/hooks/auth/useAuthValidation";
 
 interface SsoCompleteLayoutProps {
   className?: string;
@@ -67,8 +65,8 @@ export const SsoCompleteLayout = ({ className }: SsoCompleteLayoutProps) => {
     authStore.setNested("signUpRequest.username", draft.username || "");
     authStore.setNested("signUpRequest.email", draft.email || "");
     authStore.setNested(
-      "signUpRequest.industries",
-      Array.isArray(draft.industries) ? draft.industries : [],
+      "signUpRequest.extra.industries",
+      Array.isArray(draft.extra?.industries) ? draft.extra.industries : [],
     );
     authStore.setNested("signUpRequest.pictureId", draft.pictureId);
     authStore.setNested("utilities.picture", draft.pictureUrl);
@@ -88,7 +86,10 @@ export const SsoCompleteLayout = ({ className }: SsoCompleteLayoutProps) => {
       firstName: authStore.signUpRequest.firstName,
       lastName: authStore.signUpRequest.lastName,
       username: authStore.signUpRequest.username,
-      industries: authStore.signUpRequest.industries,
+      extra: {
+        ...authStore.ssoDraft.extra,
+        industries: authStore.signUpRequest.extra.industries,
+      },
       pictureId: authStore.signUpRequest.pictureId,
       acceptedTerms: authStore.utilities.acceptedTerms,
       pictureUrl:
@@ -103,7 +104,7 @@ export const SsoCompleteLayout = ({ className }: SsoCompleteLayoutProps) => {
     authStore.signUpRequest.firstName,
     authStore.signUpRequest.lastName,
     authStore.signUpRequest.username,
-    authStore.signUpRequest.industries,
+    authStore.signUpRequest.extra,
     authStore.signUpRequest.pictureId,
     authStore.utilities.acceptedTerms,
     authStore.utilities.picture,
@@ -163,7 +164,7 @@ export const SsoCompleteLayout = ({ className }: SsoCompleteLayoutProps) => {
           firstName: authStore.signUpRequest.firstName?.trim() || undefined,
           lastName: authStore.signUpRequest.lastName?.trim() || undefined,
           pictureId: authStore.signUpRequest.pictureId,
-          industries: authStore.signUpRequest.industries,
+          industries: authStore.signUpRequest.extra.industries,
         });
       },
       onSuccess: () => {
@@ -196,7 +197,7 @@ export const SsoCompleteLayout = ({ className }: SsoCompleteLayoutProps) => {
   };
 
   const validateStep2 = () => {
-    const error = validateIndustries(authStore.signUpRequest.industries);
+    const error = validateIndustries(authStore.signUpRequest.extra.industries);
     if (error) {
       authStore.setNested("signUpRequestErrors.industries", [error]);
       return false;
@@ -269,7 +270,7 @@ export const SsoCompleteLayout = ({ className }: SsoCompleteLayoutProps) => {
                     structure={industriesFormStructure}
                   />
                 ),
-                validation: !!authStore.signUpRequest.industries.length,
+                validation: !!authStore.signUpRequest.extra.industries.length,
                 onNext: () => validateStep2(),
               },
               {

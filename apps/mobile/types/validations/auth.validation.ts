@@ -78,3 +78,10 @@ export const requestSignUpDtoSchema = z
     path: ["confirmPassword"],
     error: "auth.validation.passwordsMismatch",
   });
+
+export const validateIndustries = (industries?: number[]) => {
+  if (!industries || industries.length === 0) {
+    return "auth.validation.signUp.industriesRequired";
+  }
+  return null;
+};

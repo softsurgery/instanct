@@ -7,6 +7,8 @@ import {
 import { AppService } from './app.service';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Public } from '@softsurgery/nsa-auth/utils/public-strategy';
+import { Roles } from '@softsurgery/nsa-auth/utils/permissions-strategy';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
 
 @Controller('app')
 @ApiBearerAuth('access_token')
@@ -26,6 +28,7 @@ export class AppController {
     return this.appService.getVersion();
   }
 
+  @Roles(BasicRoles.Admin)
   @Get('storage')
   getStorageType() {
     return this.appService.getStorageType();

@@ -8,7 +8,7 @@ import type {
   RequestClientSignInDto,
   RequestClientUpdateMailDto,
   RequestClientVerifyEmailDto,
-} from "@softsurgery/x-materials";
+} from "@softsurgery/auth/shared";
 import { useAuthPersistStore } from "@softsurgery/hooks/stores";
 import { device as deviceUtils } from "@softsurgery/mobile-lib";
 
@@ -26,24 +26,24 @@ export function bindMobileClientAuth(clientAuth: ClientAuthResource) {
     ...clientAuth,
     signIn: async (payload: RequestClientSignInDto) => {
       const deviceInfo = deviceUtils.info.getClientInfo();
-      const macAddress = await deviceUtils.info.getMacAddress();
+      const fingerprint = await deviceUtils.info.getFingerprint();
       const response = await clientAuth.signIn({
         device: deviceInfo.device,
         os: deviceInfo.os,
         ...payload,
-        macAddress: payload.macAddress || macAddress,
+        fingerprint: payload.fingerprint || fingerprint,
       });
       saveClientTokens(response.access_token, response.refresh_token);
       return response;
     },
     ssoSignIn: async (payload: RequestClientOAuthDto) => {
       const deviceInfo = deviceUtils.info.getClientInfo();
-      const macAddress = await deviceUtils.info.getMacAddress();
+      const fingerprint = await deviceUtils.info.getFingerprint();
       const response = await clientAuth.ssoSignIn({
         device: deviceInfo.device,
         os: deviceInfo.os,
         ...payload,
-        macAddress: payload.macAddress || macAddress,
+        fingerprint: payload.fingerprint || fingerprint,
       });
       if (response.access_token && response.refresh_token) {
         saveClientTokens(response.access_token, response.refresh_token);
@@ -52,12 +52,12 @@ export function bindMobileClientAuth(clientAuth: ClientAuthResource) {
     },
     completeSsoSignUp: async (payload: RequestClientCompleteOAuthDto) => {
       const deviceInfo = deviceUtils.info.getClientInfo();
-      const macAddress = await deviceUtils.info.getMacAddress();
+      const fingerprint = await deviceUtils.info.getFingerprint();
       const response = await clientAuth.completeSsoSignUp({
         device: deviceInfo.device,
         os: deviceInfo.os,
         ...payload,
-        macAddress: payload.macAddress || macAddress,
+        fingerprint: payload.fingerprint || fingerprint,
       });
       saveClientTokens(response.access_token, response.refresh_token);
       return response;

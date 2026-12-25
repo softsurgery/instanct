@@ -177,6 +177,7 @@
         "notifications": "Notifications",
         "devices": "Appareils",
         "connections": "Connexions",
+        "configurations": "Configurations",
         "settings": "Paramètres"
       },
       "stats": {
@@ -382,7 +383,7 @@
           "deviceName": "Nom de l'appareil",
           "deviceModel": "Modèle",
           "os": "Système d'exploitation",
-          "macAddress": "Adresse MAC",
+          "fingerprint": "Empreinte",
           "status": "Statut",
           "trusted": "De confiance",
           "untrusted": "Non approuvé",

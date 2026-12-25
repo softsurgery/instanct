@@ -19,14 +19,13 @@ import { useTranslation } from "react-i18next";
 import { createBugSchema } from "@/types/validations/system-reports.validation";
 import { useReportBugStore } from "@/stores/useReportBugStore";
 import {
-  useCurrentDeviceMac,
+  useCurrentDeviceFingerprint,
   useKeyboardVisible,
 } from "@softsurgery/mobile-hooks";
 import { toast } from "sonner-native";
 import { CreateBugDto, ResponseUserDeviceDto } from "api-client";
 import type { ServerErrorResponse } from "@softsurgery/x-materials";
-import * as Haptics from "expo-haptics";
-import { device as deviceUtils } from "@softsurgery/mobile-lib";
+import { device as deviceUtils, triggerHaptic } from "@softsurgery/mobile-lib";
 import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface BugReportPortalProps {
@@ -40,7 +39,7 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
   const isKeyboardVisible = useKeyboardVisible();
   const bugStore = useReportBugStore();
   const resetBugStore = useReportBugStore((s) => s.reset);
-  const currentMacAddress = useCurrentDeviceMac();
+  const currentFingerprint = useCurrentDeviceFingerprint();
 
   const { data: devices = [] } = useQuery<ResponseUserDeviceDto[]>({
     queryKey: ["user-devices"],
@@ -48,8 +47,8 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
   });
 
   const currentDevice = React.useMemo(
-    () => deviceUtils.common.getCurrent(devices, currentMacAddress),
-    [devices, currentMacAddress],
+    () => deviceUtils.common.getCurrent(devices, currentFingerprint),
+    [devices, currentFingerprint],
   );
 
   React.useEffect(() => {
@@ -125,7 +124,7 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
             size="sm"
             className="rounded-xl"
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              triggerHaptic();
               handleSubmit();
             }}
             disabled={isReportBugPending}

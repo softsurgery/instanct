@@ -16,6 +16,7 @@ import {
 import { type ReactNativeUploadFile } from "@softsurgery/storage-consumer/mobile";
 import { cn } from "@softsurgery/lib";
 import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@softsurgery/mobile-lib";
 import * as ImagePicker from "expo-image-picker";
 import { Eye, Pencil, Trash2 } from "lucide-react-native";
 import { Keyboard, Pressable, View } from "react-native";
@@ -118,7 +119,7 @@ export const UpdateProfileAvatar = ({
   const handlePress = () => {
     if (!editable) return;
     Keyboard.dismiss();
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    triggerHaptic(Haptics.ImpactFeedbackStyle.Light);
     sheetRef.current?.show();
   };
 

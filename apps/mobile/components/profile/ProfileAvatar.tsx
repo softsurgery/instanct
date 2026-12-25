@@ -6,6 +6,7 @@ import {
   PhotoPreviewRef,
 } from "@softsurgery/mobile-components";
 import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@softsurgery/mobile-lib";
 import { Keyboard, Pressable } from "react-native";
 import { Eye, Camera } from "lucide-react-native";
 import { useUploadMutation } from "@softsurgery/storage-consumer";
@@ -130,7 +131,7 @@ export const ProfileAvatar = ({
 
   const handlePress = () => {
     Keyboard.dismiss();
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    triggerHaptic(Haptics.ImpactFeedbackStyle.Light);
 
     if (isCurrentUser) {
       sheetRef.current?.show();

@@ -10,7 +10,7 @@ import { useSendFeedbackStore } from "@/stores/useFeedbackStore";
 import { useChatPendingStore } from "@softsurgery/chat-materials/mobile";
 import { disconnectAllSockets } from "@softsurgery/lib";
 import { router } from "expo-router";
-import { useAuthStore } from "api-client/hooks/auth";
+import { useAuthStore } from "@softsurgery/auth/mobile";
 
 export const useLogout = () => {
   const queryClient = useQueryClient();
