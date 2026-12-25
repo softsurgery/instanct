@@ -51,6 +51,8 @@ export const useNotificationColumns = (
             ns="notifications"
             i18nKey={`descriptions.${event}`}
             values={{
+              senderIdentification: "",
+              responderIdentification: "",
               ...row.original.payload,
               user: {
                 id: row?.original?.user?.id,
