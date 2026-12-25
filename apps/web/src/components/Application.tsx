@@ -1,4 +1,5 @@
 import React from "react";
+import Head from "next/head";
 import { AppProps } from "next/app";
 import { signOut, useSession } from "next-auth/react";
 import { isPathnameAllowed, useWebAuthGuard } from "@softsurgery/auth/web";
@@ -85,7 +86,12 @@ function Application({
         )}
       >
         {isAuthPage ? (
-          <Component {...pageProps} />
+          <>
+            <Head>
+              <title>Sign In | Instanct Backoffice</title>
+            </Head>
+            <Component {...pageProps} />
+          </>
         ) : (
           <Layout>
             <Component {...pageProps} />
