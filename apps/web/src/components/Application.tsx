@@ -1,6 +1,8 @@
 import React from "react";
 import { AppProps } from "next/app";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
+import { isPathnameAllowed, useWebAuthGuard } from "@softsurgery/auth/web";
+import { useAppConfig } from "@softsurgery/contexts";
 import { Layout } from "./layout/Layout";
 import { cn } from "@softsurgery/lib";
 import { Toaster } from "@softsurgery/ui";
@@ -14,7 +16,6 @@ interface ApplicationProps {
   router: NextRouter;
 }
 
-const publicRoutes = ["/auth"];
 const protectedHome = "/";
 
 function Application({
@@ -24,12 +25,30 @@ function Application({
   router,
 }: ApplicationProps) {
   const { data: session, status } = useSession();
+  const { auth } = useAppConfig();
   const [hasMounted, setHasMounted] = React.useState(false);
 
-  const isAuthPage = publicRoutes.some((route) =>
-    router.pathname.startsWith(route),
-  );
-  const isProtectedRoute = !isAuthPage;
+  const allowedRoutes = auth?.allowedRoutes ?? ["/auth/*"];
+  const isAuthPage = isPathnameAllowed(router.pathname, allowedRoutes);
+
+  const { hasValidSession, shouldBlockRender: shouldBlockProtected } =
+    useWebAuthGuard({
+      tokens: {
+        isAuthenticated: Boolean(session),
+        accessToken: session?.user?.access_token,
+        refreshToken: session?.user?.refresh_token,
+      },
+      pathname: router.pathname,
+      allowedRoutes,
+      isLoading: status === "loading",
+      onUnauthorized: () => {
+        if (session) {
+          void signOut({ callbackUrl: "/auth" });
+        } else {
+          void router.replace("/auth");
+        }
+      },
+    });
 
   React.useEffect(() => {
     setHasMounted(true);
@@ -38,20 +57,16 @@ function Application({
   React.useEffect(() => {
     if (status === "loading") return;
 
-    if (isAuthPage && session) {
+    if (isAuthPage && session && hasValidSession) {
       router.replace(protectedHome);
     }
-
-    if (isProtectedRoute && !session) {
-      router.replace("/auth");
-    }
-  }, [status, session, isAuthPage, isProtectedRoute, router]);
+  }, [status, session, hasValidSession, isAuthPage, router]);
 
   const shouldBlockRender =
     !hasMounted ||
     status === "loading" ||
-    (isAuthPage && session) ||
-    (isProtectedRoute && !session);
+    (isAuthPage && session && hasValidSession) ||
+    shouldBlockProtected;
 
   if (shouldBlockRender) {
     return (

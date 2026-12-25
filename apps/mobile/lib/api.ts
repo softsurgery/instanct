@@ -37,7 +37,7 @@ export function createMobileApi() {
     refreshPath: "/client-auth/refresh-token",
     auth,
     includeLocale: false,
-    logoutOnMissingRefresh: false,
+    logoutOnMissingRefresh: true,
     onUnauthorized: () => {
       performLogout();
     },
