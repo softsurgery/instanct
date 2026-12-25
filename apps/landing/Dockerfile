@@ -55,6 +55,7 @@ COPY packages/softsurgery-abstractions/scripts/allowed-dev-origins.ts ./packages
 # Copy only the packages landing actually uses
 COPY packages/api-client ./packages/api-client
 COPY packages/i18n ./packages/i18n
+COPY packages/softsurgery-abstractions/auth ./packages/softsurgery-abstractions/auth
 COPY packages/softsurgery-abstractions/components ./packages/softsurgery-abstractions/components
 COPY packages/softsurgery-abstractions/contexts ./packages/softsurgery-abstractions/contexts
 COPY packages/softsurgery-abstractions/datatable-builder ./packages/softsurgery-abstractions/datatable-builder
