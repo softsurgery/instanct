@@ -1,6 +1,7 @@
 import {
   ExecutionContext,
   ForbiddenException,
+  Type,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -22,15 +23,47 @@ import {
   Roles,
 } from '@softsurgery/nsa-auth/utils/permissions-strategy';
 import { Public } from '@softsurgery/nsa-auth/utils/public-strategy';
-import { BasicPermissions } from 'src/app/enums/basic-permissions.enum';
 import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
-import type { AppUserRepository } from '@softsurgery/nsa-um/tokens/user-access';
+import type {
+  AppUserRecord,
+  AppUserRepository,
+} from '@softsurgery/nsa-um/tokens/user-access';
+import { BasicPermissions } from 'src/app/enums/basic-permissions.enum';
+
+interface MockRoleInput {
+  id: string;
+  label: string;
+  permissions?: Array<{
+    permissionId?: string;
+    permission?: { id: string; label: string };
+  }>;
+}
+
+interface MockUserInput {
+  id?: string;
+  roleId: string;
+  isActive?: boolean;
+  deletedAt?: Date;
+  role?: MockRoleInput;
+}
+
+function makeUser(input: MockUserInput): AppUserRecord {
+  return {
+    id: input.id ?? 'user-1',
+    roleId: input.roleId,
+    isActive: input.isActive ?? true,
+    deletedAt: input.deletedAt,
+    role: input.role,
+  } as unknown as AppUserRecord;
+}
 
 function createHttpContext(
-  handler: (...args: any[]) => any,
-  cls: new (...args: any[]) => any,
-  request: Record<string, any> = {},
+  cls: Type<unknown>,
+  methodName: string,
+  request: Record<string, unknown> = {},
 ): ExecutionContext {
+  const proto = cls.prototype as Record<string, unknown>;
+  const handler = proto[methodName];
   return {
     getType: () => 'http',
     getHandler: () => handler,
@@ -43,18 +76,20 @@ function createHttpContext(
 
 describe('AuthGuard & PermissionsGuard', () => {
   let reflector: Reflector;
-  let userRepository: jest.Mocked<Pick<AppUserRepository, 'findOne'>>;
+  let findOneMock: jest.Mock<Promise<AppUserRecord | null>, [unknown]>;
+  let userRepository: AppUserRepository;
   let guard: PermissionsGuard;
 
   beforeEach(() => {
     reflector = new Reflector();
+    findOneMock = jest.fn<Promise<AppUserRecord | null>, [unknown]>();
     userRepository = {
-      findOne: jest.fn(),
+      findOne: findOneMock,
+      findOneById: jest.fn(),
+      restore: jest.fn(),
+      update: jest.fn(),
     };
-    guard = new PermissionsGuard(
-      reflector,
-      userRepository as unknown as AppUserRepository,
-    );
+    guard = new PermissionsGuard(reflector, userRepository);
   });
 
   describe('AuthGuard', () => {
@@ -71,11 +106,9 @@ describe('AuthGuard & PermissionsGuard', () => {
       } as unknown as ConfigService;
 
       const authGuard = new AuthGuard(jwtService, reflector, configService);
-      const ctx = createHttpContext(
-        ProtectedController.prototype.index,
-        ProtectedController,
-        { headers: { authorization: 'Bearer valid.jwt.token' } },
-      );
+      const ctx = createHttpContext(ProtectedController, 'index', {
+        headers: { authorization: 'Bearer valid.jwt.token' },
+      });
 
       await expect(authGuard.canActivate(ctx)).rejects.toThrow(
         UnauthorizedException,
@@ -90,7 +123,7 @@ describe('AuthGuard & PermissionsGuard', () => {
       } as unknown as ExecutionContext;
 
       await expect(guard.canActivate(ctx)).resolves.toBe(true);
-      expect(userRepository.findOne).not.toHaveBeenCalled();
+      expect(findOneMock).not.toHaveBeenCalled();
     });
 
     it('allows routes with no role or permission decorators without querying DB', async () => {
@@ -98,14 +131,10 @@ describe('AuthGuard & PermissionsGuard', () => {
         index() {}
       }
 
-      const ctx = createHttpContext(
-        OpenController.prototype.index,
-        OpenController,
-        {},
-      );
+      const ctx = createHttpContext(OpenController, 'index', {});
 
       await expect(guard.canActivate(ctx)).resolves.toBe(true);
-      expect(userRepository.findOne).not.toHaveBeenCalled();
+      expect(findOneMock).not.toHaveBeenCalled();
     });
 
     it('allows @Public() routes even when class has @Roles()', async () => {
@@ -115,14 +144,10 @@ describe('AuthGuard & PermissionsGuard', () => {
         publicRoute() {}
       }
 
-      const ctx = createHttpContext(
-        MixedController.prototype.publicRoute,
-        MixedController,
-        {},
-      );
+      const ctx = createHttpContext(MixedController, 'publicRoute', {});
 
       await expect(guard.canActivate(ctx)).resolves.toBe(true);
-      expect(userRepository.findOne).not.toHaveBeenCalled();
+      expect(findOneMock).not.toHaveBeenCalled();
     });
 
     it('throws UnauthorizedException when user is missing on protected route', async () => {
@@ -131,11 +156,7 @@ describe('AuthGuard & PermissionsGuard', () => {
         secret() {}
       }
 
-      const ctx = createHttpContext(
-        AdminController.prototype.secret,
-        AdminController,
-        {},
-      );
+      const ctx = createHttpContext(AdminController, 'secret', {});
 
       await expect(guard.canActivate(ctx)).rejects.toThrow(
         UnauthorizedException,
@@ -148,27 +169,25 @@ describe('AuthGuard & PermissionsGuard', () => {
         secret() {}
       }
 
-      userRepository.findOne.mockResolvedValueOnce(null);
-      const ctx1 = createHttpContext(
-        AdminController.prototype.secret,
-        AdminController,
-        { user: { sub: 'user-1', email: 'a@b.com' } },
-      );
+      findOneMock.mockResolvedValueOnce(null);
+      const ctx1 = createHttpContext(AdminController, 'secret', {
+        user: { sub: 'user-1', email: 'a@b.com' },
+      });
       await expect(guard.canActivate(ctx1)).rejects.toThrow(
         UnauthorizedException,
       );
 
-      userRepository.findOne.mockResolvedValueOnce({
-        id: 'user-1',
-        roleId: BasicRoles.Admin,
-        isActive: true,
-        deletedAt: new Date(),
-      } as any);
-      const ctx2 = createHttpContext(
-        AdminController.prototype.secret,
-        AdminController,
-        { user: { sub: 'user-1', email: 'a@b.com' } },
+      findOneMock.mockResolvedValueOnce(
+        makeUser({
+          id: 'user-1',
+          roleId: BasicRoles.Admin,
+          isActive: true,
+          deletedAt: new Date(),
+        }),
       );
+      const ctx2 = createHttpContext(AdminController, 'secret', {
+        user: { sub: 'user-1', email: 'a@b.com' },
+      });
       await expect(guard.canActivate(ctx2)).rejects.toThrow(
         UnauthorizedException,
       );
@@ -184,30 +203,30 @@ describe('AuthGuard & PermissionsGuard', () => {
         reactivate() {}
       }
 
-      userRepository.findOne.mockResolvedValueOnce({
-        id: 'user-1',
-        roleId: BasicRoles.User,
-        isActive: false,
-      } as any);
-
-      const ctx1 = createHttpContext(
-        UsersController.prototype.profile,
-        UsersController,
-        { user: { sub: 'user-1', email: 'a@b.com' } },
+      findOneMock.mockResolvedValueOnce(
+        makeUser({
+          id: 'user-1',
+          roleId: BasicRoles.User,
+          isActive: false,
+        }),
       );
+
+      const ctx1 = createHttpContext(UsersController, 'profile', {
+        user: { sub: 'user-1', email: 'a@b.com' },
+      });
       await expect(guard.canActivate(ctx1)).rejects.toThrow(ForbiddenException);
 
-      userRepository.findOne.mockResolvedValueOnce({
-        id: 'user-1',
-        roleId: BasicRoles.User,
-        isActive: false,
-      } as any);
-
-      const ctx2 = createHttpContext(
-        UsersController.prototype.reactivate,
-        UsersController,
-        { user: { sub: 'user-1', email: 'a@b.com' } },
+      findOneMock.mockResolvedValueOnce(
+        makeUser({
+          id: 'user-1',
+          roleId: BasicRoles.User,
+          isActive: false,
+        }),
       );
+
+      const ctx2 = createHttpContext(UsersController, 'reactivate', {
+        user: { sub: 'user-1', email: 'a@b.com' },
+      });
       await expect(guard.canActivate(ctx2)).resolves.toBe(true);
     });
 
@@ -217,21 +236,21 @@ describe('AuthGuard & PermissionsGuard', () => {
         secret() {}
       }
 
-      userRepository.findOne.mockResolvedValueOnce({
-        id: 'user-1',
-        roleId: 'admin',
-        isActive: true,
-        role: { id: 'admin', label: BasicRoles.Admin },
-      } as any);
-
-      const ctx = createHttpContext(
-        AdminController.prototype.secret,
-        AdminController,
-        { user: { sub: 'user-1', email: 'a@b.com' } },
+      findOneMock.mockResolvedValueOnce(
+        makeUser({
+          id: 'user-1',
+          roleId: 'admin',
+          isActive: true,
+          role: { id: 'admin', label: BasicRoles.Admin },
+        }),
       );
 
+      const ctx = createHttpContext(AdminController, 'secret', {
+        user: { sub: 'user-1', email: 'a@b.com' },
+      });
+
       await expect(guard.canActivate(ctx)).resolves.toBe(true);
-      expect(userRepository.findOne).toHaveBeenCalledWith({
+      expect(findOneMock).toHaveBeenCalledWith({
         where: { id: 'user-1' },
         relations: ['role'],
       });
@@ -243,18 +262,18 @@ describe('AuthGuard & PermissionsGuard', () => {
         secret() {}
       }
 
-      userRepository.findOne.mockResolvedValueOnce({
-        id: 'user-1',
-        roleId: BasicRoles.User,
-        isActive: true,
-        role: { id: BasicRoles.User, label: BasicRoles.User },
-      } as any);
-
-      const ctx = createHttpContext(
-        AdminController.prototype.secret,
-        AdminController,
-        { user: { sub: 'user-1', email: 'a@b.com' } },
+      findOneMock.mockResolvedValueOnce(
+        makeUser({
+          id: 'user-1',
+          roleId: BasicRoles.User,
+          isActive: true,
+          role: { id: BasicRoles.User, label: BasicRoles.User },
+        }),
       );
+
+      const ctx = createHttpContext(AdminController, 'secret', {
+        user: { sub: 'user-1', email: 'a@b.com' },
+      });
 
       await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException);
     });
@@ -265,44 +284,44 @@ describe('AuthGuard & PermissionsGuard', () => {
         update() {}
       }
 
-      userRepository.findOne.mockResolvedValueOnce({
-        id: 'user-1',
-        roleId: 'Editor',
-        isActive: true,
-        role: {
-          id: 'Editor',
-          label: 'Editor',
-          permissions: [{ permissionId: BasicPermissions.READ_USER }],
-        },
-      } as any);
-
-      const ctx = createHttpContext(
-        UsersController.prototype.update,
-        UsersController,
-        { user: { sub: 'user-1', email: 'a@b.com' } },
+      findOneMock.mockResolvedValueOnce(
+        makeUser({
+          id: 'user-1',
+          roleId: 'Editor',
+          isActive: true,
+          role: {
+            id: 'Editor',
+            label: 'Editor',
+            permissions: [{ permissionId: BasicPermissions.READ_USER }],
+          },
+        }),
       );
+
+      const ctx = createHttpContext(UsersController, 'update', {
+        user: { sub: 'user-1', email: 'a@b.com' },
+      });
 
       await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException);
 
-      userRepository.findOne.mockResolvedValueOnce({
-        id: 'user-1',
-        roleId: 'Editor',
-        isActive: true,
-        role: {
-          id: 'Editor',
-          label: 'Editor',
-          permissions: [
-            { permissionId: BasicPermissions.READ_USER },
-            { permissionId: BasicPermissions.UPDATE_USER },
-          ],
-        },
-      } as any);
-
-      const ctx2 = createHttpContext(
-        UsersController.prototype.update,
-        UsersController,
-        { user: { sub: 'user-1', email: 'a@b.com' } },
+      findOneMock.mockResolvedValueOnce(
+        makeUser({
+          id: 'user-1',
+          roleId: 'Editor',
+          isActive: true,
+          role: {
+            id: 'Editor',
+            label: 'Editor',
+            permissions: [
+              { permissionId: BasicPermissions.READ_USER },
+              { permissionId: BasicPermissions.UPDATE_USER },
+            ],
+          },
+        }),
       );
+
+      const ctx2 = createHttpContext(UsersController, 'update', {
+        user: { sub: 'user-1', email: 'a@b.com' },
+      });
 
       await expect(guard.canActivate(ctx2)).resolves.toBe(true);
     });
@@ -316,29 +335,29 @@ describe('AuthGuard & PermissionsGuard', () => {
         view() {}
       }
 
-      userRepository.findOne.mockResolvedValueOnce({
-        id: 'user-1',
-        roleId: 'Viewer',
-        isActive: true,
-        role: {
-          id: 'Viewer',
-          label: 'Viewer',
-          permissions: [
-            {
-              permission: {
-                id: BasicPermissions.READ_USER,
-                label: BasicPermissions.READ_USER,
+      findOneMock.mockResolvedValueOnce(
+        makeUser({
+          id: 'user-1',
+          roleId: 'Viewer',
+          isActive: true,
+          role: {
+            id: 'Viewer',
+            label: 'Viewer',
+            permissions: [
+              {
+                permission: {
+                  id: BasicPermissions.READ_USER,
+                  label: BasicPermissions.READ_USER,
+                },
               },
-            },
-          ],
-        },
-      } as any);
-
-      const ctx = createHttpContext(
-        UsersController.prototype.view,
-        UsersController,
-        { user: { sub: 'user-1', email: 'a@b.com' } },
+            ],
+          },
+        }),
       );
+
+      const ctx = createHttpContext(UsersController, 'view', {
+        user: { sub: 'user-1', email: 'a@b.com' },
+      });
 
       await expect(guard.canActivate(ctx)).resolves.toBe(true);
     });
@@ -350,38 +369,34 @@ describe('AuthGuard & PermissionsGuard', () => {
         findOne() {}
       }
 
-      userRepository.findOne.mockResolvedValueOnce({
-        id: 'user-1',
-        roleId: BasicRoles.User,
-        isActive: true,
-        role: { id: BasicRoles.User, label: BasicRoles.User },
-      } as any);
-
-      const selfCtx = createHttpContext(
-        UsersController.prototype.findOne,
-        UsersController,
-        {
-          user: { sub: 'user-1', email: 'a@b.com' },
-          params: { id: 'user-1' },
-        },
+      findOneMock.mockResolvedValueOnce(
+        makeUser({
+          id: 'user-1',
+          roleId: BasicRoles.User,
+          isActive: true,
+          role: { id: BasicRoles.User, label: BasicRoles.User },
+        }),
       );
+
+      const selfCtx = createHttpContext(UsersController, 'findOne', {
+        user: { sub: 'user-1', email: 'a@b.com' },
+        params: { id: 'user-1' },
+      });
       await expect(guard.canActivate(selfCtx)).resolves.toBe(true);
 
-      userRepository.findOne.mockResolvedValueOnce({
-        id: 'user-1',
-        roleId: BasicRoles.User,
-        isActive: true,
-        role: { id: BasicRoles.User, label: BasicRoles.User },
-      } as any);
-
-      const otherCtx = createHttpContext(
-        UsersController.prototype.findOne,
-        UsersController,
-        {
-          user: { sub: 'user-1', email: 'a@b.com' },
-          params: { id: 'user-2' },
-        },
+      findOneMock.mockResolvedValueOnce(
+        makeUser({
+          id: 'user-1',
+          roleId: BasicRoles.User,
+          isActive: true,
+          role: { id: BasicRoles.User, label: BasicRoles.User },
+        }),
       );
+
+      const otherCtx = createHttpContext(UsersController, 'findOne', {
+        user: { sub: 'user-1', email: 'a@b.com' },
+        params: { id: 'user-2' },
+      });
       await expect(guard.canActivate(otherCtx)).rejects.toThrow(
         ForbiddenException,
       );
@@ -397,22 +412,22 @@ describe('AuthGuard & PermissionsGuard', () => {
         list() {}
       }
 
-      userRepository.findOne.mockResolvedValueOnce({
-        id: 'user-1',
-        roleId: 'QA',
-        isActive: true,
-        role: {
-          id: 'QA',
-          label: 'QA',
-          permissions: [{ permissionId: BasicPermissions.READ_BUG }],
-        },
-      } as any);
-
-      const ctx = createHttpContext(
-        ReportsController.prototype.list,
-        ReportsController,
-        { user: { sub: 'user-1', email: 'a@b.com' } },
+      findOneMock.mockResolvedValueOnce(
+        makeUser({
+          id: 'user-1',
+          roleId: 'QA',
+          isActive: true,
+          role: {
+            id: 'QA',
+            label: 'QA',
+            permissions: [{ permissionId: BasicPermissions.READ_BUG }],
+          },
+        }),
       );
+
+      const ctx = createHttpContext(ReportsController, 'list', {
+        user: { sub: 'user-1', email: 'a@b.com' },
+      });
 
       await expect(guard.canActivate(ctx)).resolves.toBe(true);
     });
@@ -424,22 +439,22 @@ describe('AuthGuard & PermissionsGuard', () => {
         remove() {}
       }
 
-      userRepository.findOne.mockResolvedValueOnce({
-        id: 'user-1',
-        roleId: BasicRoles.Admin,
-        isActive: true,
-        role: {
-          id: BasicRoles.Admin,
-          label: BasicRoles.Admin,
-          permissions: [{ permissionId: BasicPermissions.READ_USER }],
-        },
-      } as any);
-
-      const ctx = createHttpContext(
-        AdminUsersController.prototype.remove,
-        AdminUsersController,
-        { user: { sub: 'user-1', email: 'a@b.com' } },
+      findOneMock.mockResolvedValueOnce(
+        makeUser({
+          id: 'user-1',
+          roleId: BasicRoles.Admin,
+          isActive: true,
+          role: {
+            id: BasicRoles.Admin,
+            label: BasicRoles.Admin,
+            permissions: [{ permissionId: BasicPermissions.READ_USER }],
+          },
+        }),
       );
+
+      const ctx = createHttpContext(AdminUsersController, 'remove', {
+        user: { sub: 'user-1', email: 'a@b.com' },
+      });
 
       await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException);
     });
@@ -448,12 +463,12 @@ describe('AuthGuard & PermissionsGuard', () => {
   describe('ownership helpers', () => {
     it('allows owner or admin and rejects other users', () => {
       const userReq = {
-        user: { sub: 'user-1', email: 'a@b.com', iat: 0, exp: 0 },
-        userEntity: { roleId: BasicRoles.User } as any,
+        user: { sub: 'user-1' },
+        userEntity: makeUser({ roleId: BasicRoles.User }),
       };
       const adminReq = {
-        user: { sub: 'admin-1', email: 'admin@b.com', iat: 0, exp: 0 },
-        userEntity: { roleId: BasicRoles.Admin } as any,
+        user: { sub: 'admin-1' },
+        userEntity: makeUser({ roleId: BasicRoles.Admin }),
       };
 
       expect(isAdminUser(userReq)).toBe(false);
