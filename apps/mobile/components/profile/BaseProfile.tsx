@@ -323,7 +323,9 @@ export const InspectBaseProfile = ({
   });
 
   if (refreshing || !user) {
-    return <BaseProfileSkeleton className={className} />;
+    return (
+      <BaseProfileSkeleton className={className} coverExtra={coverExtra} />
+    );
   }
 
   const profileHeaderInfo = (
