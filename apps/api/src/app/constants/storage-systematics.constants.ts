@@ -3,6 +3,7 @@ import type { StorageFolderVariantDefinition } from '@softsurgery/nsa-storage/co
 export const STORAGE_SYSTEMATICS = {
   APPLICATION_LOGO: 'application-logo',
   FOLDER_MESSAGE_UPLOADS: 'message-uploads',
+  PERMISSION_EVALUATION_CONFIG: 'permission-evaluation-config',
 } as const;
 
 export const STORAGE_FOLDER_SYSTEMATICS = {

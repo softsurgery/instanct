@@ -23,6 +23,7 @@ import { createFollowResource } from "./follow";
 import { createLoggerResource } from "./logger";
 import { createNotificationResource } from "./notification";
 import { createPermissionResource } from "./permission";
+import { createPermissionEvaluationResource } from "./permission-evaluation";
 import { createRefImplResource } from "./ref-impl";
 import { createRefParamResource } from "./ref-param";
 import { createRefTypeResource } from "./ref-type";
@@ -63,6 +64,7 @@ export function createResources(http: AxiosInstance) {
     admin: {
       logger: createLoggerResource(http),
       permission: createPermissionResource(http),
+      permissionEvaluation: createPermissionEvaluationResource(http),
       refParam: createRefParamResource(http),
       refType: createRefTypeResource(http),
       role: createRoleResource(http),

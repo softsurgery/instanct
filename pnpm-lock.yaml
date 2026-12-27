@@ -3124,12 +3124,21 @@ importers:
       '@softsurgery/lib':
         specifier: workspace:*
         version: link:../lib
+      '@softsurgery/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@tanstack/react-query':
         specifier: ^5.56.2
         version: 5.103.1(react@19.3.0)
+      lucide-react:
+        specifier: ^0.563.0
+        version: 0.563.0(react@19.3.0)
       react:
         specifier: 19.3.0
         version: 19.3.0
+      react-i18next:
+        specifier: '*'
+        version: 15.7.4(i18next@25.10.10(typescript@5.9.3))(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@babel/core@8.0.1)(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@5.9.3))(@react-native/metro-config@0.88.1(@babel/core@8.0.1)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(typescript@5.9.3)
 
   packages/softsurgery-abstractions/x-materials:
     dependencies:

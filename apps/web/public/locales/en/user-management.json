@@ -412,5 +412,72 @@
       },
       "noPhoneNumber": "No phone number"
     }
+  },
+  "permissionEvaluation": {
+    "page": {
+      "title": "Permission Evaluation",
+      "description": "Test API endpoints with sample data using a static JSON catalog or a storage override."
+    },
+    "source": {
+      "static": "Static Default",
+      "storage": "Storage Override",
+      "systematicName": "Systematic name"
+    },
+    "auth": {
+      "label": "Auth Mode",
+      "currentSession": "Current Session",
+      "unauthenticated": "No Token (401 test)",
+      "customToken": "Custom Bearer Token",
+      "customTokenPlaceholder": "Paste JWT access token..."
+    },
+    "actions": {
+      "runAll": "Run All",
+      "runModule": "Run Module",
+      "run": "Run",
+      "uploadJson": "Upload Override JSON",
+      "downloadJson": "Download JSON",
+      "editConfig": "Edit JSON Config",
+      "saveOverride": "Save Override to Storage",
+      "resetToStatic": "Reset to Static Default",
+      "refresh": "Refresh",
+      "clearResults": "Clear Results",
+      "randomize": "Randomize"
+    },
+    "filters": {
+      "searchPlaceholder": "Filter by path, method, module, or permission...",
+      "allModules": "All Modules",
+      "allMethods": "All Methods",
+      "allAuth": "All Auth Types"
+    },
+    "summary": {
+      "total": "Total",
+      "passed": "Allowed (2xx/non-auth)",
+      "unauthorized": "401 Unauthorized",
+      "forbidden": "403 Forbidden",
+      "errors": "Errors (5xx/Net)"
+    },
+    "columns": {
+      "method": "Method",
+      "endpoint": "Endpoint",
+      "expectedAuth": "Expected Auth",
+      "payload": "Payload",
+      "status": "Status",
+      "latency": "Latency"
+    },
+    "editor": {
+      "title": "Edit Permission Evaluation Config",
+      "description": "Changes saved here are stored in storage under systematic name permission-evaluation-config and override the static file.",
+      "invalidJson": "Invalid JSON syntax.",
+      "bodyLabel": "Request Body (JSON)",
+      "responseLabel": "Response"
+    },
+    "messages": {
+      "overrideSaved": "Configuration override saved to storage.",
+      "overrideReset": "Storage override removed. Reverted to static default.",
+      "overrideUploaded": "Configuration JSON uploaded and saved to storage.",
+      "invalidJson": "Invalid JSON format.",
+      "loadError": "Failed to load permission evaluation configuration."
+    },
+    "empty": "No endpoints match the current filters."
   }
 }

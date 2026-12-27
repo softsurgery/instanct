@@ -49,6 +49,14 @@ export type { ContentPageResource } from "./resources/content";
 export type { UserResource } from "./resources/users";
 export type { RoleResource } from "./resources/roles";
 export type { PermissionResource } from "./resources/permission";
+export type {
+  PermissionEvaluationConfigResponse,
+  PermissionEvaluationEndpoint,
+  PermissionEvaluationExpectedAuth,
+  PermissionEvaluationFileSchema,
+  PermissionEvaluationHttpMethod,
+  PermissionEvaluationResource,
+} from "./resources/permission-evaluation";
 export type { UploadResource } from "./resources/storage";
 export type { StorageFolderResource } from "./resources/storage-folder";
 export {
