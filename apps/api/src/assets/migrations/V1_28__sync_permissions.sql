@@ -1,0 +1,101 @@
+-- =============================================================================
+-- Migration: V1_28__sync_permissions.sql
+-- Description: Ensure all current system permissions exist and are granted to
+--              the Admin role (expand-and-contract, additive & idempotent).
+--              Legacy JOB / JOB-CATEGORY / JOB-TAG / STORE cleanup is done
+--              separately after old app versions are shut down.
+-- =============================================================================
+
+INSERT IGNORE INTO `permissions` (`id`, `label`, `description`)
+VALUES
+    ('CREATE_PERMISSION', 'CREATE_PERMISSION', 'Can create Permission'),
+    ('READ_PERMISSION', 'READ_PERMISSION', 'Can read Permission'),
+    ('UPDATE_PERMISSION', 'UPDATE_PERMISSION', 'Can update Permission'),
+    ('DELETE_PERMISSION', 'DELETE_PERMISSION', 'Can delete Permission'),
+    ('CREATE_ROLE', 'CREATE_ROLE', 'Can create Role'),
+    ('READ_ROLE', 'READ_ROLE', 'Can read Role'),
+    ('UPDATE_ROLE', 'UPDATE_ROLE', 'Can update Role'),
+    ('DELETE_ROLE', 'DELETE_ROLE', 'Can delete Role'),
+    ('CREATE_USER', 'CREATE_USER', 'Can create User'),
+    ('READ_USER', 'READ_USER', 'Can read User'),
+    ('UPDATE_USER', 'UPDATE_USER', 'Can update User'),
+    ('DELETE_USER', 'DELETE_USER', 'Can delete User'),
+    ('CREATE_BUG', 'CREATE_BUG', 'Can create Bug'),
+    ('READ_BUG', 'READ_BUG', 'Can read Bug'),
+    ('UPDATE_BUG', 'UPDATE_BUG', 'Can update Bug'),
+    ('DELETE_BUG', 'DELETE_BUG', 'Can delete Bug'),
+    ('CREATE_FEEDBACK', 'CREATE_FEEDBACK', 'Can create Feedback'),
+    ('READ_FEEDBACK', 'READ_FEEDBACK', 'Can read Feedback'),
+    ('UPDATE_FEEDBACK', 'UPDATE_FEEDBACK', 'Can update Feedback'),
+    ('DELETE_FEEDBACK', 'DELETE_FEEDBACK', 'Can delete Feedback'),
+    ('CREATE_DEVICES', 'CREATE_DEVICES', 'Can create Devices'),
+    ('READ_DEVICES', 'READ_DEVICES', 'Can read Devices'),
+    ('UPDATE_DEVICES', 'UPDATE_DEVICES', 'Can update Devices'),
+    ('DELETE_DEVICES', 'DELETE_DEVICES', 'Can delete Devices'),
+    ('CREATE_UPLOAD', 'CREATE_UPLOAD', 'Can create Upload'),
+    ('READ_UPLOAD', 'READ_UPLOAD', 'Can read Upload'),
+    ('UPDATE_UPLOAD', 'UPDATE_UPLOAD', 'Can update Upload'),
+    ('DELETE_UPLOAD', 'DELETE_UPLOAD', 'Can delete Upload'),
+    ('CREATE_LOGGER', 'CREATE_LOGGER', 'Can create Logger'),
+    ('READ_LOGGER', 'READ_LOGGER', 'Can read Logger'),
+    ('UPDATE_LOGGER', 'UPDATE_LOGGER', 'Can update Logger'),
+    ('DELETE_LOGGER', 'DELETE_LOGGER', 'Can delete Logger'),
+    ('CREATE_CONFIGURATION', 'CREATE_CONFIGURATION', 'Can create Configuration'),
+    ('READ_CONFIGURATION', 'READ_CONFIGURATION', 'Can read Configuration'),
+    ('UPDATE_CONFIGURATION', 'UPDATE_CONFIGURATION', 'Can update Configuration'),
+    ('DELETE_CONFIGURATION', 'DELETE_CONFIGURATION', 'Can delete Configuration'),
+    ('CREATE_CONTENT', 'CREATE_CONTENT', 'Can create Content'),
+    ('READ_CONTENT', 'READ_CONTENT', 'Can read Content'),
+    ('UPDATE_CONTENT', 'UPDATE_CONTENT', 'Can update Content'),
+    ('DELETE_CONTENT', 'DELETE_CONTENT', 'Can delete Content'),
+    ('CREATE_REFTYPE', 'CREATE_REFTYPE', 'Can create RefType'),
+    ('READ_REFTYPE', 'READ_REFTYPE', 'Can read RefType'),
+    ('UPDATE_REFTYPE', 'UPDATE_REFTYPE', 'Can update RefType'),
+    ('DELETE_REFTYPE', 'DELETE_REFTYPE', 'Can delete RefType'),
+    ('CREATE_REFPARAM', 'CREATE_REFPARAM', 'Can create RefParam'),
+    ('READ_REFPARAM', 'READ_REFPARAM', 'Can read RefParam'),
+    ('UPDATE_REFPARAM', 'UPDATE_REFPARAM', 'Can update RefParam'),
+    ('DELETE_REFPARAM', 'DELETE_REFPARAM', 'Can delete RefParam'),
+    ('CREATE_TEMPLATE', 'CREATE_TEMPLATE', 'Can create Template'),
+    ('READ_TEMPLATE', 'READ_TEMPLATE', 'Can read Template'),
+    ('UPDATE_TEMPLATE', 'UPDATE_TEMPLATE', 'Can update Template'),
+    ('DELETE_TEMPLATE', 'DELETE_TEMPLATE', 'Can delete Template'),
+    ('CREATE_GEOLOCATION', 'CREATE_GEOLOCATION', 'Can create Geolocation'),
+    ('READ_GEOLOCATION', 'READ_GEOLOCATION', 'Can read Geolocation'),
+    ('UPDATE_GEOLOCATION', 'UPDATE_GEOLOCATION', 'Can update Geolocation'),
+    ('DELETE_GEOLOCATION', 'DELETE_GEOLOCATION', 'Can delete Geolocation'),
+    ('CREATE_EXPERIMENTAL_MAP', 'CREATE_EXPERIMENTAL_MAP', 'Can create Experimental_Map'),
+    ('READ_EXPERIMENTAL_MAP', 'READ_EXPERIMENTAL_MAP', 'Can read Experimental_Map'),
+    ('UPDATE_EXPERIMENTAL_MAP', 'UPDATE_EXPERIMENTAL_MAP', 'Can update Experimental_Map'),
+    ('DELETE_EXPERIMENTAL_MAP', 'DELETE_EXPERIMENTAL_MAP', 'Can delete Experimental_Map'),
+    ('CREATE_SESSION', 'CREATE_SESSION', 'Can create Session'),
+    ('READ_SESSION', 'READ_SESSION', 'Can read Session'),
+    ('UPDATE_SESSION', 'UPDATE_SESSION', 'Can update Session'),
+    ('DELETE_SESSION', 'DELETE_SESSION', 'Can delete Session'),
+    ('CREATE_REQUEST', 'CREATE_REQUEST', 'Can create Request'),
+    ('READ_REQUEST', 'READ_REQUEST', 'Can read Request'),
+    ('UPDATE_REQUEST', 'UPDATE_REQUEST', 'Can update Request'),
+    ('DELETE_REQUEST', 'DELETE_REQUEST', 'Can delete Request'),
+    ('CREATE_NOTIFICATION', 'CREATE_NOTIFICATION', 'Can create Notification'),
+    ('READ_NOTIFICATION', 'READ_NOTIFICATION', 'Can read Notification'),
+    ('UPDATE_NOTIFICATION', 'UPDATE_NOTIFICATION', 'Can update Notification'),
+    ('DELETE_NOTIFICATION', 'DELETE_NOTIFICATION', 'Can delete Notification'),
+    ('CREATE_CONVERSATION', 'CREATE_CONVERSATION', 'Can create Conversation'),
+    ('READ_CONVERSATION', 'READ_CONVERSATION', 'Can read Conversation'),
+    ('UPDATE_CONVERSATION', 'UPDATE_CONVERSATION', 'Can update Conversation'),
+    ('DELETE_CONVERSATION', 'DELETE_CONVERSATION', 'Can delete Conversation'),
+    ('CREATE_STORAGEFOLDER', 'CREATE_STORAGEFOLDER', 'Can create StorageFolder'),
+    ('READ_STORAGEFOLDER', 'READ_STORAGEFOLDER', 'Can read StorageFolder'),
+    ('UPDATE_STORAGEFOLDER', 'UPDATE_STORAGEFOLDER', 'Can update StorageFolder'),
+    ('DELETE_STORAGEFOLDER', 'DELETE_STORAGEFOLDER', 'Can delete StorageFolder'),
+    ('DESTROY_USER', 'DESTROY_USER', 'Can permanently destroy User'),
+    ('ACTIVATE_USER', 'ACTIVATE_USER', 'Can activate User'),
+    ('DEACTIVATE_USER', 'DEACTIVATE_USER', 'Can deactivate User');
+
+INSERT INTO `role_permissions` (`roleId`, `permissionId`)
+SELECT 'Admin', p.`id`
+FROM `permissions` p
+LEFT JOIN `role_permissions` rp
+  ON rp.`roleId` = 'Admin' AND rp.`permissionId` = p.`id`
+WHERE rp.`id` IS NULL
+  AND p.`deletedAt` IS NULL;

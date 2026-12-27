@@ -24,7 +24,8 @@
       "method": "GET",
       "path": "/app/storage",
       "description": "Storage driver information",
-      "expectedAuth": "admin"
+      "expectedAuth": "admin",
+      "requiredPermission": "READ_SYSTEM_STORAGE"
     },
     {
       "id": "auth-sign-in",
@@ -1108,7 +1109,7 @@
       "path": "/admin/experimental-geolocation/flags",
       "description": "Update experimental geolocation flags",
       "expectedAuth": "admin",
-      "requiredPermission": "UPDATE_EXPERIMENTAL_MAP",
+      "requiredPermission": "UPDATE_EXPERIMENTAL_MAP_FLAGS",
       "body": {
         "positionsVisibleToEveryone": false,
         "includeConnectedUsers": true
@@ -1145,7 +1146,7 @@
       "path": "/bug/1/status",
       "description": "Update bug report status",
       "expectedAuth": "admin",
-      "requiredPermission": "UPDATE_BUG",
+      "requiredPermission": "UPDATE_BUG_STATUS",
       "body": {
         "status": "OPEN"
       }
