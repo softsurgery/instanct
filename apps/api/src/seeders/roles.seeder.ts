@@ -3,6 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { RoleRepository } from '@softsurgery/nsa-um/repositories/role.repository';
 import { RolePermissionRepository } from '@softsurgery/nsa-um/repositories/role-permission.repository';
 import { PermissionRepository } from '@softsurgery/nsa-um/repositories/permission.repository';
+import { userRolePermissionsSeed } from './data/permissions.data';
+import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
 
 @Injectable()
 export class RolesSeedCommand {
@@ -24,28 +26,46 @@ export class RolesSeedCommand {
 
     await this.roleRepository.saveMany([
       {
-        id: 'Admin',
-        label: 'Admin',
+        id: BasicRoles.Admin,
+        label: BasicRoles.Admin,
         description: 'Administrator role',
       },
       {
-        id: 'User',
-        label: 'User',
+        id: BasicRoles.User,
+        label: BasicRoles.User,
         description: 'User role',
       },
     ]);
 
     const existings = await this.rolePermissionRepository.findAll({
-      where: { roleId: 'Admin' },
+      where: { roleId: BasicRoles.Admin },
     });
 
     await this.rolePermissionRepository.deleteMany(existings.map((e) => e.id));
 
     await this.rolePermissionRepository.saveMany(
       permissions.map((p) => ({
-        roleId: 'Admin',
+        roleId: BasicRoles.Admin,
         permissionId: p.id,
       })),
+    );
+
+    const existingUserPerms = await this.rolePermissionRepository.findAll({
+      where: { roleId: BasicRoles.User },
+    });
+
+    await this.rolePermissionRepository.deleteMany(
+      existingUserPerms.map((e) => e.id),
+    );
+
+    const userPermissionSet = new Set<string>(userRolePermissionsSeed);
+    await this.rolePermissionRepository.saveMany(
+      permissions
+        .filter((p) => userPermissionSet.has(p.id))
+        .map((p) => ({
+          roleId: BasicRoles.User,
+          permissionId: p.id,
+        })),
     );
 
     //=============================================================================================
