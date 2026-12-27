@@ -2,6 +2,7 @@ import './instrument';
 import './bind-app-values';
 import { NestApplication, NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app/app.module';
+import { AppService } from './app/app.service';
 import { join } from 'path';
 import {
   ClassSerializerInterceptor,
@@ -163,7 +164,8 @@ async function bootstrap() {
 
   logger.log(``);
   logger.log(`==========================================================`);
-  branding(logger);
+  const { version } = app.get(AppService).getVersion();
+  branding(logger, version);
   logger.log(`Http Server running on ${await app.getUrl()}`, 'NestApplication');
   const timezone = configService.get<string>('app.timezone');
   logger.log(timezone ? `Timezone set to ${timezone}` : 'Timezone is not set');

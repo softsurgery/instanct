@@ -38,13 +38,13 @@ export class ExperimentalGeolocationController {
   }
 
   @Put('flags')
-  @Permissions(BasicPermissions.UPDATE_EXPERIMENTAL_MAP)
+  @Permissions(BasicPermissions.UPDATE_EXPERIMENTAL_MAP_FLAGS)
   async updateFlags(@Body() dto: UpdateExperimentalGeolocationFlagsDto) {
     return this.experimentalGeolocationService.updateFlags(dto);
   }
 
   @Post('users/:userId/connect')
-  @Permissions(BasicPermissions.UPDATE_EXPERIMENTAL_MAP)
+  @Permissions(BasicPermissions.MANAGE_EXPERIMENTAL_MAP_USERS)
   async connectUser(
     @Param('userId') userId: string,
     @Body() dto: ConnectExperimentalGeolocationUserDto,
@@ -53,13 +53,13 @@ export class ExperimentalGeolocationController {
   }
 
   @Post('users/:userId/disconnect')
-  @Permissions(BasicPermissions.UPDATE_EXPERIMENTAL_MAP)
+  @Permissions(BasicPermissions.MANAGE_EXPERIMENTAL_MAP_USERS)
   async disconnectUser(@Param('userId') userId: string) {
     return this.experimentalGeolocationService.disconnectUser(userId);
   }
 
   @Put('users/:userId/location')
-  @Permissions(BasicPermissions.UPDATE_EXPERIMENTAL_MAP)
+  @Permissions(BasicPermissions.MANAGE_EXPERIMENTAL_MAP_USERS)
   async updateUserLocation(
     @Param('userId') userId: string,
     @Body() dto: UpdateExperimentalGeolocationUserLocationDto,
@@ -72,7 +72,7 @@ export class ExperimentalGeolocationController {
   }
 
   @Put('users/:userId/objectives')
-  @Permissions(BasicPermissions.UPDATE_EXPERIMENTAL_MAP)
+  @Permissions(BasicPermissions.MANAGE_EXPERIMENTAL_MAP_USERS)
   async updateUserObjectives(
     @Param('userId') userId: string,
     @Body() dto: UpdateExperimentalGeolocationUserObjectivesDto,

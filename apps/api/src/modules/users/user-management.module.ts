@@ -55,6 +55,13 @@ import { UserBlockEntity } from './entities/user-block.entity';
 import { MailModule } from '@softsurgery/nsa-mail/mail.module';
 import { CustomAuthService } from './services/custom-auth.service';
 import { UserPresenceService } from '@softsurgery/nsa-um/services/user-presence.service';
+import {
+  PERMISSION_EVALUATION_STATIC_PATH,
+  PERMISSION_EVALUATION_STORAGE_ADAPTER,
+} from '@softsurgery/nsa-um/interfaces/permission-evaluation.interface';
+import { PermissionEvaluationService } from '@softsurgery/nsa-um/services/permission-evaluation.service';
+import { PermissionEvaluationStorageAdapter } from './services/permission-evaluation-storage.adapter';
+import * as path from 'path';
 import { UserPresenceGateway } from '@softsurgery/nsa-um/gateways/user-presence.gateway';
 import { AdminPresenceGateway } from '@softsurgery/nsa-um/gateways/admin-presence.gateway';
 
@@ -74,6 +81,7 @@ import { AdminPresenceGateway } from '@softsurgery/nsa-um/gateways/admin-presenc
     RoleService,
     PermissionService,
     RolePermissionService,
+    PermissionEvaluationService,
 
     FollowService,
     ExperienceService,
@@ -97,6 +105,20 @@ import { AdminPresenceGateway } from '@softsurgery/nsa-um/gateways/admin-presenc
 
     UserBookmarkRepository,
     UserBlockRepository,
+    {
+      provide: PERMISSION_EVALUATION_STATIC_PATH,
+      useValue: path.join(
+        __dirname,
+        '..',
+        '..',
+        'assets',
+        'permission-evaluation.json',
+      ),
+    },
+    {
+      provide: PERMISSION_EVALUATION_STORAGE_ADAPTER,
+      useClass: PermissionEvaluationStorageAdapter,
+    },
     { provide: USER_SERVICE, useExisting: UserService },
     { provide: USER_REPOSITORY, useExisting: UserRepository },
     { provide: USER_DTO, useValue: ResponseUserDto },
@@ -115,6 +137,7 @@ import { AdminPresenceGateway } from '@softsurgery/nsa-um/gateways/admin-presenc
     RoleService,
     PermissionService,
     RolePermissionService,
+    PermissionEvaluationService,
 
     FollowService,
     ExperienceService,

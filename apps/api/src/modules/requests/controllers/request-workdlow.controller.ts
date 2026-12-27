@@ -54,7 +54,7 @@ export class RequestWorkflowController {
   ): Promise<ResponseRequestWorkflowDto | null> {
     const request = await this.requestService.findOneById(
       id,
-      'session,receivers',
+      'session,session.user,receivers',
     );
     if (request) {
       assertOwnerOrAdmin(req, [

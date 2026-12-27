@@ -21,7 +21,8 @@ import { RouterModule } from 'src/routers/router.module';
 import { SeedersModule } from 'src/seeders/seeders.module';
 import { StorageModule } from '@softsurgery/nsa-storage/storage.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { PermissionEvaluationDryRunInterceptor } from 'src/modules/users/interceptors/permission-evaluation-dry-run.interceptor';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { SentryCatchAllFilter } from '@softsurgery/nsa-sentry/sentry-catch-all.filter';
 
@@ -136,6 +137,10 @@ import { SentryCatchAllFilter } from '@softsurgery/nsa-sentry/sentry-catch-all.f
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: PermissionEvaluationDryRunInterceptor,
     },
     {
       provide: APP_FILTER,

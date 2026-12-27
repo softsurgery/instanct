@@ -411,5 +411,72 @@
       },
       "noPhoneNumber": "Aucun numéro de téléphone"
     }
+  },
+  "permissionEvaluation": {
+    "page": {
+      "title": "Évaluation des permissions",
+      "description": "Testez les points de terminaison API avec des données à partir d'un fichier JSON statique ou d'une surcharge dans le stockage."
+    },
+    "source": {
+      "static": "Fichier statique par défaut",
+      "storage": "Surcharge en stockage",
+      "systematicName": "Nom systématique"
+    },
+    "auth": {
+      "label": "Mode d'authentification",
+      "currentSession": "Session actuelle",
+      "unauthenticated": "Sans jeton (test 401)",
+      "customToken": "Jeton Bearer personnalisé",
+      "customTokenPlaceholder": "Collez un jeton JWT..."
+    },
+    "actions": {
+      "runAll": "Tout exécuter",
+      "runModule": "Exécuter le module",
+      "run": "Exécuter",
+      "uploadJson": "Importer JSON de surcharge",
+      "downloadJson": "Télécharger JSON",
+      "editConfig": "Modifier la config JSON",
+      "saveOverride": "Enregistrer dans le stockage",
+      "resetToStatic": "Réinitialiser au fichier statique",
+      "refresh": "Actualiser",
+      "clearResults": "Effacer les résultats",
+      "randomize": "Aléatoire"
+    },
+    "filters": {
+      "searchPlaceholder": "Filtrer par chemin, méthode, module ou permission...",
+      "allModules": "Tous les modules",
+      "allMethods": "Toutes les méthodes",
+      "allAuth": "Tous les types d'auth"
+    },
+    "summary": {
+      "total": "Total",
+      "passed": "Autorisés (2xx/non-auth)",
+      "unauthorized": "401 Non autorisé",
+      "forbidden": "403 Interdit",
+      "errors": "Erreurs (5xx/Réseau)"
+    },
+    "columns": {
+      "method": "Méthode",
+      "endpoint": "Point de terminaison",
+      "expectedAuth": "Auth attendue",
+      "payload": "Données",
+      "status": "Statut",
+      "latency": "Latence"
+    },
+    "editor": {
+      "title": "Modifier la configuration d'évaluation",
+      "description": "Les modifications enregistrées ici sont stockées sous le nom systématique permission-evaluation-config et remplacent le fichier statique.",
+      "invalidJson": "Syntaxe JSON invalide.",
+      "bodyLabel": "Corps de requête (JSON)",
+      "responseLabel": "Réponse"
+    },
+    "messages": {
+      "overrideSaved": "La surcharge de configuration a été enregistrée dans le stockage.",
+      "overrideReset": "Surcharge supprimée. Retour au fichier statique par défaut.",
+      "overrideUploaded": "Le fichier JSON a été importé et enregistré dans le stockage.",
+      "invalidJson": "Format JSON invalide.",
+      "loadError": "Échec du chargement de la configuration d'évaluation."
+    },
+    "empty": "Aucun point de terminaison ne correspond aux filtres."
   }
 }

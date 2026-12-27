@@ -6,10 +6,12 @@ import { useScreenOrientation } from "@softsurgery/mobile-hooks";
 
 interface BaseProfileSkeletonProps {
   className?: string;
+  coverExtra?: React.ReactNode;
 }
 
 export const BaseProfileSkeleton = ({
   className,
+  coverExtra,
 }: BaseProfileSkeletonProps) => {
   const { width } = useWindowDimensions();
   const { isLandscape } = useScreenOrientation();
@@ -22,7 +24,10 @@ export const BaseProfileSkeleton = ({
           className="border-r-2 border-border/40"
           style={{ width: leftPaneWidth }}
         >
-          <Skeleton className="h-28 w-full rounded-none bg-primary/25" />
+          <View className="relative">
+            <Skeleton className="h-28 w-full rounded-none bg-primary/25" />
+            {coverExtra}
+          </View>
           <View className="-mt-10 px-4">
             <View className="rounded-full border-4 border-background self-start">
               <Skeleton className="h-[76px] w-[76px] rounded-full" />
@@ -43,7 +48,10 @@ export const BaseProfileSkeleton = ({
   return (
     <View className={cn("flex-1", className)}>
       {/* Cover */}
-      <Skeleton className="h-48 w-full rounded-none bg-primary/25" />
+      <View className="relative">
+        <Skeleton className="h-48 w-full rounded-none bg-primary/25" />
+        {coverExtra}
+      </View>
 
       {/* Header */}
       <View className="-mt-12 px-5">

@@ -65,6 +65,7 @@
       "userManagement": "Gestion des utilisateurs",
       "users": "Utilisateurs",
       "roles": "Rôles",
+      "permissionEvaluation": "Évaluation des permissions",
       "permissions": "Permissions",
       "serviceManagement": "Gestion des services",
       "map": "Carte",

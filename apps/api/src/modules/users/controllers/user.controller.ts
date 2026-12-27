@@ -98,6 +98,7 @@ export class UserController {
   }
 
   @Get('configurations/maps/:id')
+  @Roles(BasicRoles.Admin, BasicRoles.User)
   @Permissions(BasicPermissions.READ_USER)
   async getMapConfiguration(
     @Param('id') id: string,
@@ -109,6 +110,7 @@ export class UserController {
   }
 
   @Get(':id')
+  @Roles(BasicRoles.Admin, BasicRoles.User)
   @Permissions(BasicPermissions.READ_USER)
   async findCurrentUser(
     @Param('id') id: string,
@@ -119,6 +121,7 @@ export class UserController {
   }
 
   @Get('/industries/:id')
+  @Roles(BasicRoles.Admin, BasicRoles.User)
   @Permissions(BasicPermissions.READ_USER)
   async getIndustries(@Param('id') id: string): Promise<number[]> {
     return this.userService.getIndustries(id);
@@ -207,7 +210,7 @@ export class UserController {
   }
 
   @Put('/approve/:id')
-  @Permissions(BasicPermissions.UPDATE_USER)
+  @Permissions(BasicPermissions.APPROVE_USER)
   @LogEvent(EventType.USER_APPROVE)
   async approve(
     @Param('id') id: string,
@@ -222,7 +225,7 @@ export class UserController {
   }
 
   @Put('/disapprove/:id')
-  @Permissions(BasicPermissions.UPDATE_USER)
+  @Permissions(BasicPermissions.DISAPPROVE_USER)
   @LogEvent(EventType.USER_DISAPPROVE)
   async disapprove(
     @Param('id') id: string,
@@ -237,7 +240,7 @@ export class UserController {
   }
 
   @Put('/configuration/maps/:id')
-  @Permissions(BasicPermissions.UPDATE_USER)
+  @Permissions(BasicPermissions.UPDATE_USER_MAP_CONFIGURATION)
   @LogEvent(EventType.USER_UPDATE)
   async updateMapConfiguration(
     @Param('id') id: string,

@@ -40,9 +40,15 @@ export function corsConfig(
       'x-device-model',
       'x-os-name',
       'x-client-source',
+      'x-permission-evaluation-dry-run',
       'sentry-trace',
       'baggage',
     ],
-    exposedHeaders: ['Content-Range', 'X-Total-Count', 'Content-Disposition'],
+    exposedHeaders: [
+      'Content-Range',
+      'X-Total-Count',
+      'Content-Disposition',
+      'x-permission-evaluation-rolled-back',
+    ],
   };
 }

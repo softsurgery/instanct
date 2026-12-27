@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PermissionController } from '@softsurgery/nsa-um/controllers/permission.controller';
+import { PermissionEvaluationController } from '@softsurgery/nsa-um/controllers/permission-evaluation.controller';
 import { RoleController } from '@softsurgery/nsa-um/controllers/role.controller';
 import { UserController } from 'src/modules/users/controllers/user.controller';
 import { UserManagementModule } from 'src/modules/users/user-management.module';
@@ -13,6 +14,7 @@ import { GeolocationModule } from 'src/modules/geolocation/geolocation.module';
     UserController,
     RoleController,
     PermissionController,
+    PermissionEvaluationController,
     LoggerController,
     ExperimentalGeolocationController,
   ],

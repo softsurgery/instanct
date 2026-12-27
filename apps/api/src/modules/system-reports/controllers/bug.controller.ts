@@ -116,7 +116,7 @@ export class BugController {
 
   @Patch(':id/status')
   @Roles(BasicRoles.Admin)
-  @Permissions(BasicPermissions.UPDATE_BUG)
+  @Permissions(BasicPermissions.UPDATE_BUG_STATUS)
   async updateStatus(
     @Param('id') id: string,
     @Body('status') status: BugStatus,

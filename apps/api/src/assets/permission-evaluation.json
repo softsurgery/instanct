@@ -1,0 +1,1155 @@
+{
+  "version": "1.0.0",
+  "description": "Default endpoint catalog for Permission Evaluation. Override this file in storage (systematicName: permission-evaluation-config) or upload a custom JSON from the User Management > Permission Evaluation tab.",
+  "endpoints": [
+    {
+      "id": "app-health",
+      "module": "App",
+      "method": "GET",
+      "path": "/app/health",
+      "description": "Health check endpoint",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "app-version",
+      "module": "App",
+      "method": "GET",
+      "path": "/app/version",
+      "description": "Application version",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "app-storage",
+      "module": "App",
+      "method": "GET",
+      "path": "/app/storage",
+      "description": "Storage driver information",
+      "expectedAuth": "admin",
+      "requiredPermission": "READ_SYSTEM_STORAGE"
+    },
+    {
+      "id": "auth-sign-in",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/auth/sign-in",
+      "description": "Admin sign-in",
+      "expectedAuth": "public",
+      "body": {
+        "usernameOrEmail": "eval-admin@example.com",
+        "password": "Password123!",
+        "device": "Web Browser",
+        "os": "Linux",
+        "latitude": 48.8566,
+        "longitude": 2.3522,
+        "location": "Paris, France",
+        "fingerprint": "fp-eval-0001"
+      }
+    },
+    {
+      "id": "auth-oauth",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/auth/oauth",
+      "description": "Admin OAuth sign-in",
+      "expectedAuth": "public",
+      "body": {
+        "provider": "google",
+        "token": "mock-oauth-token-0001"
+      }
+    },
+    {
+      "id": "auth-refresh-token",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/auth/refresh-token",
+      "description": "Refresh admin access token",
+      "expectedAuth": "public",
+      "body": {
+        "refresh_token": "mock-refresh-token-0001"
+      }
+    },
+    {
+      "id": "auth-forgot-password",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/auth/forgot-password",
+      "description": "Request password reset",
+      "expectedAuth": "public",
+      "body": {
+        "usernameOrEmail": "eval-user@example.com"
+      }
+    },
+    {
+      "id": "auth-check-reset-token",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/auth/check-reset-token",
+      "description": "Validate password reset token",
+      "expectedAuth": "public",
+      "body": {
+        "token": "mock-reset-token-0001"
+      }
+    },
+    {
+      "id": "client-auth-sign-in",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/client-auth/sign-in",
+      "description": "Client sign-in",
+      "expectedAuth": "public",
+      "body": {
+        "usernameOrEmail": "eval-client@example.com",
+        "password": "Password123!",
+        "device": "iPhone 15 Pro",
+        "os": "iOS 18.5",
+        "latitude": 48.8566,
+        "longitude": 2.3522,
+        "location": "Paris, France",
+        "fingerprint": "fp-client-0001"
+      }
+    },
+    {
+      "id": "client-auth-sign-up",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/client-auth/sign-up",
+      "description": "Client sign-up",
+      "expectedAuth": "public",
+      "body": {
+        "firstName": "Alice",
+        "lastName": "Martin",
+        "email": "alice.martin@example.com",
+        "username": "alice_martin",
+        "password": "Password123!"
+      }
+    },
+    {
+      "id": "client-auth-oauth",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/client-auth/oauth",
+      "description": "Client OAuth sign-in",
+      "expectedAuth": "public",
+      "body": {
+        "provider": "google",
+        "token": "mock-client-oauth-token-0001"
+      }
+    },
+    {
+      "id": "client-auth-oauth-complete",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/client-auth/oauth/complete",
+      "description": "Complete client OAuth sign-up",
+      "expectedAuth": "public",
+      "body": {
+        "pendingToken": "mock-pending-token-0001",
+        "username": "oauth_user_001",
+        "firstName": "Alice",
+        "lastName": "Martin"
+      }
+    },
+    {
+      "id": "client-auth-oauth-redirect",
+      "module": "Auth & Devices",
+      "method": "GET",
+      "path": "/client-auth/oauth/redirect",
+      "description": "Client OAuth redirect",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "client-auth-refresh-token",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/client-auth/refresh-token",
+      "description": "Refresh client access token",
+      "expectedAuth": "public",
+      "body": {
+        "refresh_token": "mock-client-refresh-token-0001"
+      }
+    },
+    {
+      "id": "client-auth-send-verify-email",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/client-auth/send-verify-email",
+      "description": "Send email verification",
+      "expectedAuth": "public",
+      "body": {
+        "email": "eval-user@example.com"
+      }
+    },
+    {
+      "id": "client-auth-verify-email",
+      "module": "Auth & Devices",
+      "method": "GET",
+      "path": "/client-auth/verify-email",
+      "description": "Verify email token",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "client-auth-update-email",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/client-auth/update-email",
+      "description": "Update authenticated user email",
+      "expectedAuth": "user",
+      "body": {
+        "email": "updated.user@example.com",
+        "password": "Password123!"
+      }
+    },
+    {
+      "id": "client-auth-update-password",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/client-auth/update-password",
+      "description": "Update authenticated user password",
+      "expectedAuth": "user",
+      "body": {
+        "currentPassword": "Password123!",
+        "newPassword": "NewPassword456!"
+      }
+    },
+    {
+      "id": "auth-devices-list",
+      "module": "Auth & Devices",
+      "method": "GET",
+      "path": "/auth/devices",
+      "description": "List own user devices",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "auth-devices-create",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/auth/devices",
+      "description": "Register a device",
+      "expectedAuth": "user",
+      "body": {
+        "userId": "user-1",
+        "fingerprint": "fp-device-0001",
+        "deviceName": "MacBook Pro",
+        "deviceModel": "Mac14,9",
+        "os": "macOS 15",
+        "source": "signin",
+        "ipAddress": "127.0.0.1",
+        "latitude": 48.8566,
+        "longitude": 2.3522,
+        "location": "Paris, France"
+      }
+    },
+    {
+      "id": "auth-devices-delete-all",
+      "module": "Auth & Devices",
+      "method": "DELETE",
+      "path": "/auth/devices",
+      "description": "Remove user devices",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "auth-devices-history",
+      "module": "Auth & Devices",
+      "method": "GET",
+      "path": "/auth/devices/history",
+      "description": "List own device history",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "auth-devices-history-one",
+      "module": "Auth & Devices",
+      "method": "GET",
+      "path": "/auth/devices/history/dev-1",
+      "description": "Get device history by ID",
+      "expectedAuth": "owner"
+    },
+    {
+      "id": "auth-devices-one",
+      "module": "Auth & Devices",
+      "method": "GET",
+      "path": "/auth/devices/dev-1",
+      "description": "Get device by ID",
+      "expectedAuth": "owner"
+    },
+    {
+      "id": "auth-devices-patch",
+      "module": "Auth & Devices",
+      "method": "PATCH",
+      "path": "/auth/devices/dev-1",
+      "description": "Update device by ID",
+      "expectedAuth": "owner",
+      "body": {
+        "deviceName": "Updated Device",
+        "deviceModel": "iPhone 15 Pro",
+        "os": "iOS 18.5",
+        "location": "Lyon, France"
+      }
+    },
+    {
+      "id": "auth-devices-trust",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/auth/devices/dev-1/trust",
+      "description": "Trust device",
+      "expectedAuth": "owner"
+    },
+    {
+      "id": "auth-devices-untrust",
+      "module": "Auth & Devices",
+      "method": "POST",
+      "path": "/auth/devices/dev-1/untrust",
+      "description": "Untrust device",
+      "expectedAuth": "owner"
+    },
+    {
+      "id": "auth-devices-delete-one",
+      "module": "Auth & Devices",
+      "method": "DELETE",
+      "path": "/auth/devices/dev-1",
+      "description": "Delete device by ID",
+      "expectedAuth": "owner"
+    },
+    {
+      "id": "role-list",
+      "module": "Roles & Permissions",
+      "method": "GET",
+      "path": "/admin/role/list",
+      "description": "List roles (paginated)",
+      "expectedAuth": "admin",
+      "requiredPermission": "READ_ROLE"
+    },
+    {
+      "id": "role-all",
+      "module": "Roles & Permissions",
+      "method": "GET",
+      "path": "/admin/role/all",
+      "description": "List all roles",
+      "expectedAuth": "admin",
+      "requiredPermission": "READ_ROLE"
+    },
+    {
+      "id": "role-create",
+      "module": "Roles & Permissions",
+      "method": "POST",
+      "path": "/admin/role",
+      "description": "Create role",
+      "expectedAuth": "admin",
+      "requiredPermission": "CREATE_ROLE",
+      "body": {
+        "label": "EvalRole",
+        "description": "Temporary role created for permission evaluation",
+        "permissions": []
+      }
+    },
+    {
+      "id": "role-update",
+      "module": "Roles & Permissions",
+      "method": "PUT",
+      "path": "/admin/role/1",
+      "description": "Update role",
+      "expectedAuth": "admin",
+      "requiredPermission": "UPDATE_ROLE",
+      "body": {
+        "label": "UpdatedEvalRole",
+        "description": "Updated role description",
+        "permissions": []
+      }
+    },
+    {
+      "id": "role-delete",
+      "module": "Roles & Permissions",
+      "method": "DELETE",
+      "path": "/admin/role/1",
+      "description": "Delete role",
+      "expectedAuth": "admin",
+      "requiredPermission": "DELETE_ROLE"
+    },
+    {
+      "id": "permission-list",
+      "module": "Roles & Permissions",
+      "method": "GET",
+      "path": "/admin/permission/list",
+      "description": "List permissions (paginated)",
+      "expectedAuth": "admin",
+      "requiredPermission": "READ_PERMISSION"
+    },
+    {
+      "id": "permission-all",
+      "module": "Roles & Permissions",
+      "method": "GET",
+      "path": "/admin/permission/all",
+      "description": "List all permissions",
+      "expectedAuth": "admin",
+      "requiredPermission": "READ_PERMISSION"
+    },
+    {
+      "id": "user-email-lookup",
+      "module": "Users",
+      "method": "GET",
+      "path": "/admin/user/email/test@example.com",
+      "description": "Lookup user by email",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "user-username-lookup",
+      "module": "Users",
+      "method": "GET",
+      "path": "/admin/user/username/testuser",
+      "description": "Lookup user by username",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "user-list",
+      "module": "Users",
+      "method": "GET",
+      "path": "/admin/user/list",
+      "description": "List users (paginated)",
+      "expectedAuth": "admin",
+      "requiredPermission": "READ_USER"
+    },
+    {
+      "id": "user-all",
+      "module": "Users",
+      "method": "GET",
+      "path": "/admin/user/all",
+      "description": "List all users",
+      "expectedAuth": "admin",
+      "requiredPermission": "READ_USER"
+    },
+    {
+      "id": "user-create",
+      "module": "Users",
+      "method": "POST",
+      "path": "/admin/user",
+      "description": "Create user",
+      "expectedAuth": "admin",
+      "requiredPermission": "CREATE_USER",
+      "body": {
+        "username": "eval_user_001",
+        "email": "eval.user001@example.com",
+        "password": "Password123!",
+        "firstName": "Alice",
+        "lastName": "Martin",
+        "dateOfBirth": "1995-06-15",
+        "gender": "Female",
+        "bio": "Evaluation test account",
+        "website": "https://example.com",
+        "linkedin": "https://linkedin.com/in/eval-user",
+        "isPrivate": false,
+        "uploads": []
+      }
+    },
+    {
+      "id": "user-update",
+      "module": "Users",
+      "method": "PUT",
+      "path": "/admin/user/user-1",
+      "description": "Update user",
+      "expectedAuth": "admin",
+      "requiredPermission": "UPDATE_USER",
+      "body": {
+        "firstName": "Lucas",
+        "lastName": "Bernard",
+        "dateOfBirth": "1994-03-22",
+        "gender": "Male",
+        "bio": "Updated evaluation bio",
+        "website": "https://example.com",
+        "linkedin": "https://linkedin.com/in/lucas-bernard"
+      }
+    },
+    {
+      "id": "user-activate",
+      "module": "Users",
+      "method": "PUT",
+      "path": "/admin/user/activate/user-1",
+      "description": "Activate user",
+      "expectedAuth": "admin",
+      "requiredPermission": "ACTIVATE_USER"
+    },
+    {
+      "id": "user-deactivate",
+      "module": "Users",
+      "method": "PUT",
+      "path": "/admin/user/deactivate/user-1",
+      "description": "Deactivate user",
+      "expectedAuth": "admin",
+      "requiredPermission": "DEACTIVATE_USER"
+    },
+    {
+      "id": "user-destroy",
+      "module": "Users",
+      "method": "DELETE",
+      "path": "/admin/user/destroy/user-1",
+      "description": "Permanently destroy user",
+      "expectedAuth": "admin",
+      "requiredPermission": "DESTROY_USER"
+    },
+    {
+      "id": "user-delete",
+      "module": "Users",
+      "method": "DELETE",
+      "path": "/admin/user/user-1",
+      "description": "Soft delete user",
+      "expectedAuth": "admin",
+      "requiredPermission": "DELETE_USER"
+    },
+    {
+      "id": "current-user-me",
+      "module": "Users",
+      "method": "GET",
+      "path": "/current-user",
+      "description": "Get current user profile",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "current-user-bookmarks",
+      "module": "Users",
+      "method": "GET",
+      "path": "/current-user/bookmarks/list",
+      "description": "List current user bookmarks",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "follow-user",
+      "module": "Users",
+      "method": "POST",
+      "path": "/follow/user-2/follow",
+      "description": "Follow a user",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "experience-list",
+      "module": "Users",
+      "method": "GET",
+      "path": "/experience/user/user-2",
+      "description": "List user experiences",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "experience-create",
+      "module": "Users",
+      "method": "POST",
+      "path": "/experience/user/user-1",
+      "description": "Create experience for user",
+      "expectedAuth": "owner",
+      "body": {
+        "title": "Software Engineer",
+        "company": "Instanct Labs",
+        "location": "Paris, France",
+        "workType": "Full-Time",
+        "locationType": "Hybrid",
+        "startDate": "2023-01-15",
+        "endDate": "2024-12-01",
+        "description": "Worked on backend API services and permissions."
+      }
+    },
+    {
+      "id": "experience-update",
+      "module": "Users",
+      "method": "PUT",
+      "path": "/experience/1",
+      "description": "Update experience",
+      "expectedAuth": "owner",
+      "body": {
+        "title": "Senior Software Engineer",
+        "company": "Instanct Labs",
+        "location": "Lyon, France",
+        "workType": "Full-Time",
+        "locationType": "Remote",
+        "startDate": "2022-05-01",
+        "endDate": "2025-01-01",
+        "description": "Updated experience details."
+      }
+    },
+    {
+      "id": "experience-delete",
+      "module": "Users",
+      "method": "DELETE",
+      "path": "/experience/1",
+      "description": "Delete experience",
+      "expectedAuth": "owner"
+    },
+    {
+      "id": "education-list",
+      "module": "Users",
+      "method": "GET",
+      "path": "/education/user/user-2",
+      "description": "List user educations",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "education-create",
+      "module": "Users",
+      "method": "POST",
+      "path": "/education/user/user-1",
+      "description": "Create education for user",
+      "expectedAuth": "owner",
+      "body": {
+        "title": "Master of Computer Science",
+        "institution": "Paris Tech University",
+        "startDate": "2018-09-01",
+        "endDate": "2021-06-30",
+        "description": "Focus on distributed systems and security."
+      }
+    },
+    {
+      "id": "education-update",
+      "module": "Users",
+      "method": "PUT",
+      "path": "/education/1",
+      "description": "Update education",
+      "expectedAuth": "owner",
+      "body": {
+        "title": "Bachelor of Software Engineering",
+        "institution": "Lyon Engineering School",
+        "startDate": "2016-09-01",
+        "endDate": "2019-06-30",
+        "description": "Updated education details."
+      }
+    },
+    {
+      "id": "education-delete",
+      "module": "Users",
+      "method": "DELETE",
+      "path": "/education/1",
+      "description": "Delete education",
+      "expectedAuth": "owner"
+    },
+    {
+      "id": "user-bookmark-list",
+      "module": "Users",
+      "method": "GET",
+      "path": "/user-bookmark/user-2",
+      "description": "List user bookmarks",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "user-block-create",
+      "module": "Users",
+      "method": "POST",
+      "path": "/user-block/user-2",
+      "description": "Block a user",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "chat-current-conversations",
+      "module": "Chat & Notifications",
+      "method": "GET",
+      "path": "/current-conversation/list",
+      "description": "List current user conversations",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "chat-conversations",
+      "module": "Chat & Notifications",
+      "method": "GET",
+      "path": "/conversation/list",
+      "description": "List conversations",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "chat-messages",
+      "module": "Chat & Notifications",
+      "method": "GET",
+      "path": "/message/1/list",
+      "description": "List messages in conversation",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "notifications-list",
+      "module": "Chat & Notifications",
+      "method": "GET",
+      "path": "/notification/list",
+      "description": "List notifications",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "ref-type-list",
+      "module": "Content, Config & Ref Types",
+      "method": "GET",
+      "path": "/ref-type/list",
+      "description": "List reference types (paginated)",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "ref-type-all",
+      "module": "Content, Config & Ref Types",
+      "method": "GET",
+      "path": "/ref-type/all",
+      "description": "List all reference types",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "ref-type-one",
+      "module": "Content, Config & Ref Types",
+      "method": "GET",
+      "path": "/ref-type/1",
+      "description": "Get reference type by ID",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "ref-type-create",
+      "module": "Content, Config & Ref Types",
+      "method": "POST",
+      "path": "/ref-type",
+      "description": "Create reference type",
+      "expectedAuth": "admin",
+      "requiredPermission": "CREATE_REFTYPE",
+      "body": {
+        "label": "EvalRefType",
+        "description": "Reference type created during evaluation",
+        "extras": {}
+      }
+    },
+    {
+      "id": "ref-type-update",
+      "module": "Content, Config & Ref Types",
+      "method": "PUT",
+      "path": "/ref-type/1",
+      "description": "Update reference type",
+      "expectedAuth": "admin",
+      "requiredPermission": "UPDATE_REFTYPE",
+      "body": {
+        "label": "UpdatedEvalRefType",
+        "description": "Updated reference type description",
+        "extras": {}
+      }
+    },
+    {
+      "id": "ref-type-delete",
+      "module": "Content, Config & Ref Types",
+      "method": "DELETE",
+      "path": "/ref-type/1",
+      "description": "Delete reference type",
+      "expectedAuth": "admin",
+      "requiredPermission": "DELETE_REFTYPE"
+    },
+    {
+      "id": "ref-param-list",
+      "module": "Content, Config & Ref Types",
+      "method": "GET",
+      "path": "/ref-param/list",
+      "description": "List reference parameters",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "ref-param-create",
+      "module": "Content, Config & Ref Types",
+      "method": "POST",
+      "path": "/ref-param",
+      "description": "Create reference parameter",
+      "expectedAuth": "admin",
+      "requiredPermission": "CREATE_REFPARAM",
+      "body": {
+        "label": "EvalRefParam",
+        "refTypeId": 1,
+        "extras": {}
+      }
+    },
+    {
+      "id": "ref-param-update",
+      "module": "Content, Config & Ref Types",
+      "method": "PUT",
+      "path": "/ref-param/1",
+      "description": "Update reference parameter",
+      "expectedAuth": "admin",
+      "requiredPermission": "UPDATE_REFPARAM",
+      "body": {
+        "label": "UpdatedEvalRefParam",
+        "refTypeId": 1,
+        "extras": {}
+      }
+    },
+    {
+      "id": "ref-param-delete",
+      "module": "Content, Config & Ref Types",
+      "method": "DELETE",
+      "path": "/ref-param/1",
+      "description": "Delete reference parameter",
+      "expectedAuth": "admin",
+      "requiredPermission": "DELETE_REFPARAM"
+    },
+    {
+      "id": "content-pages-list",
+      "module": "Content, Config & Ref Types",
+      "method": "GET",
+      "path": "/content-pages/list",
+      "description": "List content pages (paginated)",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "content-pages-all",
+      "module": "Content, Config & Ref Types",
+      "method": "GET",
+      "path": "/content-pages/all",
+      "description": "List all content pages",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "content-pages-slug",
+      "module": "Content, Config & Ref Types",
+      "method": "GET",
+      "path": "/content-pages/slug/privacy",
+      "description": "Get content page by slug",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "content-pages-create",
+      "module": "Content, Config & Ref Types",
+      "method": "POST",
+      "path": "/content-pages",
+      "description": "Create content page",
+      "expectedAuth": "admin",
+      "requiredPermission": "CREATE_CONTENT",
+      "body": {
+        "slug": "eval-page-001",
+        "title": "Evaluation Page",
+        "subtitle": "Generated content page for testing",
+        "body": "<p>Sample evaluation content page body.</p>",
+        "locale": "en"
+      }
+    },
+    {
+      "id": "content-pages-update",
+      "module": "Content, Config & Ref Types",
+      "method": "PUT",
+      "path": "/content-pages/1",
+      "description": "Update content page",
+      "expectedAuth": "admin",
+      "requiredPermission": "UPDATE_CONTENT",
+      "body": {
+        "slug": "eval-page-updated",
+        "title": "Updated Evaluation Page",
+        "subtitle": "Updated subtitle",
+        "body": "<p>Updated content body.</p>",
+        "locale": "fr"
+      }
+    },
+    {
+      "id": "content-pages-delete",
+      "module": "Content, Config & Ref Types",
+      "method": "DELETE",
+      "path": "/content-pages/1",
+      "description": "Delete content page",
+      "expectedAuth": "admin",
+      "requiredPermission": "DELETE_CONTENT"
+    },
+    {
+      "id": "landing-configuration",
+      "module": "Content, Config & Ref Types",
+      "method": "GET",
+      "path": "/landing-configuration",
+      "description": "Get landing configuration",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "configuration-all",
+      "module": "Content, Config & Ref Types",
+      "method": "GET",
+      "path": "/configuration/all",
+      "description": "List all configurations",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "configuration-update",
+      "module": "Content, Config & Ref Types",
+      "method": "PUT",
+      "path": "/configuration",
+      "description": "Update configuration values",
+      "expectedAuth": "admin",
+      "requiredPermission": "UPDATE_CONFIGURATION",
+      "body": []
+    },
+    {
+      "id": "configuration-namespace-create",
+      "module": "Content, Config & Ref Types",
+      "method": "POST",
+      "path": "/configuration/namespace",
+      "description": "Create configuration namespace",
+      "expectedAuth": "admin",
+      "requiredPermission": "CREATE_CONFIGURATION",
+      "body": {
+        "name": "eval_namespace_001"
+      }
+    },
+    {
+      "id": "configuration-namespace-delete",
+      "module": "Content, Config & Ref Types",
+      "method": "DELETE",
+      "path": "/configuration/namespace/1",
+      "description": "Delete configuration namespace",
+      "expectedAuth": "admin",
+      "requiredPermission": "DELETE_CONFIGURATION"
+    },
+    {
+      "id": "requests-list",
+      "module": "Requests",
+      "method": "GET",
+      "path": "/requests/list",
+      "description": "List all requests (admin)",
+      "expectedAuth": "admin",
+      "requiredPermission": "READ_REQUEST"
+    },
+    {
+      "id": "requests-all",
+      "module": "Requests",
+      "method": "GET",
+      "path": "/requests/all",
+      "description": "Get all requests (admin)",
+      "expectedAuth": "admin",
+      "requiredPermission": "READ_REQUEST"
+    },
+    {
+      "id": "requests-incoming",
+      "module": "Requests",
+      "method": "GET",
+      "path": "/requests/incoming/list",
+      "description": "List incoming requests",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "requests-outgoing",
+      "module": "Requests",
+      "method": "GET",
+      "path": "/requests/outgoing/list",
+      "description": "List outgoing requests",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "requests-create",
+      "module": "Requests",
+      "method": "POST",
+      "path": "/requests",
+      "description": "Create a request",
+      "expectedAuth": "user",
+      "body": {
+        "receiverIds": ["user-2"]
+      }
+    },
+    {
+      "id": "requests-one",
+      "module": "Requests",
+      "method": "GET",
+      "path": "/requests/1",
+      "description": "Get request by ID",
+      "expectedAuth": "owner"
+    },
+    {
+      "id": "request-workflow-get",
+      "module": "Requests",
+      "method": "GET",
+      "path": "/request-workflow/1",
+      "description": "Get request workflow state",
+      "expectedAuth": "owner"
+    },
+    {
+      "id": "request-workflow-next",
+      "module": "Requests",
+      "method": "POST",
+      "path": "/request-workflow/1/next",
+      "description": "Advance request workflow",
+      "expectedAuth": "owner",
+      "body": {
+        "event": "ACCEPT"
+      }
+    },
+    {
+      "id": "sessions-list",
+      "module": "Sessions & Templates",
+      "method": "GET",
+      "path": "/session/list",
+      "description": "List sessions (paginated)",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "sessions-all",
+      "module": "Sessions & Templates",
+      "method": "GET",
+      "path": "/session/all",
+      "description": "List all sessions",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "current-session-list",
+      "module": "Sessions & Templates",
+      "method": "GET",
+      "path": "/current-session/list",
+      "description": "List current user sessions (paginated)",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "current-session-all",
+      "module": "Sessions & Templates",
+      "method": "GET",
+      "path": "/current-session/all",
+      "description": "List all current user sessions",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "templates-list",
+      "module": "Sessions & Templates",
+      "method": "GET",
+      "path": "/templates/list",
+      "description": "List templates (paginated)",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "templates-all",
+      "module": "Sessions & Templates",
+      "method": "GET",
+      "path": "/templates/all",
+      "description": "List all templates",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "templates-one",
+      "module": "Sessions & Templates",
+      "method": "GET",
+      "path": "/templates/1",
+      "description": "Get template by ID",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "templates-create",
+      "module": "Sessions & Templates",
+      "method": "POST",
+      "path": "/templates",
+      "description": "Create template",
+      "expectedAuth": "admin",
+      "requiredPermission": "CREATE_TEMPLATE",
+      "body": {
+        "name": "eval-template-001",
+        "content": "<p>Hello {{name}}, this is a sample template.</p>"
+      }
+    },
+    {
+      "id": "templates-update",
+      "module": "Sessions & Templates",
+      "method": "PUT",
+      "path": "/templates/1",
+      "description": "Update template",
+      "expectedAuth": "admin",
+      "requiredPermission": "UPDATE_TEMPLATE",
+      "body": {
+        "name": "eval-template-updated",
+        "content": "<p>Updated template content.</p>"
+      }
+    },
+    {
+      "id": "templates-delete",
+      "module": "Sessions & Templates",
+      "method": "DELETE",
+      "path": "/templates/1",
+      "description": "Delete template",
+      "expectedAuth": "admin",
+      "requiredPermission": "DELETE_TEMPLATE"
+    },
+    {
+      "id": "storage-resource",
+      "module": "Storage, Logger & Geo",
+      "method": "GET",
+      "path": "/storage/resource/sample-slug",
+      "description": "Stream public storage resource",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "media-storage-resource",
+      "module": "Storage, Logger & Geo",
+      "method": "GET",
+      "path": "/media-storage/resource/sample-slug",
+      "description": "Stream public media storage resource",
+      "expectedAuth": "public"
+    },
+    {
+      "id": "storage-list",
+      "module": "Storage, Logger & Geo",
+      "method": "GET",
+      "path": "/storage/list",
+      "description": "List storage files (paginated)",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "storage-all",
+      "module": "Storage, Logger & Geo",
+      "method": "GET",
+      "path": "/storage/all",
+      "description": "List all storage files",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "storage-folder-tree",
+      "module": "Storage, Logger & Geo",
+      "method": "GET",
+      "path": "/storage-folder/tree",
+      "description": "Get storage folder tree",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "logger-list",
+      "module": "Storage, Logger & Geo",
+      "method": "GET",
+      "path": "/admin/logger/list",
+      "description": "List audit logs",
+      "expectedAuth": "admin",
+      "requiredPermission": "READ_LOGGER"
+    },
+    {
+      "id": "experimental-geo-get",
+      "module": "Storage, Logger & Geo",
+      "method": "GET",
+      "path": "/admin/experimental-geolocation",
+      "description": "Get experimental geolocation config",
+      "expectedAuth": "admin",
+      "requiredPermission": "READ_EXPERIMENTAL_MAP"
+    },
+    {
+      "id": "experimental-geo-flags",
+      "module": "Storage, Logger & Geo",
+      "method": "PUT",
+      "path": "/admin/experimental-geolocation/flags",
+      "description": "Update experimental geolocation flags",
+      "expectedAuth": "admin",
+      "requiredPermission": "UPDATE_EXPERIMENTAL_MAP_FLAGS",
+      "body": {
+        "positionsVisibleToEveryone": false,
+        "includeConnectedUsers": true
+      }
+    },
+    {
+      "id": "bug-list",
+      "module": "System Reports",
+      "method": "GET",
+      "path": "/bug/list",
+      "description": "List bug reports",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "bug-interested-user-list",
+      "module": "System Reports",
+      "method": "GET",
+      "path": "/bug-interested-user/list",
+      "description": "List bug interested users",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "feedback-list",
+      "module": "System Reports",
+      "method": "GET",
+      "path": "/feedback/list",
+      "description": "List feedback entries",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "bug-status-patch",
+      "module": "System Reports",
+      "method": "PATCH",
+      "path": "/bug/1/status",
+      "description": "Update bug report status",
+      "expectedAuth": "admin",
+      "requiredPermission": "UPDATE_BUG_STATUS",
+      "body": {
+        "status": "OPEN"
+      }
+    }
+  ]
+}
