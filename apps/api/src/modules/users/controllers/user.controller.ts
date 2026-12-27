@@ -98,6 +98,7 @@ export class UserController {
   }
 
   @Get('configurations/maps/:id')
+  @Roles(BasicRoles.Admin, BasicRoles.User)
   @Permissions(BasicPermissions.READ_USER)
   async getMapConfiguration(
     @Param('id') id: string,
@@ -109,6 +110,7 @@ export class UserController {
   }
 
   @Get(':id')
+  @Roles(BasicRoles.Admin, BasicRoles.User)
   @Permissions(BasicPermissions.READ_USER)
   async findCurrentUser(
     @Param('id') id: string,
@@ -119,6 +121,7 @@ export class UserController {
   }
 
   @Get('/industries/:id')
+  @Roles(BasicRoles.Admin, BasicRoles.User)
   @Permissions(BasicPermissions.READ_USER)
   async getIndustries(@Param('id') id: string): Promise<number[]> {
     return this.userService.getIndustries(id);

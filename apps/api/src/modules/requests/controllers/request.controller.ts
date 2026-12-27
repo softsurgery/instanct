@@ -118,7 +118,7 @@ export class RequestController {
     if (request) {
       const participants = await this.requestService.findOneById(
         id,
-        'session,receivers',
+        'session,session.user,receivers',
       );
       assertOwnerOrAdmin(req, [
         participants?.session?.userId,
