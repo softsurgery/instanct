@@ -2,10 +2,12 @@ import { SessionType } from "api-client/types";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import React from "react";
 import { useApi } from "@softsurgery/contexts";
+import { buildDateRangeFilter, type DateRange } from "@softsurgery/lib";
 
 interface useInfiniteUserSessionsProps {
   search?: string;
   sessionType?: SessionType;
+  dateRange?: DateRange;
   enabled?: boolean;
 }
 
@@ -13,6 +15,7 @@ export const useInfiniteUserSessions = (
   {
     search = "",
     sessionType = SessionType.DEFAULT,
+    dateRange,
     enabled = true,
   }: useInfiniteUserSessionsProps = {
     search: "",
@@ -21,6 +24,7 @@ export const useInfiniteUserSessions = (
   },
 ) => {
   const api = useApi();
+  const dateFilter = buildDateRangeFilter("createdAt", dateRange);
   const {
     data,
     fetchNextPage,
@@ -30,19 +34,32 @@ export const useInfiniteUserSessions = (
     isRefetching,
     isPending: isSessionsPending,
   } = useInfiniteQuery({
-    queryKey: ["sessions", search, sessionType],
+    queryKey: ["sessions", search, sessionType, dateFilter ?? ""],
     initialPageParam: 1,
     queryFn: ({ pageParam = 1 }) => {
-      const queryParams = {
+      const filterConditions: string[] = [];
+      if (sessionType) {
+        filterConditions.push(`sessionType||$eq||${sessionType}`);
+      }
+      if (dateFilter) {
+        filterConditions.push(dateFilter);
+      }
+      const queryParams: {
+        page: string;
+        limit: string;
+        sort: string;
+        search: string;
+        filter?: string;
+      } = {
         page: String(pageParam),
         limit: "20",
         sort: "createdAt,desc",
-      };
-      return api.session.findAllPaginated({
-        ...queryParams,
-        ...(sessionType ? { filter: `sessionType||$eq||${sessionType}` } : {}),
         search,
-      });
+      };
+      if (filterConditions.length > 0) {
+        queryParams.filter = filterConditions.join(";");
+      }
+      return api.session.findAllPaginated(queryParams);
     },
     getNextPageParam: (lastPage) =>
       lastPage.meta.hasNextPage ? lastPage.meta.page + 1 : undefined,

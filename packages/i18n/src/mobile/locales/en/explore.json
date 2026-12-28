@@ -72,6 +72,23 @@
           "scheduled": "Scheduled",
           "completed": "Completed",
           "cancelled": "Cancelled"
+        },
+        "filter": {
+          "trigger": "Filter",
+          "title": "Filters",
+          "description": "Narrow down sessions using the options below.",
+          "dateSection": "Date interval",
+          "dateFrom": {
+            "label": "From date",
+            "placeholder": "Select start date"
+          },
+          "dateTo": {
+            "label": "To date",
+            "placeholder": "Select end date"
+          },
+          "apply": "Apply",
+          "clear": "Clear",
+          "empty": "No sessions found for the selected filters."
         }
       }
     },

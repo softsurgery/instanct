@@ -2033,6 +2033,9 @@ importers:
       '@softsurgery/mobile-components':
         specifier: workspace:*
         version: link:../mobile-components
+      '@softsurgery/mobile-form-builder':
+        specifier: workspace:*
+        version: link:../mobile-form-builder
       '@softsurgery/mobile-lib':
         specifier: workspace:*
         version: link:../mobile-lib
