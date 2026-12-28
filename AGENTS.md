@@ -25,3 +25,7 @@
 ## Abstractions & Utilities
 
 - Generalize and reuse functions or utilities when they are genuinely reusable across multiple places, and avoid defining or forcing abstractions for code tied to specific app business logic that cannot be reused elsewhere.
+
+## Code Style
+
+- Never use conditional object-spread patterns like `...(value !== undefined ? { key: value } : {})` or `...(condition ? { key: value } : {})`. Pass properties directly or build the object with plain, readable `if` assignments.
