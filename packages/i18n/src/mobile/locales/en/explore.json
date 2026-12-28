@@ -41,6 +41,40 @@
       "titleSuffix": "?",
       "description": "Join Instanct and access your network, opportunities, and events."
     },
+    "welcome": {
+      "greeting": "Welcome back, {{name}}",
+      "greetingGeneric": "Welcome to Instanct",
+      "subtitle": "Start a session to go live, connect with people nearby, and track your networking activity.",
+      "startButton": "Start a session",
+      "slideToStart": "Slide to start session",
+      "stats": {
+        "title": "Your Statistics",
+        "sessions": "Sessions",
+        "completed": "Completed",
+        "hours": "Hours"
+      },
+      "history": {
+        "title": "Session History",
+        "viewAll": "View all",
+        "empty": "No sessions yet. Start your first session to see your history here.",
+        "allLoaded": "You have caught up with all sessions",
+        "sections": {
+          "active": "Active",
+          "today": "Today",
+          "earlier": "Earlier"
+        },
+        "dates": {
+          "today": "Today",
+          "yesterday": "Yesterday"
+        },
+        "status": {
+          "active": "Active",
+          "scheduled": "Scheduled",
+          "completed": "Completed",
+          "cancelled": "Cancelled"
+        }
+      }
+    },
     "start": {
       "title": "Start a session",
       "description": "Please provide the details of your session. This information will help others understand when you are available and interested in connecting.",

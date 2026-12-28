@@ -1,26 +1,90 @@
 import React from "react";
-import { View, Pressable } from "react-native";
+import { View, RefreshControl } from "react-native";
 import { LegendList } from "@legendapp/list";
 import {
   StableSafeAreaView,
   ApplicationHeader,
-  Loader,
   AppHeaderBack,
 } from "@softsurgery/mobile-components";
-import { cn, dateUtils } from "@softsurgery/lib";
-import { Map as MapIcon, ChevronRight, Calendar } from "lucide-react-native";
-import { router } from "expo-router";
-import { Text, Icon } from "@softsurgery/mobile-ui";
+import { SessionRow } from "./SessionRow";
+import { SessionRowSkeleton } from "./skeletons/SessionRowSkeleton";
+import { dateUtils } from "@softsurgery/lib";
+import { Text } from "@softsurgery/mobile-ui";
 import { SessionType, type ResponseSessionDto } from "api-client";
 import { SessionStatus } from "@softsurgery/x-materials";
+import { useObjectives } from "api-client/hooks";
 import { useInfiniteUserSessions } from "api-client/hooks/content/sessions/useInfiniteUserSessions";
 import { SessionStarter } from "./SessionStarter";
 import { useTranslation } from "react-i18next";
 import { useLayoutConfig } from "@softsurgery/contexts";
-import { SessionStatusLegend } from "./SessionStatusLegend";
 
 interface SessionHistoryPortalProps {
   className?: string;
+}
+
+type SessionSectionKey = "active" | "today" | "earlier";
+
+type SessionListItem =
+  | {
+      type: "header";
+      key: SessionSectionKey;
+      id: string;
+    }
+  | {
+      type: "item";
+      session: ResponseSessionDto;
+      id: string;
+    };
+
+function buildSessionListItems(
+  sessions: ResponseSessionDto[],
+): SessionListItem[] {
+  const todayKey = dateUtils.toDateOnly(new Date());
+  const sections: Record<SessionSectionKey, ResponseSessionDto[]> = {
+    active: [],
+    today: [],
+    earlier: [],
+  };
+
+  for (const session of sessions) {
+    if (session.status === SessionStatus.ACTIVE) {
+      sections.active.push(session);
+      continue;
+    }
+
+    const refDate = dateUtils.toDateOrNull(
+      session.plannedStart ?? session.createdAt,
+    );
+    if (refDate && dateUtils.toDateOnly(refDate) === todayKey) {
+      sections.today.push(session);
+    } else {
+      sections.earlier.push(session);
+    }
+  }
+
+  const items: SessionListItem[] = [];
+  const order: SessionSectionKey[] = ["active", "today", "earlier"];
+
+  for (const key of order) {
+    const group = sections[key];
+    if (group.length === 0) continue;
+
+    items.push({
+      type: "header",
+      key,
+      id: `header-${key}`,
+    });
+
+    for (const session of group) {
+      items.push({
+        type: "item",
+        session,
+        id: `item-${session.id}`,
+      });
+    }
+  }
+
+  return items;
 }
 
 export const SessionHistoryPortal = ({
@@ -28,81 +92,54 @@ export const SessionHistoryPortal = ({
 }: SessionHistoryPortalProps) => {
   const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const { t } = useTranslation("common");
+  const { t: tExplore, i18n } = useTranslation("explore");
+  const { objectives } = useObjectives({ locale: i18n.language });
+
+  const objectivesById = React.useMemo(
+    () => new Map(objectives.map((o) => [String(o.id), o.label])),
+    [objectives],
+  );
 
   const {
     sessions,
     fetchNextPage,
     isSessionsPending,
     refetchSessions,
+    isRefetching,
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteUserSessions({
     sessionType: SessionType.MAP_SESSION,
   });
 
-  const formatSessionName = (
-    startDate: Date | undefined,
-    endDate: Date | undefined,
-  ) => {
-    const start = startDate ? dateUtils.toDateOnly(new Date(startDate)) : "N/A";
-    const end = endDate ? dateUtils.toDateOnly(new Date(endDate)) : "N/A";
+  const listItems = React.useMemo(
+    () => buildSessionListItems(sessions),
+    [sessions],
+  );
 
-    const isSameDay = start === end;
-
-    if (isSameDay) return `${start}`;
-    return `${start} → ${end}`;
-  };
+  const isPending = isSessionsPending || isFetchingNextPage;
 
   const renderItem = React.useCallback(
-    ({ item }: { item: ResponseSessionDto }) => (
-      <Pressable
-        className={cn(
-          "p-4 my-1 rounded-lg",
-          item.status === SessionStatus.ACTIVE &&
-            "bg-green-500/10 active:bg-green-500/25",
-          item.status === SessionStatus.SCHEDULED &&
-            "bg-primary/10 active:bg-primary/25",
-          item.status === SessionStatus.CANCELLED &&
-            "bg-destructive/10 active:bg-destructive/25",
-        )}
-        onPress={() =>
-          router.push({
-            pathname: "/main/sessions/details",
-            params: {
-              session: JSON.stringify(item),
-            },
-          })
-        }
-      >
-        <View className="flex flex-row items-center justify-between">
-          <View className="flex-row items-center gap-4">
-            <View className="bg-primary/10 h-10 w-10 items-center justify-center rounded-full">
-              {item.sessionType.includes("Map") ? (
-                <Icon as={MapIcon} size={20} />
-              ) : (
-                <Icon as={Calendar} size={20} />
-              )}
-            </View>
-            <View className="flex-col pb-0.5">
-              <Text className="font-semibold text-foreground text-base">
-                {formatSessionName(item.plannedStart, item.plannedEnd)}
-              </Text>
-              <Text className="text-sm text-muted-foreground mt-0.5">
-                {item.plannedStart
-                  ? dateUtils.toTimeOnly(new Date(item.plannedStart))
-                  : "N/A"}
-                {" → "}
-                {item.plannedEnd
-                  ? dateUtils.toTimeOnly(new Date(item.plannedEnd))
-                  : "N/A"}
-              </Text>
-            </View>
+    ({ item }: { item: SessionListItem }) => {
+      if (item.type === "header") {
+        return (
+          <View className="px-4 pt-3 pb-1">
+            <Text className="text-base font-semibold text-foreground">
+              {tExplore(`session.welcome.history.sections.${item.key}`)}
+            </Text>
           </View>
-          <Icon as={ChevronRight} size={20} />
-        </View>
-      </Pressable>
-    ),
-    [],
+        );
+      }
+
+      return (
+        <SessionRow
+          session={item.session}
+          objectivesById={objectivesById}
+          className="px-4"
+        />
+      );
+    },
+    [tExplore, objectivesById],
   );
 
   return (
@@ -122,35 +159,52 @@ export const SessionHistoryPortal = ({
         ]}
       />
       <View className="flex-1 rounded-b-xl">
-        {isSessionsPending ? (
-          <View className="flex flex-col flex-1 justify-center items-center">
-            <Loader />
-          </View>
-        ) : sessions.length !== 0 ? (
-          <View className="flex-1">
-            <SessionStatusLegend />
-            <LegendList
-              className="flex-1"
-              data={sessions}
-              renderItem={renderItem}
-              keyExtractor={(item) => item.id.toString()}
-              showsVerticalScrollIndicator={false}
-              recycleItems={true}
-              onEndReached={() => {
-                if (hasNextPage && !isFetchingNextPage) {
-                  fetchNextPage();
-                }
-              }}
-              onRefresh={refetchSessions}
-              onEndReachedThreshold={0.5}
-              contentContainerStyle={{
-                paddingHorizontal: 0,
+        <LegendList
+          style={{ flex: 1 }}
+          data={listItems}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          recycleItems={true}
+          maintainVisibleContentPosition
+          onRefresh={() => {
+            void refetchSessions();
+          }}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={() => {
+                void refetchSessions();
               }}
             />
-          </View>
-        ) : (
-          <SessionStarter className="px-4" />
-        )}
+          }
+          onEndReached={() => {
+            if (hasNextPage && !isFetchingNextPage) {
+              void fetchNextPage();
+            }
+          }}
+          onEndReachedThreshold={0.5}
+          ListEmptyComponent={
+            !isPending ? <SessionStarter className="px-4" /> : null
+          }
+          ListFooterComponent={
+            <View className="items-center mb-8 px-4">
+              {isPending ? (
+                <SessionRowSkeleton
+                  count={3}
+                  showDividers={false}
+                  className="w-full"
+                />
+              ) : hasNextPage || sessions.length === 0 ? null : (
+                <View className="flex flex-row items-center justify-center gap-2 py-6">
+                  <Text variant="p" className="text-muted-foreground">
+                    {tExplore("session.welcome.history.allLoaded")}
+                  </Text>
+                </View>
+              )}
+            </View>
+          }
+        />
       </View>
     </StableSafeAreaView>
   );

@@ -41,6 +41,40 @@
       "titleSuffix": " ?",
       "description": "Rejoignez Instanct et accédez à votre réseau, vos opportunités et vos événements."
     },
+    "welcome": {
+      "greeting": "Bon retour, {{name}}",
+      "greetingGeneric": "Bienvenue sur Instanct",
+      "subtitle": "Démarrez une session pour passer en direct, rencontrer des personnes à proximité et suivre votre activité.",
+      "startButton": "Démarrer une session",
+      "slideToStart": "Glisser pour démarrer",
+      "stats": {
+        "title": "Vos statistiques",
+        "sessions": "Sessions",
+        "completed": "Terminées",
+        "hours": "Heures"
+      },
+      "history": {
+        "title": "Historique des sessions",
+        "viewAll": "Tout voir",
+        "empty": "Aucune session pour le moment. Démarrez votre première session pour voir votre historique ici.",
+        "allLoaded": "Vous avez consulté toutes vos sessions",
+        "sections": {
+          "active": "En cours",
+          "today": "Aujourd'hui",
+          "earlier": "Plus tôt"
+        },
+        "dates": {
+          "today": "Aujourd'hui",
+          "yesterday": "Hier"
+        },
+        "status": {
+          "active": "Active",
+          "scheduled": "Planifiée",
+          "completed": "Terminée",
+          "cancelled": "Annulée"
+        }
+      }
+    },
     "start": {
       "title": "Démarrer une session",
       "description": "Veuillez fournir les détails de votre session. Ces informations aideront les autres à comprendre quand vous êtes disponible et intéressé par la connexion.",
