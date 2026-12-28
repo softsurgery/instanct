@@ -15,8 +15,9 @@ import { GeolocationModule } from 'src/modules/geolocation/geolocation.module';
 import { ConversationController } from '@softsurgery/nsa-chat/controllers/conversation.controller';
 import { MessageController } from '@softsurgery/nsa-chat/controllers/message.controller';
 import { ChatModule } from '@softsurgery/nsa-chat/chat.module';
-import { SessionController } from '@softsurgery/nsa-sessions/controllers/session.controller';
-import { SessionModule } from '@softsurgery/nsa-sessions/sessions.module';
+import { AppSessionController } from 'src/modules/sessions/controllers/app-session.controller';
+import { AppCurrentSessionController } from 'src/modules/sessions/controllers/app-current-session.controller';
+import { AppSessionsModule } from 'src/modules/sessions/app-sessions.module';
 import { ExperienceController } from 'src/modules/users/controllers/experience.controller';
 import { EducationController } from 'src/modules/users/controllers/education.controller';
 import { ConfigurationController } from '@softsurgery/nsa-configurations/controllers/configuration.controller';
@@ -26,7 +27,6 @@ import { StorageFolderController } from '@softsurgery/nsa-storage/controllers/st
 import { MediaStorageController } from '@softsurgery/nsa-storage/controllers/media-storage.controller';
 import { CurrentUserController } from 'src/modules/users/controllers/current-user.controller';
 import { CurrentConversationController } from '@softsurgery/nsa-chat/controllers/user-conversation.controller';
-import { CurrentSessionController } from '@softsurgery/nsa-sessions/controllers/current-session.controller';
 import { SystemReportsModule } from 'src/modules/system-reports/system-reports.module';
 import { BugController } from 'src/modules/system-reports/controllers/bug.controller';
 import { BugInterestedUserController } from 'src/modules/system-reports/controllers/bug-interested-user.controller';
@@ -74,8 +74,8 @@ import { TemplateController } from '@softsurgery/nsa-templates/controllers/templ
     MessageController,
     //notifications
     NotificationController,
-    SessionController,
-    CurrentSessionController,
+    AppSessionController,
+    AppCurrentSessionController,
     RequestController,
     RequestWorkflowController,
     //reference-types
@@ -96,7 +96,7 @@ import { TemplateController } from '@softsurgery/nsa-templates/controllers/templ
     StorageModule,
     ChatModule,
     NotificationModule,
-    SessionModule,
+    AppSessionsModule,
     ReferenceTypesModule,
     GeolocationModule,
     RequestsModule,

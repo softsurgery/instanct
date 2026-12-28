@@ -970,6 +970,22 @@
       "expectedAuth": "user"
     },
     {
+      "id": "sessions-active-list",
+      "module": "Sessions & Templates",
+      "method": "GET",
+      "path": "/session/active-list/1",
+      "description": "List active sessions for a user (paginated)",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "sessions-active-all",
+      "module": "Sessions & Templates",
+      "method": "GET",
+      "path": "/session/active-all/1",
+      "description": "List all active sessions for a user",
+      "expectedAuth": "user"
+    },
+    {
       "id": "current-session-list",
       "module": "Sessions & Templates",
       "method": "GET",
@@ -983,6 +999,60 @@
       "method": "GET",
       "path": "/current-session/all",
       "description": "List all current user sessions",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "current-session-active-list",
+      "module": "Sessions & Templates",
+      "method": "GET",
+      "path": "/current-session/active-list",
+      "description": "List active current user sessions (paginated)",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "current-session-active-all",
+      "module": "Sessions & Templates",
+      "method": "GET",
+      "path": "/current-session/active-all",
+      "description": "List all active current user sessions",
+      "expectedAuth": "user"
+    },
+    {
+      "id": "current-session-start",
+      "module": "Sessions & Templates",
+      "method": "POST",
+      "path": "/current-session/start",
+      "description": "Start a session for current user",
+      "expectedAuth": "user",
+      "body": {
+        "sessionType": "map-session",
+        "title": "Downtown, Tunis",
+        "latitude": 36.8065,
+        "longitude": 10.1815,
+        "payload": {
+          "objectives": []
+        }
+      }
+    },
+    {
+      "id": "current-session-update",
+      "module": "Sessions & Templates",
+      "method": "PUT",
+      "path": "/current-session/update/1",
+      "description": "Update a session for current user",
+      "expectedAuth": "user",
+      "body": {
+        "title": "Downtown, Tunis",
+        "latitude": 36.8065,
+        "longitude": 10.1815
+      }
+    },
+    {
+      "id": "current-session-end",
+      "module": "Sessions & Templates",
+      "method": "PUT",
+      "path": "/current-session/end/1",
+      "description": "End a session for current user",
       "expectedAuth": "user"
     },
     {
