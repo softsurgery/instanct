@@ -245,6 +245,7 @@ function RootLayoutContent({
             <Stack
               screenOptions={{
                 headerShown: false,
+                animation: "none",
                 contentStyle: {
                   flex: 1,
                   backgroundColor: "transparent",

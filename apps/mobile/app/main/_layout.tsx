@@ -166,6 +166,7 @@ export default function MainLayout() {
             <ChatConfigProvider value={chatConfig}>
               <Stack
                 screenOptions={{
+                  animation: "none",
                   contentStyle: {
                     flex: 1,
                     backgroundColor: "transparent",
@@ -177,8 +178,6 @@ export default function MainLayout() {
                   options={{
                     title: "",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
                 {/* Main Application */}
@@ -187,8 +186,6 @@ export default function MainLayout() {
                   options={{
                     title: "explore",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -196,8 +193,6 @@ export default function MainLayout() {
                   options={{
                     title: "sessionStarter",
                     headerShown: false,
-                    animation: "simple_push",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -205,8 +200,6 @@ export default function MainLayout() {
                   options={{
                     title: "sessions",
                     headerShown: false,
-                    animation: "simple_push",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -214,8 +207,6 @@ export default function MainLayout() {
                   options={{
                     title: "sessionDetails",
                     headerShown: false,
-                    animation: "simple_push",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -223,8 +214,6 @@ export default function MainLayout() {
                   options={{
                     title: "manageSession",
                     headerShown: false,
-                    animation: "simple_push",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -232,8 +221,6 @@ export default function MainLayout() {
                   options={{
                     title: "userFilters",
                     headerShown: false,
-                    animation: "simple_push",
-                    animationDuration: 200,
                   }}
                 />
 
@@ -397,8 +384,6 @@ export default function MainLayout() {
                   options={{
                     title: "emailChangedSuccess",
                     headerShown: false,
-                    animation: "simple_push",
-                    animationDuration: 200,
                   }}
                 />
 
@@ -429,8 +414,6 @@ export default function MainLayout() {
                   options={{
                     title: "settings.title",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -438,8 +421,6 @@ export default function MainLayout() {
                   options={{
                     title: "faq",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -447,8 +428,6 @@ export default function MainLayout() {
                   options={{
                     title: "settings.termsOfService",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -456,8 +435,6 @@ export default function MainLayout() {
                   options={{
                     title: "settings.privacyPolicy",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -465,8 +442,6 @@ export default function MainLayout() {
                   options={{
                     title: "verifyEmail",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -474,8 +449,6 @@ export default function MainLayout() {
                   options={{
                     title: "aboutInstanct",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -483,8 +456,6 @@ export default function MainLayout() {
                   options={{
                     title: "settings.theme",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -492,8 +463,6 @@ export default function MainLayout() {
                   options={{
                     title: "settings.language",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
                 {/* <Stack.Screen
@@ -531,8 +500,6 @@ export default function MainLayout() {
                   options={{
                     title: "mapSettings",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                     gestureEnabled: false,
                   }}
                 />
@@ -543,8 +510,6 @@ export default function MainLayout() {
                   options={{
                     title: "sendRequest",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -552,8 +517,6 @@ export default function MainLayout() {
                   options={{
                     title: "acceptRequest",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
                 {/* *************************************************************************************************** */}
@@ -564,8 +527,6 @@ export default function MainLayout() {
                   options={{
                     title: "New sign-in",
                     headerShown: false,
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
 
@@ -576,8 +537,6 @@ export default function MainLayout() {
                   options={{
                     headerShown: false,
                     title: "Try Anything",
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
                 <Stack.Screen
@@ -585,8 +544,6 @@ export default function MainLayout() {
                   options={{
                     headerShown: false,
                     title: "Deep Link Test",
-                    animation: "fade_from_bottom",
-                    animationDuration: 200,
                   }}
                 />
               </Stack>
