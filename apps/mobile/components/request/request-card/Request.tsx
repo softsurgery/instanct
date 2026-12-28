@@ -254,10 +254,10 @@ export const Request = ({
             <RequestSkeleton hasLocation={hasLocation} />
           </View>
         ) : (
-          <View className="p-4 gap-3.5">
+          <View className="p-4 gap-6">
             {user && (
               <Pressable
-                className="flex-row items-center justify-between gap-3 active:opacity-75 my-4"
+                className="flex-row items-center justify-between gap-3 active:opacity-75 pt-2"
                 onPress={() =>
                   router.push({
                     pathname: "/main/profile/inspect-profile",
@@ -287,95 +287,90 @@ export const Request = ({
               </Pressable>
             )}
 
-            <View className="flex flex-col gap-4 px-1 pb-4">
-              <View className="flex-row items-start gap-3">
-                <View className="h-9 w-9 rounded-full bg-primary/10 items-center justify-center">
-                  <Icon as={Calendar} size={17} className="text-primary" />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    {t("activities.request.labels.dateTime")}
-                  </Text>
-                  {startDate ? (
-                    <>
-                      <Text className="text-sm font-semibold text-foreground mt-0.5">
-                        {dateUtils.toLongDateString(startDate)}
-                      </Text>
-                      <View className="flex-row items-center gap-1.5 mt-1">
-                        <Icon
-                          as={Clock}
-                          size={13}
-                          className="text-muted-foreground"
-                        />
-                        <Text className="text-xs text-muted-foreground">
-                          {endDate
-                            ? `${dateUtils.toTimeOnly(startDate)} - ${dateUtils.toTimeOnly(endDate)}`
-                            : dateUtils.toTimeOnly(startDate)}
-                        </Text>
-                      </View>
-                    </>
-                  ) : (
-                    <Text className="text-sm italic text-muted-foreground mt-0.5">
-                      {t("activities.request.placeholders.dateTime")}
+            {/* Date and time */}
+            <View className="gap-2.5">
+              <Text className="text-base font-semibold text-muted-foreground">
+                {t("activities.request.labels.dateTime")}
+              </Text>
+              {startDate ? (
+                <View className="flex-col gap-1.5">
+                  <View className="flex-row items-center justify-between">
+                    <Text className="text-sm text-muted-foreground">
+                      {t("activities.sessionDetails.starts")}
                     </Text>
+                    <Text className="text-sm font-semibold text-foreground">
+                      {dateUtils.toLongDateString(startDate)} ·{" "}
+                      {dateUtils.toTimeOnly(startDate)}
+                    </Text>
+                  </View>
+                  {endDate && (
+                    <View className="flex-row items-center justify-between">
+                      <Text className="text-sm text-muted-foreground">
+                        {t("activities.sessionDetails.ends")}
+                      </Text>
+                      <Text className="text-sm font-semibold text-foreground">
+                        {dateUtils.toLongDateString(endDate)} ·{" "}
+                        {dateUtils.toTimeOnly(endDate)}
+                      </Text>
+                    </View>
                   )}
                 </View>
-              </View>
+              ) : (
+                <Text className="text-sm italic text-muted-foreground">
+                  {t("activities.request.placeholders.dateTime")}
+                </Text>
+              )}
+            </View>
 
-              {Boolean(request?.message) && (
-                <View className="flex-row items-start gap-3">
-                  <View className="h-9 w-9 rounded-full bg-secondary items-center justify-center">
-                    <Icon
-                      as={MessageSquare}
-                      size={17}
-                      className="text-secondary-foreground"
-                    />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-0.5">
-                      {t("activities.request.labels.message")}
-                    </Text>
-                    <SeeMoreText
-                      numberOfLines={4}
-                      textClassname="text-sm leading-5 text-foreground"
-                    >
-                      {request!.message!}
-                    </SeeMoreText>
-                  </View>
+            {/* Message */}
+            {Boolean(request?.message) && (
+              <View className="gap-2">
+                <Text className="text-base font-semibold text-muted-foreground">
+                  {t("activities.request.labels.message")}
+                </Text>
+                <SeeMoreText
+                  numberOfLines={4}
+                  textClassname="text-sm leading-5 text-foreground"
+                >
+                  {request!.message!}
+                </SeeMoreText>
+              </View>
+            )}
+
+            {/* Cancellation reason */}
+            {(request?.status === RequestStatus.Cancelled ||
+              request?.status === RequestStatus.Rejected) &&
+              Boolean(request?.cancelReason) && (
+                <View className="gap-2">
+                  <Text className="text-base font-semibold text-destructive">
+                    {t("activities.request.labels.cancelReason")}
+                  </Text>
+                  <SeeMoreText
+                    numberOfLines={4}
+                    textClassname="text-sm leading-5 text-foreground"
+                  >
+                    {request.cancelReason!}
+                  </SeeMoreText>
                 </View>
               )}
 
-              {(request?.status === RequestStatus.Cancelled ||
-                request?.status === RequestStatus.Rejected) &&
-                Boolean(request?.cancelReason) && (
-                  <View className="flex-row items-start gap-3">
-                    <View className="h-9 w-9 rounded-full bg-destructive/10 items-center justify-center">
-                      <Icon
-                        as={XCircle}
-                        size={17}
-                        className="text-destructive"
-                      />
-                    </View>
-                    <View className="flex-1">
-                      <Text className="text-xs font-medium uppercase tracking-wide text-destructive mb-0.5">
-                        {t("activities.request.labels.cancelReason")}
-                      </Text>
-                      <SeeMoreText
-                        numberOfLines={4}
-                        textClassname="text-sm leading-5 text-foreground"
-                      >
-                        {request.cancelReason!}
-                      </SeeMoreText>
-                    </View>
-                  </View>
-                )}
-            </View>
+            {/* Location */}
+            {Boolean(
+              request?.location ||
+                (request?.latitude != null && request?.longitude != null),
+            ) && (
+              <View className="gap-3">
+                <Text className="text-base font-semibold text-muted-foreground">
+                  {t("activities.sessionDetails.location")}
+                </Text>
+                <RequestLocationSection
+                  location={request?.location}
+                  latitude={request?.latitude}
+                  longitude={request?.longitude}
+                />
+              </View>
+            )}
 
-            <RequestLocationSection
-              location={request?.location}
-              latitude={request?.latitude}
-              longitude={request?.longitude}
-            />
             <RequestBanner
               status={request?.status}
               isIncoming={Boolean(isIncoming)}
