@@ -21,3 +21,7 @@
 ## Translations (i18n)
 
 - Never pass `defaultValue` in translation calls (e.g., `t("key", { defaultValue: "..." })`). All translation strings must be defined in the translation/locale files rather than inline fallbacks.
+
+## Abstractions & Utilities
+
+- Generalize and reuse functions or utilities when they are genuinely reusable across multiple places, and avoid defining or forcing abstractions for code tied to specific app business logic that cannot be reused elsewhere.
