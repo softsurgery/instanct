@@ -27,6 +27,7 @@ describe('Module: Sessions & Templates (Abstractions)', () => {
     { method: 'POST', path: '/current-session/start', body: {} },
     { method: 'PUT', path: '/current-session/update/1', body: {} },
     { method: 'PUT', path: '/current-session/end/1' },
+    { method: 'GET', path: '/current-session/1/timeline' },
     { method: 'GET', path: '/templates/list' },
     { method: 'GET', path: '/templates/all' },
     { method: 'GET', path: '/templates/1' },

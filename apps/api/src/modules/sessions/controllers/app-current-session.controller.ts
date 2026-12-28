@@ -27,6 +27,7 @@ import { BasicRoles } from '@softsurgery/nsa-um/enums/basic-roles.enum';
 import { AppSessionService } from '../services/app-session.service';
 import { CreateAppSessionDto } from '../dtos/create-app-session.dto';
 import { ResponseAppSessionDto } from '../dtos/response-app-session.dto';
+import { ResponseSessionTimelineEntryDto } from '../dtos/session-timeline.dto';
 
 @ApiTags('current-session')
 @ApiBearerAuth('access_token')
@@ -95,6 +96,14 @@ export class AppCurrentSessionController {
         req.user?.sub,
       ),
     );
+  }
+
+  @Get('/:id/timeline')
+  async getTimeline(
+    @Param('id') id: number,
+    @Req() req: AdvancedRequest,
+  ): Promise<ResponseSessionTimelineEntryDto[]> {
+    return this.appSessionService.getTimeline(Number(id), req.user?.sub);
   }
 
   @Post('/start')
