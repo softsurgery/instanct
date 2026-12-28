@@ -27,6 +27,7 @@ import { objectUtils } from "@softsurgery/lib";
 import { toast } from "sonner-native";
 import { useTranslation } from "react-i18next";
 import { useLayoutConfig } from "@softsurgery/contexts";
+import { getCurrentLocationDetails } from "@softsurgery/mobile-lib";
 interface SessionStarterPortalProps {
   className?: string;
 }
@@ -96,12 +97,15 @@ export const SessionStarterPortal = ({
     return new Date(plannedEnd) < new Date(plannedStart);
   }, [sessionStore.createDto]);
 
+  const [isCapturingLocation, setIsCapturingLocation] = React.useState(false);
+
   const isSubmitDisabled =
     isStartingSessionPending ||
     isObjectivesSubTypePending ||
-    isLastSessionPending;
+    isLastSessionPending ||
+    isCapturingLocation;
 
-  const handleSessionStart = () => {
+  const handleSessionStart = async () => {
     const result = createSessionSchema(sessionStore.flags.startNow).safeParse(
       sessionStore.createDto,
     );
@@ -109,13 +113,26 @@ export const SessionStarterPortal = ({
       sessionStore.set("errors", objectUtils.zodErrorsToNested(result.error));
       return;
     }
-    startSession({
-      dto: {
-        ...sessionStore.createDto,
-        payload: {
-          objectives: [...(sessionStore.createDto.payload?.objectives ?? [])],
-        },
+
+    setIsCapturingLocation(true);
+    const location = await getCurrentLocationDetails();
+    setIsCapturingLocation(false);
+
+    const dto = {
+      ...sessionStore.createDto,
+      payload: {
+        objectives: [...(sessionStore.createDto.payload?.objectives ?? [])],
       },
+    };
+
+    if (location?.name) dto.title = location.name;
+    if (location) {
+      dto.latitude = location.latitude;
+      dto.longitude = location.longitude;
+    }
+
+    startSession({
+      dto,
       startNow: sessionStore.flags.startNow,
     });
   };
@@ -171,7 +188,7 @@ export const SessionStarterPortal = ({
             disabled={isSubmitDisabled}
           >
             <Text className="text-md font-bold">
-              {isStartingSessionPending
+              {isStartingSessionPending || isCapturingLocation
                 ? t("session.start.actions.startSessionPending")
                 : t("session.start.actions.startSession")}
             </Text>

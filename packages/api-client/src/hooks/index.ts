@@ -14,6 +14,7 @@ export * from "./content/sessions/useActiveSessions";
 export * from "./content/sessions/useInfiniteIncomingSessionRequests";
 export * from "./content/sessions/useInfiniteOutgoingSessionRequests";
 export * from "./content/sessions/useInfiniteUserSessions";
+export * from "./content/sessions/useSessionTimeline";
 export * from "./content/sessions/useStartSession";
 export * from "./content/sessions/useUserSessions";
 
