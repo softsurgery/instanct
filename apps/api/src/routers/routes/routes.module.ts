@@ -43,6 +43,8 @@ import { ContentModule } from '@softsurgery/nsa-content/content.module';
 import { ContentPageController } from '@softsurgery/nsa-content/controllers/content-page.controller';
 import { TemplateModule } from '@softsurgery/nsa-templates/template.module';
 import { TemplateController } from '@softsurgery/nsa-templates/controllers/template.controller';
+import { StatisticsModule } from 'src/modules/statistics/statistics.module';
+import { StatisticsController } from 'src/modules/statistics/controllers/statistics.controller';
 
 @Module({
   controllers: [
@@ -84,6 +86,8 @@ import { TemplateController } from '@softsurgery/nsa-templates/controllers/templ
     ContentPageController,
     //templates
     TemplateController,
+    //statistics
+    StatisticsController,
   ],
   providers: [],
   exports: [],
@@ -102,6 +106,7 @@ import { TemplateController } from '@softsurgery/nsa-templates/controllers/templ
     RequestsModule,
     ContentModule,
     TemplateModule,
+    StatisticsModule,
   ],
 })
 export class RoutesModule {}

@@ -85,6 +85,9 @@ export const SessionManagePortal = ({
         queryClient.invalidateQueries({
           queryKey: ["active-sessions"],
         });
+        queryClient.invalidateQueries({
+          queryKey: ["session-statistics"],
+        });
         refetchSessions();
         router.replace(`/main/(tabs)`);
       },
@@ -109,6 +112,7 @@ export const SessionManagePortal = ({
         queryKey: ["active-sessions"],
       });
       queryClient.invalidateQueries({ queryKey: ["sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["session-statistics"] });
       toast.success("Session updated successfully!", {
         description: "Your session has been successfully updated.",
       });

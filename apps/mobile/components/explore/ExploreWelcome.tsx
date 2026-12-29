@@ -12,7 +12,7 @@ import { SessionRowSkeleton } from "../session/skeletons/SessionRowSkeleton";
 import { useScreenOrientation } from "@softsurgery/mobile-hooks";
 import { identifyUserAvatar, useCurrentUser } from "@softsurgery/um";
 import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
-import { SessionStatus } from "@softsurgery/x-materials";
+import { useSessionStatistics } from "api-client/hooks/content/sessions/useSessionStatistics";
 import { SessionType } from "api-client";
 import { useObjectives } from "api-client/hooks";
 import { useInfiniteUserSessions } from "api-client/hooks/content/sessions/useInfiniteUserSessions";
@@ -39,24 +39,19 @@ export const ExploreWelcome = ({ className }: ExploreWelcomeProps) => {
       sessionType: SessionType.MAP_SESSION,
     });
 
-  const stats = React.useMemo(() => {
-    const total = sessions.length;
-    const completed = sessions.filter(
-      (s) => s.status === SessionStatus.COMPLETED,
-    ).length;
-    const totalMs = sessions.reduce((acc, session) => {
-      if (session.status === SessionStatus.CANCELLED) return acc;
-      return (
-        acc +
-        dateUtils.getDurationMs(
-          session.started ?? session.plannedStart,
-          session.ended ?? session.plannedEnd,
-        )
-      );
-    }, 0);
-    const hours = dateUtils.formatHours(totalMs);
-    return { total, completed, hours };
-  }, [sessions]);
+  const {
+    statistics,
+    isStatisticsPending,
+    refetchStatistics,
+    isRefetching: isStatisticsRefetching,
+  } = useSessionStatistics({
+    sessionType: SessionType.MAP_SESSION,
+  });
+
+  const hours = React.useMemo(
+    () => dateUtils.formatHours(statistics.totalDurationMs),
+    [statistics.totalDurationMs],
+  );
 
   const recentSessions = React.useMemo(
     () => sessions.slice(0, MAX_RECENT_SESSIONS),
@@ -91,9 +86,10 @@ export const ExploreWelcome = ({ className }: ExploreWelcomeProps) => {
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
-            refreshing={isRefetching}
+            refreshing={isRefetching || isStatisticsRefetching}
             onRefresh={() => {
               void refetchSessions();
+              void refetchStatistics();
             }}
           />
         }
@@ -131,7 +127,7 @@ export const ExploreWelcome = ({ className }: ExploreWelcomeProps) => {
           <View className="flex-row items-center">
             <View className="flex-1 items-center gap-1">
               <Text className="text-3xl font-bold text-foreground">
-                {isSessionsPending ? "–" : stats.total}
+                {isStatisticsPending ? "–" : statistics.total}
               </Text>
               <Text className="text-xs font-medium text-muted-foreground text-center">
                 {t("session.welcome.stats.sessions")}
@@ -142,7 +138,7 @@ export const ExploreWelcome = ({ className }: ExploreWelcomeProps) => {
 
             <View className="flex-1 items-center gap-1">
               <Text className="text-3xl font-bold text-foreground">
-                {isSessionsPending ? "–" : stats.completed}
+                {isStatisticsPending ? "–" : statistics.completed}
               </Text>
               <Text className="text-xs font-medium text-muted-foreground text-center">
                 {t("session.welcome.stats.completed")}
@@ -153,7 +149,7 @@ export const ExploreWelcome = ({ className }: ExploreWelcomeProps) => {
 
             <View className="flex-1 items-center gap-1">
               <Text className="text-3xl font-bold text-foreground">
-                {isSessionsPending ? "–" : stats.hours}
+                {isStatisticsPending ? "–" : hours}
               </Text>
               <Text className="text-xs font-medium text-muted-foreground text-center">
                 {t("session.welcome.stats.hours")}
