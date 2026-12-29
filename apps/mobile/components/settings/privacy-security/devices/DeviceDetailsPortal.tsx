@@ -21,9 +21,8 @@ import {
   AppHeaderBack,
   LocationMap,
 } from "@softsurgery/mobile-components";
-import { useLayoutConfig } from "@softsurgery/contexts";
+import { useApi, useLayoutConfig, useLoader } from "@softsurgery/contexts";
 import { Text, Button, Icon } from "@softsurgery/mobile-ui";
-import { useApi } from "@softsurgery/contexts";
 import {
   ResponseUserDeviceDto,
   ResponseUserConnectionHistoryDto,
@@ -45,6 +44,7 @@ export const DeviceDetailsPortal = ({
 }: DeviceDetailsPortalProps) => {
   const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
+  const { setLoading } = useLoader();
   const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const logout = useLogout();
@@ -150,6 +150,12 @@ export const DeviceDetailsPortal = ({
 
   const revokeMutation = useMutation({
     mutationFn: (deviceId: string) => api.userDevices.revoke(deviceId),
+    onMutate: () => {
+      setLoading(true);
+    },
+    onSettled: () => {
+      setLoading(false);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-devices"] });
       queryClient.invalidateQueries({ queryKey: ["device-history", id] });
@@ -172,6 +178,12 @@ export const DeviceDetailsPortal = ({
       );
     },
   });
+
+  React.useEffect(() => {
+    return () => {
+      setLoading(false);
+    };
+  }, [setLoading]);
 
   const handleRevoke = () => {
     if (!device) return;
@@ -405,15 +417,7 @@ export const DeviceDetailsPortal = ({
             onPress={handleRevoke}
             disabled={revokeMutation.isPending}
           >
-            {revokeMutation.isPending ? (
-              <Icon
-                as={Loader2}
-                size={18}
-                className="animate-spin text-destructive"
-              />
-            ) : (
-              <Icon as={Trash2} size={18} className="text-destructive" />
-            )}
+            <Icon as={Trash2} size={18} className="text-destructive" />
             <Text className="text-destructive text-md font-bold">
               {t(
                 "settings.account.screens.privacy-security.screens.account-security.devices.actions.revoke",

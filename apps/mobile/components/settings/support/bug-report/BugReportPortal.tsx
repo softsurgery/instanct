@@ -1,8 +1,7 @@
 import React from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react-native";
-import { useApi } from "@softsurgery/contexts";
-import { Button, Text, Icon } from "@softsurgery/mobile-ui";
+import { useApi, useLayoutConfig, useLoader } from "@softsurgery/contexts";
+import { Button, Text } from "@softsurgery/mobile-ui";
 import { View } from "react-native";
 import { useBugReportFormStructure } from "./useBugReportFormStructure";
 import { FormBuilder } from "@softsurgery/mobile-form-builder";
@@ -26,7 +25,6 @@ import { toast } from "sonner-native";
 import { CreateBugDto, ResponseUserDeviceDto } from "api-client";
 import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { device as deviceUtils, triggerHaptic } from "@softsurgery/mobile-lib";
-import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface BugReportPortalProps {
   className?: string;
@@ -35,6 +33,7 @@ interface BugReportPortalProps {
 export const BugReportPortal = ({ className }: BugReportPortalProps) => {
   const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
+  const { setLoading } = useLoader();
   const { t } = useTranslation("settings");
   const isKeyboardVisible = useKeyboardVisible();
   const bugStore = useReportBugStore();
@@ -62,6 +61,12 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
   const { mutate: reportBug, isPending: isReportBugPending } = useMutation({
     mutationFn: async (payload: CreateBugDto) =>
       api.admin.bugReport.create(payload),
+    onMutate: () => {
+      setLoading(true);
+    },
+    onSettled: () => {
+      setLoading(false);
+    },
     onSuccess: () => {
       toast.success("Bug reported successfully", {
         description: "Your bug report has been successfully submitted.",
@@ -77,6 +82,12 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
       });
     },
   });
+
+  React.useEffect(() => {
+    return () => {
+      setLoading(false);
+    };
+  }, [setLoading]);
 
   const handleSubmit = () => {
     const payload: CreateBugDto = {
@@ -129,26 +140,11 @@ export const BugReportPortal = ({ className }: BugReportPortalProps) => {
             }}
             disabled={isReportBugPending}
           >
-            {isReportBugPending ? (
-              <React.Fragment>
-                <Icon
-                  as={Loader2}
-                  size={18}
-                  className="text-primary-foreground animate-spin"
-                />
-                <Text className="text-primary-foreground text-md font-bold">
-                  {t(
-                    "settings.support.screens.report-bug.forms.actions.submit-bug-pending",
-                  )}
-                </Text>
-              </React.Fragment>
-            ) : (
-              <Text className="text-md font-bold">
-                {t(
-                  "settings.support.screens.report-bug.forms.actions.submit-bug",
-                )}
-              </Text>
-            )}
+            <Text className="text-md font-bold">
+              {t(
+                "settings.support.screens.report-bug.forms.actions.submit-bug",
+              )}
+            </Text>
           </Button>
         </BottomButtonWrapper>
       )}

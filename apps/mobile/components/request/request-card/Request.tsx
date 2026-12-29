@@ -1,12 +1,11 @@
 import React from "react";
-import { useApi } from "@softsurgery/contexts";
+import { useApi, useLayoutConfig, useLoader } from "@softsurgery/contexts";
 import { useIdentifiedUser } from "@softsurgery/um";
 import {
   AppHeaderBack,
   ApplicationHeader,
   BottomButtonWrapper,
   DestructiveActionSheet,
-  Loader,
   SeeMoreText,
   StableSafeAreaView,
   StableScrollView,
@@ -14,14 +13,7 @@ import {
 import { Button, Icon, Text, Textarea } from "@softsurgery/mobile-ui";
 import { cn, dateUtils } from "@softsurgery/lib";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Calendar,
-  CheckCheck,
-  Clock,
-  MessageSquare,
-  XCircle,
-  type LucideIcon,
-} from "lucide-react-native";
+import { CheckCheck, XCircle, type LucideIcon } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { type ActionSheetRef } from "react-native-actions-sheet";
 import { useTranslation } from "react-i18next";
@@ -32,7 +24,6 @@ import { RequestEvent, RequestStatus } from "api-client";
 import { refreshLiveGeolocationUsers } from "api-client/hooks/geolocation";
 import { toast } from "sonner-native";
 import { RequestLocationSection } from "../RequestLocationSection";
-import { useLayoutConfig } from "@softsurgery/contexts";
 import { RequestSkeleton } from "./RequestSkeleton";
 import { RequestBanner } from "./RequestBanner";
 
@@ -69,6 +60,7 @@ export const Request = ({
 }: RequestProps) => {
   const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
+  const { setLoading } = useLoader();
   const { t } = useTranslation("activities");
   const queryClient = useQueryClient();
 
@@ -93,6 +85,12 @@ export const Request = ({
   const { mutate: updateStatus, isPending: isUpdating } = useMutation({
     mutationFn: ({ event, reason }: { event: RequestEvent; reason?: string }) =>
       api.request.updateStatus(Number(id), event, reason),
+    onMutate: () => {
+      setLoading(true);
+    },
+    onSettled: () => {
+      setLoading(false);
+    },
     onSuccess: (_data, { event }) => {
       cancelSheetRef.current?.hide();
       setCancelReason("");
@@ -114,6 +112,12 @@ export const Request = ({
       toast.error(t("activities.request.toasts.error"));
     },
   });
+
+  React.useEffect(() => {
+    return () => {
+      setLoading(false);
+    };
+  }, [setLoading]);
 
   const openCancelSheet = React.useCallback(
     (prefix: string, event: RequestEvent, requiresReason = true) => {
@@ -357,7 +361,7 @@ export const Request = ({
             {/* Location */}
             {Boolean(
               request?.location ||
-                (request?.latitude != null && request?.longitude != null),
+              (request?.latitude != null && request?.longitude != null),
             ) && (
               <View className="gap-3">
                 <Text className="text-base font-semibold text-muted-foreground">
@@ -394,21 +398,17 @@ export const Request = ({
               onPress={action.onPress}
               disabled={action.disabled}
             >
-              {isUpdating && action.key === "accept" ? (
-                <Loader size="small" />
-              ) : (
-                <View className="flex-row items-center justify-center gap-2">
-                  {action.icon && <Icon as={action.icon} size={18} />}
-                  <Text
-                    className="text-base font-semibold"
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.85}
-                  >
-                    {action.label}
-                  </Text>
-                </View>
-              )}
+              <View className="flex-row items-center justify-center gap-2">
+                {action.icon && <Icon as={action.icon} size={18} />}
+                <Text
+                  className="text-base font-semibold"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                >
+                  {action.label}
+                </Text>
+              </View>
             </Button>
           ))}
         </BottomButtonWrapper>

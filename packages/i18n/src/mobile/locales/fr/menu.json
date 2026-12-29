@@ -58,8 +58,7 @@
         "industries": "Sélectionnez vos secteurs d'activité"
       },
       "actions": {
-        "update": "Mettre à jour les secteurs",
-        "updatePending": "Enregistrement..."
+        "update": "Mettre à jour les secteurs"
       },
       "toasts": {
         "updated": "Secteurs d'activité mis à jour",

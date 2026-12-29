@@ -2,7 +2,7 @@ import React from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useApi } from "@softsurgery/contexts";
+import { useApi, useLayoutConfig, useLoader } from "@softsurgery/contexts";
 import { useIndustries } from "api-client/hooks";
 import { useUserIndustries } from "api-client/hooks";
 import { cn } from "@softsurgery/lib";
@@ -13,8 +13,7 @@ import {
   BottomButtonWrapper,
   AppHeaderBack,
 } from "@softsurgery/mobile-components";
-import { Text, Icon, Button } from "@softsurgery/mobile-ui";
-import { Loader2 } from "lucide-react-native";
+import { Text, Button } from "@softsurgery/mobile-ui";
 import { triggerHaptic } from "@softsurgery/mobile-lib";
 import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { toast } from "sonner-native";
@@ -25,7 +24,6 @@ import {
   MultiSelectFieldProps,
 } from "@softsurgery/mobile-form-builder";
 import { useTranslation } from "react-i18next";
-import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface IndustriesManagementProps {
   className?: string;
@@ -36,6 +34,7 @@ export const IndustriesManagement = ({
 }: IndustriesManagementProps) => {
   const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
+  const { setLoading } = useLoader();
   const { t, i18n } = useTranslation("menu");
   const isKeyboardVisible = useKeyboardVisible();
   const router = useRouter();
@@ -63,6 +62,12 @@ export const IndustriesManagement = ({
     useMutation({
       mutationFn: async (industryIds: number[]) =>
         api.currentUser.updateIndustries(industryIds),
+      onMutate: () => {
+        setLoading(true);
+      },
+      onSettled: () => {
+        setLoading(false);
+      },
       onSuccess: () => {
         queryClient.invalidateQueries({
           queryKey: ["user", userId],
@@ -79,6 +84,12 @@ export const IndustriesManagement = ({
         toast.error(error.message || t("menu.industries.toasts.error"), {});
       },
     });
+
+  React.useEffect(() => {
+    return () => {
+      setLoading(false);
+    };
+  }, [setLoading]);
 
   const handleSave = () => {
     if (selectedIndustries.length > 0) {
@@ -169,22 +180,9 @@ export const IndustriesManagement = ({
             }}
             disabled={isPending || selectedIndustries.length === 0}
           >
-            {isPending ? (
-              <React.Fragment>
-                <Icon
-                  as={Loader2}
-                  size={18}
-                  className="text-primary-foreground animate-spin"
-                />
-                <Text className="text-primary-foreground text-md font-bold">
-                  {t("menu.industries.actions.updatePending")}
-                </Text>
-              </React.Fragment>
-            ) : (
-              <Text className="text-primary-foreground text-md font-bold">
-                {t("menu.industries.actions.update")}
-              </Text>
-            )}
+            <Text className="text-primary-foreground text-md font-bold">
+              {t("menu.industries.actions.update")}
+            </Text>
           </Button>
         </BottomButtonWrapper>
       )}

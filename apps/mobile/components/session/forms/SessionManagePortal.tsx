@@ -24,13 +24,12 @@ import {
   BottomButtonWrapper,
   AppHeaderBack,
 } from "@softsurgery/mobile-components";
-import { useApi } from "@softsurgery/contexts";
+import { useApi, useLayoutConfig, useLoader } from "@softsurgery/contexts";
 import { useActiveSessions } from "api-client/hooks/content/sessions/useActiveSessions";
 import { ActionSheetRef } from "react-native-actions-sheet";
 import { EndSessionActionSheet } from "../EndSessionActionSheet";
 
 import { useTranslation } from "react-i18next";
-import { useLayoutConfig } from "@softsurgery/contexts";
 interface SessionManagePortalProps {
   className?: string;
 }
@@ -40,6 +39,7 @@ export const SessionManagePortal = ({
 }: SessionManagePortalProps) => {
   const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
+  const { setLoading } = useLoader();
   const { t, i18n } = useTranslation("explore");
   const { mapSession, refetchSessions, isSessionsPending } =
     useActiveSessions();
@@ -71,6 +71,12 @@ export const SessionManagePortal = ({
   const { mutate: endSession, isPending: isEndingSessionPending } = useMutation(
     {
       mutationFn: async () => api.session.end(mapSession?.id!),
+      onMutate: () => {
+        setLoading(true);
+      },
+      onSettled: () => {
+        setLoading(false);
+      },
       onSuccess: (data) => {
         toast.success("Session ended successfully!", {});
         queryClient.invalidateQueries({
@@ -92,6 +98,12 @@ export const SessionManagePortal = ({
   const { mutate: updateSession, isPending: isUpdatingSession } = useMutation({
     mutationFn: async () =>
       api.session.update(mapSession?.id!, sessionStore.updateDto),
+    onMutate: () => {
+      setLoading(true);
+    },
+    onSettled: () => {
+      setLoading(false);
+    },
     onSuccess: (data) => {
       queryClient.invalidateQueries({
         queryKey: ["active-sessions"],
@@ -110,6 +122,12 @@ export const SessionManagePortal = ({
       });
     },
   });
+
+  React.useEffect(() => {
+    return () => {
+      setLoading(false);
+    };
+  }, [setLoading]);
 
   const { objectives, isObjectivesSubTypePending } = useObjectives({
     locale: i18n.language,
@@ -211,36 +229,28 @@ export const SessionManagePortal = ({
                 }}
                 disabled={isPending}
               >
-                {isEndingSessionPending ? (
-                  <Loader size="small" />
-                ) : (
-                  <Text
-                    className="text-base font-semibold"
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.85}
-                  >
-                    {t("session.manage.actions.endSession")}
-                  </Text>
-                )}
+                <Text
+                  className="text-base font-semibold"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                >
+                  {t("session.manage.actions.endSession")}
+                </Text>
               </Button>
               <Button
                 className="min-h-11 py-2.5 rounded-xl flex-1 min-w-[140px]"
                 onPress={() => handleSessionEdit()}
                 disabled={isPending}
               >
-                {isUpdatingSession ? (
-                  <Loader size="small" />
-                ) : (
-                  <Text
-                    className="text-base font-semibold"
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.85}
-                  >
-                    {t("session.manage.actions.confirm")}
-                  </Text>
-                )}
+                <Text
+                  className="text-base font-semibold"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                >
+                  {t("session.manage.actions.confirm")}
+                </Text>
               </Button>
             </BottomButtonWrapper>
           )}

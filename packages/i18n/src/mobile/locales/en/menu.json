@@ -58,8 +58,7 @@
         "industries": "Select industries"
       },
       "actions": {
-        "update": "Update Industries",
-        "updatePending": "Saving..."
+        "update": "Update Industries"
       },
       "toasts": {
         "updated": "Industries updated successfully",

@@ -156,9 +156,7 @@
       },
       "actions": {
         "endSession": "End Session",
-        "endSessionPending": "Ending Session...",
-        "confirm": "Confirm changes",
-        "confirmPending": "Confirming changes..."
+        "confirm": "Confirm changes"
       }
     },
     "validation": {
