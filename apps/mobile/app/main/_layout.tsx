@@ -217,6 +217,13 @@ export default function MainLayout() {
                   }}
                 />
                 <Stack.Screen
+                  name="sessions/filters"
+                  options={{
+                    title: "sessionFilters",
+                    headerShown: false,
+                  }}
+                />
+                <Stack.Screen
                   name="explore/users-filter"
                   options={{
                     title: "userFilters",
@@ -230,6 +237,13 @@ export default function MainLayout() {
                   name="notifications"
                   options={{
                     title: "notifications",
+                    headerShown: false,
+                  }}
+                />
+                <Stack.Screen
+                  name="notifications-filter"
+                  options={{
+                    title: "notificationFilters",
                     headerShown: false,
                   }}
                 />

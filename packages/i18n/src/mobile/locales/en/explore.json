@@ -77,6 +77,11 @@
           "trigger": "Filter",
           "title": "Filters",
           "description": "Narrow down sessions using the options below.",
+          "tabs": {
+            "all": "All",
+            "completed": "Completed",
+            "terminated": "Terminated"
+          },
           "dateSection": "Date interval",
           "dateFrom": {
             "label": "From date",

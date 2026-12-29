@@ -5,7 +5,7 @@ import {
 } from "@softsurgery/mobile-components";
 import { cn } from "@softsurgery/lib";
 import { router } from "expo-router";
-import { Bell } from "lucide-react-native";
+import { Bell, History } from "lucide-react-native";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
 import { ActivitiesDetailContent } from "./ActivitiesDetailContent";
@@ -23,6 +23,10 @@ export const ActivitiesPortal = ({ className }: ActivitiesPortalProps) => {
   const { t } = useTranslation("activities");
   const { count } = useNotificationContext();
   const { count: chatCount } = useChatContext();
+
+  const handleSessionsPress = React.useCallback(() => {
+    router.push("/main/sessions");
+  }, []);
 
   const handleNotificationsPress = React.useCallback(() => {
     router.push("/main/notifications");
@@ -65,6 +69,11 @@ export const ActivitiesPortal = ({ className }: ActivitiesPortalProps) => {
             <ApplicationHeader
               title={t("activities.title")}
               shortcuts={[
+                {
+                  key: "sessions",
+                  icon: History,
+                  onPress: handleSessionsPress,
+                },
                 {
                   key: "bell",
                   icon: Bell,

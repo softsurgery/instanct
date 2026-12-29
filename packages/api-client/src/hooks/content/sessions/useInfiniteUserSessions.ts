@@ -2,12 +2,19 @@ import { SessionType } from "api-client/types";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import React from "react";
 import { useApi } from "@softsurgery/contexts";
-import { buildDateRangeFilter, type DateRange } from "@softsurgery/lib";
+import {
+  buildDateRangeFilter,
+  dateUtils,
+  type DateRange,
+} from "@softsurgery/lib";
+
+export type SessionStatusFilter = "completed" | "terminated";
 
 interface useInfiniteUserSessionsProps {
   search?: string;
   sessionType?: SessionType;
   dateRange?: DateRange;
+  statuses?: SessionStatusFilter[];
   enabled?: boolean;
 }
 
@@ -16,6 +23,7 @@ export const useInfiniteUserSessions = (
     search = "",
     sessionType = SessionType.DEFAULT,
     dateRange,
+    statuses = [],
     enabled = true,
   }: useInfiniteUserSessionsProps = {
     search: "",
@@ -25,6 +33,7 @@ export const useInfiniteUserSessions = (
 ) => {
   const api = useApi();
   const dateFilter = buildDateRangeFilter("createdAt", dateRange);
+  const statusesKey = [...statuses].sort().join(",");
   const {
     data,
     fetchNextPage,
@@ -34,16 +43,33 @@ export const useInfiniteUserSessions = (
     isRefetching,
     isPending: isSessionsPending,
   } = useInfiniteQuery({
-    queryKey: ["sessions", search, sessionType, dateFilter ?? ""],
+    queryKey: ["sessions", search, sessionType, dateFilter ?? "", statusesKey],
     initialPageParam: 1,
     queryFn: ({ pageParam = 1 }) => {
-      const filterConditions: string[] = [];
+      const baseConditions: string[] = [];
       if (sessionType) {
-        filterConditions.push(`sessionType||$eq||${sessionType}`);
+        baseConditions.push(`sessionType||$eq||${sessionType}`);
       }
       if (dateFilter) {
-        filterConditions.push(dateFilter);
+        baseConditions.push(dateFilter);
       }
+
+      const branches: string[] = [];
+      const hasCompleted = statuses.includes("completed");
+      const hasTerminated = statuses.includes("terminated");
+
+      if (hasCompleted) {
+        const now = dateUtils.formatSqlDateTime(new Date());
+        branches.push(
+          [...baseConditions, "ended||$isnull||", `plannedEnd||$lt||${now}`].join(
+            ";",
+          ),
+        );
+      }
+      if (hasTerminated) {
+        branches.push([...baseConditions, "ended||!$isnull||"].join(";"));
+      }
+
       const queryParams: {
         page: string;
         limit: string;
@@ -56,8 +82,10 @@ export const useInfiniteUserSessions = (
         sort: "createdAt,desc",
         search,
       };
-      if (filterConditions.length > 0) {
-        queryParams.filter = filterConditions.join(";");
+      if (branches.length > 0) {
+        queryParams.filter = branches.join("||$or||");
+      } else if (baseConditions.length > 0) {
+        queryParams.filter = baseConditions.join(";");
       }
       return api.session.findAllPaginated(queryParams);
     },

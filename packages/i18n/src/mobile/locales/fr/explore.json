@@ -77,6 +77,11 @@
           "trigger": "Filtrer",
           "title": "Filtres",
           "description": "Affinez les sessions à l'aide des options ci-dessous.",
+          "tabs": {
+            "all": "Toutes",
+            "completed": "Terminées",
+            "terminated": "Arrêtées"
+          },
           "dateSection": "Intervalle de dates",
           "dateFrom": {
             "label": "Date de début",

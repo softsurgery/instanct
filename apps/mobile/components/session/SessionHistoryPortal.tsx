@@ -1,16 +1,22 @@
 import React from "react";
-import { View, RefreshControl } from "react-native";
+import { View, Pressable, RefreshControl } from "react-native";
+import { router } from "expo-router";
+import { Settings } from "lucide-react-native";
 import { LegendList } from "@legendapp/list";
 import {
   StableSafeAreaView,
   ApplicationHeader,
   AppHeaderBack,
 } from "@softsurgery/mobile-components";
-import { SessionFiltersSheet } from "./SessionFiltersSheet";
 import { SessionRow } from "./SessionRow";
+import {
+  SessionFilterTabs,
+  type SessionStatusTab,
+} from "./SessionFilterTabs";
 import { SessionRowSkeleton } from "./skeletons/SessionRowSkeleton";
-import { dateUtils, type DateRange } from "@softsurgery/lib";
-import { Text } from "@softsurgery/mobile-ui";
+import { dateUtils } from "@softsurgery/lib";
+import { useSessionFilterStore } from "@/stores/useSessionFilterStore";
+import { IconBadge, Text } from "@softsurgery/mobile-ui";
 import { SessionType, type ResponseSessionDto } from "api-client";
 import { SessionStatus } from "@softsurgery/x-materials";
 import { useObjectives } from "api-client/hooks";
@@ -95,11 +101,16 @@ export const SessionHistoryPortal = ({
   const { t } = useTranslation("common");
   const { t: tExplore, i18n } = useTranslation("explore");
   const { objectives } = useObjectives({ locale: i18n.language });
-  const [dateRange, setDateRange] = React.useState<DateRange>({
-    from: null,
-    to: null,
-  });
+  const [statusTab, setStatusTab] = React.useState<SessionStatusTab>("all");
+  const dateRange = useSessionFilterStore((s) => s.filters.dateRange);
   const hasDateFilter = Boolean(dateRange.from || dateRange.to);
+  const hasActiveFilters = hasDateFilter || statusTab !== "all";
+  const filterCount = hasDateFilter ? 1 : 0;
+
+  const statuses = React.useMemo(
+    () => (statusTab === "all" ? [] : [statusTab]),
+    [statusTab],
+  );
 
   const objectivesById = React.useMemo(
     () => new Map(objectives.map((o) => [String(o.id), o.label])),
@@ -117,6 +128,7 @@ export const SessionHistoryPortal = ({
   } = useInfiniteUserSessions({
     sessionType: SessionType.MAP_SESSION,
     dateRange,
+    statuses,
   });
 
   const listItems = React.useMemo(
@@ -192,13 +204,28 @@ export const SessionHistoryPortal = ({
           }}
           onEndReachedThreshold={0.5}
           ListHeaderComponent={
-            <View className="flex-row items-center justify-end px-4 pt-3 pb-1">
-              <SessionFiltersSheet value={dateRange} onChange={setDateRange} />
+            <View className="mt-4 flex-row items-center justify-between pr-4">
+              <SessionFilterTabs value={statusTab} onChange={setStatusTab} />
+              <Pressable
+                onPress={() => router.push("/main/sessions/filters")}
+                hitSlop={8}
+                accessibilityLabel={tExplore(
+                  "session.welcome.history.filter.trigger",
+                )}
+                className="p-2"
+              >
+                <IconBadge
+                  as={Settings}
+                  size={24}
+                  className="text-foreground"
+                  badgeText={filterCount > 0 ? String(filterCount) : undefined}
+                />
+              </Pressable>
             </View>
           }
           ListEmptyComponent={
             !isPending ? (
-              hasDateFilter ? (
+              hasActiveFilters ? (
                 <View className="p-6 items-center">
                   <Text className="text-muted-foreground text-center">
                     {tExplore("session.welcome.history.filter.empty")}
