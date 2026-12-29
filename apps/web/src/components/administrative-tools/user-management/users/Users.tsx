@@ -267,14 +267,16 @@ export const Users = ({ className }: UsersProps) => {
           actionIcon: <BellPlus />,
           isActionVisible: () => true,
         },
-        {
-          actionCallback: openDestroyUserDialog,
-          actionLabel: t("userManagement.page.destroyUser"),
-          actionIcon: <Flame className="text-destructive" />,
-          isActionVisible: () => true,
-        },
       ],
     },
+    trailingActions: [
+      {
+        actionCallback: openDestroyUserDialog,
+        actionLabel: t("userManagement.page.destroyUser"),
+        actionIcon: <Flame className="text-destructive" />,
+        isActionVisible: () => true,
+      },
+    ],
     //search, filtering, sorting & paging
     searchTerm,
     setSearchTerm,
