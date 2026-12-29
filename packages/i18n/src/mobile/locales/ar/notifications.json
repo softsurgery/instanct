@@ -21,7 +21,23 @@
   },
   "filters": {
     "all": "الكل",
-    "unread": "غير مقروءة"
+    "unread": "غير مقروءة",
+    "sheet": {
+      "trigger": "تصفية",
+      "title": "عوامل التصفية",
+      "description": "قم بتصفية الإشعارات باستخدام الخيارات أدناه.",
+      "dateSection": "الفترة الزمنية",
+      "dateFrom": {
+        "label": "من تاريخ",
+        "placeholder": "اختر تاريخ البداية"
+      },
+      "dateTo": {
+        "label": "إلى تاريخ",
+        "placeholder": "اختر تاريخ النهاية"
+      },
+      "apply": "تطبيق",
+      "clear": "مسح"
+    }
   },
   "sections": {
     "new": "جديد",

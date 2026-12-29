@@ -111,7 +111,7 @@ const UserUpdateFormContent = ({
         password: "",
         roleId: user.roleId,
         pictureId: user.pictureId,
-        bio: user.bio,
+        bio: user.bio ?? "",
         gender: user.gender as Gender,
         isPrivate: user.isPrivate,
         uploads: uploads.map((upload) => ({

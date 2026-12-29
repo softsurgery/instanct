@@ -95,8 +95,7 @@
                     "current-password": "Please enter your current password to verify your identity."
                   },
                   "actions": {
-                    "update-email": "Update Email",
-                    "update-email-pending": "Updating..."
+                    "update-email": "Update Email"
                   }
                 }
               },
@@ -126,8 +125,7 @@
                     "confirm-new-password": "Please confirm your new password to ensure it matches."
                   },
                   "actions": {
-                    "update-password": "Update Password",
-                    "update-password-pending": "Updating..."
+                    "update-password": "Update Password"
                   }
                 }
               },
@@ -260,8 +258,7 @@
               "bug-category": "Select the category that best describes the bug you encountered."
             },
             "actions": {
-              "submit-bug": "Submit Report",
-              "submit-bug-pending": "Submitting..."
+              "submit-bug": "Submit Report"
             }
           },
           "validation": {
@@ -301,8 +298,7 @@
               "rating": "Provide a rating to help us understand your overall experience with the app."
             },
             "actions": {
-              "submit-feedback": "Submit Feedback",
-              "submit-feedback-pending": "Submitting..."
+              "submit-feedback": "Submit Feedback"
             }
           },
           "validation": {

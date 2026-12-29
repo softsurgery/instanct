@@ -10,7 +10,7 @@ import { LayoutChangeEvent, StyleSheet, View } from "react-native";
 import { UserCard } from "./UserCard";
 import { Text } from "@softsurgery/mobile-ui";
 import { SessionCountdown } from "../session/SessionCountdown";
-import { SessionStarter } from "../session/SessionStarter";
+import { ExploreWelcome } from "./ExploreWelcome";
 import { useExploreFilterStore } from "@/stores/userExploreFilterStore";
 import {
   filterExploreUsers,
@@ -180,7 +180,7 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
     }
 
     if (!activeSession) {
-      return <SessionStarter className="px-4" isActive={isScreenActive} />;
+      return <ExploreWelcome />;
     }
 
     if (!isDataReady) {
@@ -261,7 +261,7 @@ export const ExplorePortal = ({ className }: ExplorePortalProps) => {
         title={
           <View className="flex flex-col items-center">
             <Text variant="h1" style={{ color: titleColor }}>
-              {t("screens.explore")}
+              Instanct
             </Text>
             {activeSession && (
               <SessionCountdown

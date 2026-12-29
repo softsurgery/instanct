@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 interface SessionOutgoingRequestsProps {
   className?: string;
   hasLocation?: boolean;
+  sessionId?: number;
   handleScroll?: (event: any) => void;
 }
 
@@ -24,6 +25,7 @@ type FlattenedItem =
 export const SessionOutgoingRequests = ({
   className,
   hasLocation,
+  sessionId,
   handleScroll,
 }: SessionOutgoingRequestsProps) => {
   const { t } = useTranslation("activities");
@@ -36,6 +38,7 @@ export const SessionOutgoingRequests = ({
     isFetchingNextPage,
   } = useInfiniteOutgoingSessionRequests({
     join: ["session", "session.user", "receivers"],
+    sessionId,
   });
 
   const renderItem = React.useCallback(({ item }: { item: FlattenedItem }) => {

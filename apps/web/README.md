@@ -50,9 +50,12 @@ Pages are thin. They render a feature component or a `*Portal`.
 | `/auth`                                    | Sign-in                                                             |
 | `/dashboard`                               | Dashboard                                                           |
 | `/profile`                                 | Current user profile (experience, education, follows)               |
-| `/notifications`                           | Notifications                                                       |
+| `/notifications`                           | Notifications (`@softsurgery/notification-materials/web`)           |
+| `/chat`                                    | Real-time chat                                                      |
+| `/map-manager`                             | Map & active sessions management                                    |
+| `/service-management/app-simulator`        | App simulator                                                       |
 | `/user-management/users`                   | User table. `[id]` inspects one user                                |
-| `/user-management/roles`                   | Roles and permissions                                               |
+| `/user-management/roles`                   | Roles, permissions, and permission evaluation                       |
 | `/audit-monitoring/logger`                 | Request logs                                                        |
 | `/audit-monitoring/bug-report`             | Bug reports                                                         |
 | `/audit-monitoring/feedback`               | Feedback                                                            |
@@ -69,7 +72,7 @@ The sidebar in `components/layout/AppSidebar.tsx` is the same map.
 A management screen has four pieces. Users (`components/administrative-tools/user-management/users/Users.tsx`) is the reference:
 
 1. **Query.** `useQuery` / `useMutation` from TanStack Query. The query key includes the table state. The query function calls an `api-client` resource with `page`, `limit`, `sort`, `search`, `filter`, and `join`. That string is what the API `QueryBuilder` compiles.
-2. **Table.** `DataTable` from `@softsurgery/datatable-builder` receives a `DataTableConfig`: names, pagination setters, sort, search, column filters, and callbacks for create, inspect, update, and delete. Column definitions live in a `columns.tsx` next to the screen and declare filter and export meta.
+2. **Table.** `DataTable` from `@softsurgery/datatable-builder` receives a `DataTableConfig`: names, pagination setters, sort, search, column filters, and callbacks for create, inspect, update, and delete. Optional `trailingActions` render immediately after Delete (used for the destructive **Destroy User** action in `Users.tsx`). Column definitions live in a `columns.tsx` next to the screen and declare filter and export meta.
 3. **Form structure.** Create and update sheets call a hook such as `useUpdateUserFormStructure` or `useCreateEducationFormStructure`. The hook returns a `FormStructure` whose fields bind `props.value` / `props.onChange` to a Zustand store. `FormBuilder` renders it. Zod schemas in `src/types/validations` check the DTO before the mutation runs.
 4. **Chrome.** `useBreadcrumb` and `useIntro` from `@softsurgery/contexts` set the header for the lifetime of the screen.
 

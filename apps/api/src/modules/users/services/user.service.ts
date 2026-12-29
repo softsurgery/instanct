@@ -103,8 +103,12 @@ export class UserService extends AbstractUserService {
         updateUserDto.pictureId,
         STORAGE_FOLDER_SYSTEMATICS.USER_PICTURES,
       );
-      if (existingUser.pictureId)
-        await this.storageService.delete(existingUser.pictureId);
+      if (existingUser.pictureId) {
+        await StorageService.deleteUploadIfExists(
+          this.storageService,
+          existingUser.pictureId,
+        );
+      }
     }
 
     const updatedUser = await this.userRepository.findOne({
@@ -200,7 +204,12 @@ export class UserService extends AbstractUserService {
         coverId,
         STORAGE_FOLDER_SYSTEMATICS.USER_COVERS,
       );
-      if (user.coverId) await this.storageService.delete(user.coverId);
+      if (user.coverId) {
+        await StorageService.deleteUploadIfExists(
+          this.storageService,
+          user.coverId,
+        );
+      }
     }
 
     return this.userRepository.update(id, { coverId });

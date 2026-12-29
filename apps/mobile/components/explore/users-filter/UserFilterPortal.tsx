@@ -104,21 +104,29 @@ export const UserFilterPortal = ({ className }: UserFilterPortalProps) => {
       {!isKeyboardVisible && (
         <BottomButtonWrapper orientation="horizontal">
           <Button
-            size="sm"
             variant="outline"
-            className="rounded-xl flex-1"
+            className="min-h-11 py-2.5 rounded-xl flex-1 min-w-[140px]"
             onPress={handleResetFilters}
           >
-            <Text className="text-md font-bold">
+            <Text
+              className="text-base font-semibold"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
               {t("explore.filter.actions.removeFilters")}
             </Text>
           </Button>
           <Button
-            size="sm"
-            className="rounded-xl flex-1"
+            className="min-h-11 py-2.5 rounded-xl flex-1 min-w-[140px]"
             onPress={handleApplyFilters}
           >
-            <Text className="text-md font-bold">
+            <Text
+              className="text-base font-semibold"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
               {t("explore.filter.actions.saveFilters")}
             </Text>
           </Button>

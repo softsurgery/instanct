@@ -2,6 +2,9 @@
   "activities": {
     "title": "Activités",
     "tabs": {
+      "informations": {
+        "title": "Détails"
+      },
       "bookmarks": {
         "title": "Signets"
       },
@@ -10,6 +13,33 @@
       },
       "outgoing": {
         "title": "Sortant"
+      }
+    },
+    "sessionDetails": {
+      "location": "Lieu",
+      "scheduledWindow": "Plage horaire",
+      "starts": "Début",
+      "ends": "Fin",
+      "duration": "Durée",
+      "notSet": "Non défini",
+      "objectives": {
+        "title": "Objectifs",
+        "description": "Objectifs sélectionnés pour cette session.",
+        "empty": "Aucun objectif sélectionné.",
+        "loading": "Chargement des objectifs…"
+      },
+      "bookmarks": {
+        "empty": "Aucun signet enregistré pendant cette session."
+      },
+      "timeline": {
+        "title": "Journal de session",
+        "started": "Session démarrée",
+        "ended": "Session terminée",
+        "scheduledEnd": "Fin prévue",
+        "incoming": "Demande entrante",
+        "outgoing": "Demande sortante",
+        "bookmarked": "Signet enregistré",
+        "empty": "Aucune activité enregistrée pendant cette session."
       }
     },
     "groups": {

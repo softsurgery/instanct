@@ -30,6 +30,7 @@ import { createRefTypeResource } from "./ref-type";
 import { createRequestResource } from "./request";
 import { createRoleResource } from "./roles";
 import { createSessionResource } from "./session";
+import { createStatisticsResource } from "./statistics";
 import { createUploadResource } from "./storage";
 import { createStorageFolderResource } from "./storage-folder";
 import { createMediaStorageResource } from "./media-storage";
@@ -56,6 +57,7 @@ export function createResources(http: AxiosInstance) {
     }),
     currentUser: createCurrentUserResource(http),
     session: createSessionResource(http),
+    statistics: createStatisticsResource(http),
     request: createRequestResource(http),
     chat: createChatResource(http),
     bookmark: createBookmarkResource(http),

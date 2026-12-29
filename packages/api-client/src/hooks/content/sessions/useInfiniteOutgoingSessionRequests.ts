@@ -5,6 +5,7 @@ import { useApi } from "@softsurgery/contexts";
 interface useInfiniteOutgoingSessionRequestsProps {
   limit?: number;
   join?: string[];
+  sessionId?: number;
   enabled?: boolean;
 }
 
@@ -12,6 +13,7 @@ export const useInfiniteOutgoingSessionRequests = (
   {
     limit = 5,
     join = [],
+    sessionId,
     enabled = true,
   }: useInfiniteOutgoingSessionRequestsProps = {
     limit: 10,
@@ -29,15 +31,18 @@ export const useInfiniteOutgoingSessionRequests = (
     isRefetching,
     isLoading: isOutgoingRequestsPending,
   } = useInfiniteQuery({
-    queryKey: ["outgoing-requests"],
+    queryKey: ["outgoing-requests", sessionId],
     initialPageParam: 1,
     queryFn: ({ pageParam = 1 }) => {
-      const queryParams = {
+      const queryParams: Record<string, string> = {
         page: String(pageParam),
         limit: String(limit),
         sort: "createdAt,desc",
         join: join.join(","),
       };
+      if (sessionId !== undefined) {
+        queryParams.filter = `sessionId||$eq||${sessionId}`;
+      }
       return api.request.findAllOutgoingPaginated(queryParams);
     },
     getNextPageParam: (lastPage) =>

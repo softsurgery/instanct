@@ -1,5 +1,7 @@
 import {
   AfterLoad,
+  BeforeInsert,
+  BeforeUpdate,
   ChildEntity,
   Column,
   JoinColumn,
@@ -28,6 +30,14 @@ import { SessionStatus } from '@softsurgery/nsa-sessions/enums/session-status.en
 export class UserEntity extends AbstractUserEntity {
   @Column({ type: 'text', nullable: true })
   bio?: string;
+
+  @BeforeInsert()
+  @BeforeUpdate()
+  normalizeBio() {
+    if (this.bio == null) {
+      this.bio = '';
+    }
+  }
 
   @Column({ type: 'enum', enum: Gender, nullable: true })
   gender?: Gender;

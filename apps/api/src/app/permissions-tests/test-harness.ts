@@ -38,8 +38,8 @@ import { RefTypeController } from '@softsurgery/nsa-reference-types/controllers/
 import { MediaStorageController } from '@softsurgery/nsa-storage/controllers/media-storage.controller';
 import { StorageFolderController } from '@softsurgery/nsa-storage/controllers/storage-folder.controller';
 import { StorageController } from '@softsurgery/nsa-storage/controllers/storage.controller';
-import { CurrentSessionController } from '@softsurgery/nsa-sessions/controllers/current-session.controller';
-import { SessionController } from '@softsurgery/nsa-sessions/controllers/session.controller';
+import { AppCurrentSessionController } from 'src/modules/sessions/controllers/app-current-session.controller';
+import { AppSessionController } from 'src/modules/sessions/controllers/app-session.controller';
 import { TemplateController } from '@softsurgery/nsa-templates/controllers/template.controller';
 import { PermissionController } from '@softsurgery/nsa-um/controllers/permission.controller';
 import { RoleController } from '@softsurgery/nsa-um/controllers/role.controller';
@@ -239,8 +239,8 @@ export async function createPermissionsTestContext(): Promise<PermissionsTestCon
       ConversationController,
       MessageController,
       NotificationController,
-      SessionController,
-      CurrentSessionController,
+      AppSessionController,
+      AppCurrentSessionController,
       TemplateController,
       RequestController,
       RequestWorkflowController,

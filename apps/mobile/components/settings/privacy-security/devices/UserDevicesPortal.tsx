@@ -14,9 +14,8 @@ import {
   DeviceIcon,
   StableScrollView,
 } from "@softsurgery/mobile-components";
-import { useLayoutConfig } from "@softsurgery/contexts";
+import { useApi, useLayoutConfig, useLoader } from "@softsurgery/contexts";
 import { Text, Badge, Button, Separator, Icon } from "@softsurgery/mobile-ui";
-import { useApi } from "@softsurgery/contexts";
 import { ResponseUserDeviceDto } from "api-client";
 import { useLogout } from "@/hooks/useLogout";
 import { useCurrentDeviceFingerprint } from "@softsurgery/mobile-hooks";
@@ -29,6 +28,7 @@ interface UserDevicesPortalProps {
 export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
   const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
+  const { setLoading } = useLoader();
   const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const logout = useLogout();
@@ -46,6 +46,12 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
 
   const logoutAllMutation = useMutation({
     mutationFn: () => api.userDevices.revokeAll(),
+    onMutate: () => {
+      setLoading(true);
+    },
+    onSettled: () => {
+      setLoading(false);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-devices"] });
       toast.success(
@@ -65,6 +71,12 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
       );
     },
   });
+
+  React.useEffect(() => {
+    return () => {
+      setLoading(false);
+    };
+  }, [setLoading]);
 
   const handleLogoutAllDevices = () => {
     triggerHaptic(Haptics.ImpactFeedbackStyle.Heavy);
@@ -272,15 +284,7 @@ export const UserDevicesPortal = ({ className }: UserDevicesPortalProps) => {
               onPress={handleLogoutAllDevices}
               disabled={isMutating}
             >
-              {logoutAllMutation.isPending ? (
-                <Icon
-                  as={Loader2}
-                  size={18}
-                  className="animate-spin text-destructive"
-                />
-              ) : (
-                <Icon as={LogOut} size={18} className="text-destructive" />
-              )}
+              <Icon as={LogOut} size={18} className="text-destructive" />
               <Text className="text-destructive text-md font-bold">
                 {t(
                   "settings.account.screens.privacy-security.screens.account-security.devices.actions.logoutAll",

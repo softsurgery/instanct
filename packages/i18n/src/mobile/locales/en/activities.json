@@ -2,6 +2,9 @@
   "activities": {
     "title": "Activities",
     "tabs": {
+      "informations": {
+        "title": "Details"
+      },
       "bookmarks": {
         "title": "Bookmarks"
       },
@@ -10,6 +13,33 @@
       },
       "outgoing": {
         "title": "Outgoing"
+      }
+    },
+    "sessionDetails": {
+      "location": "Location",
+      "scheduledWindow": "Time Window",
+      "starts": "Starts",
+      "ends": "Ends",
+      "duration": "Duration",
+      "notSet": "Not set",
+      "objectives": {
+        "title": "Objectives",
+        "description": "Selected objectives for this session.",
+        "empty": "No objectives selected.",
+        "loading": "Loading objectives…"
+      },
+      "bookmarks": {
+        "empty": "No bookmarks saved during this session."
+      },
+      "timeline": {
+        "title": "Session Log",
+        "started": "Session started",
+        "ended": "Session ended",
+        "scheduledEnd": "Scheduled end",
+        "incoming": "Incoming request",
+        "outgoing": "Outgoing request",
+        "bookmarked": "Bookmarked",
+        "empty": "No activity recorded during this session."
       }
     },
     "groups": {

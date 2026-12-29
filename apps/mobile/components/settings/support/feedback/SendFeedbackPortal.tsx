@@ -1,9 +1,8 @@
 import React from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useApi } from "@softsurgery/contexts";
+import { useApi, useLayoutConfig, useLoader } from "@softsurgery/contexts";
 import { View } from "react-native";
-import { Loader2 } from "lucide-react-native";
-import { Text, Button, Icon } from "@softsurgery/mobile-ui";
+import { Text, Button } from "@softsurgery/mobile-ui";
 import { createFeedbackSchema } from "~/types/validations/system-reports.validation";
 import { FormBuilder } from "@softsurgery/mobile-form-builder";
 import { useSendFeedbackFormStructure } from "./useSendFeedbackFormStructure";
@@ -26,7 +25,6 @@ import { ResponseUserDeviceDto, CreateFeedbackDto } from "api-client";
 import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { toast } from "sonner-native";
 import { device as deviceUtils, triggerHaptic } from "@softsurgery/mobile-lib";
-import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface SendFeedbackPortalProps {
   className?: string;
@@ -35,6 +33,7 @@ interface SendFeedbackPortalProps {
 export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
   const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
+  const { setLoading } = useLoader();
   const { t } = useTranslation("settings");
   const isKeyboardVisible = useKeyboardVisible();
   const sendFeedbackStore = useSendFeedbackStore();
@@ -65,6 +64,12 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
     useMutation({
       mutationFn: async (payload: CreateFeedbackDto) =>
         api.admin.feedback.create(payload),
+      onMutate: () => {
+        setLoading(true);
+      },
+      onSettled: () => {
+        setLoading(false);
+      },
       onSuccess: () => {
         toast.success("Feedback submitted successfully", {
           description: "Your feedback has been successfully submitted.",
@@ -80,6 +85,12 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
         });
       },
     });
+
+  React.useEffect(() => {
+    return () => {
+      setLoading(false);
+    };
+  }, [setLoading]);
 
   const handleSubmit = () => {
     const payload: CreateFeedbackDto = {
@@ -132,26 +143,11 @@ export const SendFeedbackPortal = ({ className }: SendFeedbackPortalProps) => {
             }}
             disabled={isSendFeedbackPending}
           >
-            {isSendFeedbackPending ? (
-              <React.Fragment>
-                <Icon
-                  as={Loader2}
-                  size={18}
-                  className="text-primary-foreground animate-spin"
-                />
-                <Text className="text-primary-foreground text-md font-bold">
-                  {t(
-                    "settings.support.screens.send-feedback.forms.actions.submit-feedback-pending",
-                  )}
-                </Text>
-              </React.Fragment>
-            ) : (
-              <Text className="text-md font-bold">
-                {t(
-                  "settings.support.screens.send-feedback.forms.actions.submit-feedback",
-                )}
-              </Text>
-            )}
+            <Text className="text-md font-bold">
+              {t(
+                "settings.support.screens.send-feedback.forms.actions.submit-feedback",
+              )}
+            </Text>
           </Button>
         </BottomButtonWrapper>
       )}

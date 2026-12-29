@@ -45,6 +45,7 @@ export type UserDevicesResource = ApiResources["userDevices"];
 export type UserDeviceHistoryResource = ApiResources["userDeviceHistory"];
 export type { RequestResource } from "./resources/request";
 export type { SessionResource } from "./resources/session";
+export type { StatisticsResource } from "./resources/statistics";
 export type { ContentPageResource } from "./resources/content";
 export type { UserResource } from "./resources/users";
 export type { RoleResource } from "./resources/roles";

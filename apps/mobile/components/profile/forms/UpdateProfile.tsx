@@ -125,7 +125,7 @@ export const UpdateProfile = ({ className }: UpdateProfileProps) => {
         dateOfBirth: currentUser.dateOfBirth
           ? new Date(currentUser.dateOfBirth)
           : undefined,
-        bio: currentUser.bio,
+        bio: currentUser.bio ?? "",
         gender: currentUser.gender,
         website: currentUser.website,
         linkedin: currentUser.linkedin,

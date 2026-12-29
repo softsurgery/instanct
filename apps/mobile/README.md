@@ -36,12 +36,15 @@ Routes are files under `app/`. `app/_layout.tsx` is the root: gesture handler, s
 | `app/oauth.tsx`              | SSO return                                            |
 | `app/main/(tabs)/`           | Home, map, activities, menu                           |
 | `app/main/chat/`             | Conversation, details, report                         |
-| `app/main/sessions/`         | List, details, manage                                 |
-| `app/main/request/`          | New request, answer                                   |
-| `app/main/explore/`          | Session starter, user filters                         |
-| `app/main/profile/`          | Profile, education, experience, industries, devices   |
-| `app/main/settings/`         | Language, theme, about, FAQs, support, privacy, terms |
-| `app/main/notifications.tsx` | Notification inbox                                    |
+| `app/main/sessions/`               | List, details, manage, filters                                   |
+| `app/main/request/`                | New request, answer                                              |
+| `app/main/explore/`                | Session starter, user filters                                    |
+| `app/main/maps/`                   | Map views                                                        |
+| `app/main/profile/`                | Profile, education, experience, industries, devices              |
+| `app/main/settings/`               | Language, theme, about, FAQs, support, privacy, terms            |
+| `app/main/new-signin.tsx`          | New sign-in security alert                                       |
+| `app/main/notifications.tsx`       | Notification inbox                                               |
+| `app/main/notifications-filter.tsx` | Notification filters (date interval)                             |
 
 Tabs are declared in `app/main/(tabs)/_layout.tsx`. Stack screens push on top of that layout.
 
@@ -57,7 +60,9 @@ Screen
 
 `lib/api.ts` reads the access token from the app's `useAuthPersistStore` (`hooks/useAuthPersistStore.ts`), a Zustand store persisted on the device. On 401 it retries `/client-auth/refresh-token` once, then `performLogout`. `FormData` uploads drop the JSON content type so multipart boundaries stay intact. DTOs are imported from `api-client`. List functions take the same `page`, `limit`, `sort`, `search`, `filter`, and `join` fields the API `QueryBuilder` understands. Infinite lists (sessions, bookmarks, incoming and outgoing requests) use that pagination with `useInfiniteQuery`.
 
-Hooks under `hooks/content/` are the only place screens should fetch. Group them by domain: `users`, `sessions`, `chat`, `notification`, `reference-types`, `configurations`. Reference data hooks (`useIndustries`, `useObjectives`) read the `RefType` / `RefParam` tree. Configuration hooks read namespaces the map and the client need.
+Lists that support filtering use inline pill tabs (`NotificationFilterTabs` for All/Unread; `SessionFilterTabs` for All/Completed/Terminated) alongside a `Settings` `IconBadge` button that opens a dedicated filter screen (`/main/notifications-filter` backed by `useNotificationFilters`, `/main/sessions/filters` backed by `useSessionFilterStore`). Both filter screens render `FormBuilder` date fields and pass `QueryBuilder` date interval filters via `buildDateRangeFilter` from `@softsurgery/lib`. The Activities header includes a `History` shortcut straight to `/main/sessions`.
+
+Shared React Query hooks live in `api-client/hooks` (grouped by domain: `users`, `sessions`, `chat`, `notification`, `reference-types`, `configurations`), and app-local wrappers stay under `hooks/content/`. Reference data hooks (`useIndustries`, `useObjectives`) read the `RefType` / `RefParam` tree. Configuration hooks read namespaces the map and the client need.
 
 Chat does not poll. `lib/socket.ts` keeps one Socket.IO connection per namespace (`chat`, `notifications`, `geolocation`) against `EXPO_PUBLIC_API_SOCKET_URL`, with the access token. A token change disconnects and opens a new socket. Hooks such as `useConversationMessages`, `useUserPresence`, and `useNotifications` subscribe to those sockets and write through the React Query cache.
 
@@ -80,7 +85,7 @@ stores/              # feature Zustand stores
 types/               # Zod schemas and UI-only types
 ```
 
-Internationalization is i18next. `app/_layout.tsx` imports `../i18n`. Add a locale under `i18n/locales` and a settings entry; the language screen writes the preference the detector reads.
+Internationalization is i18next backed by the shared `packages/i18n` workspace package (`en`, `fr`, `ar`). `app/_layout.tsx` imports `../i18n`. Add a locale under `packages/i18n/src/mobile/locales` and a settings entry; the language screen writes the preference the detector reads.
 
 ## Related docs
 

@@ -1,6 +1,5 @@
 import React from "react";
 import { View } from "react-native";
-import { Loader2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { cn } from "@softsurgery/lib";
 import {
@@ -10,18 +9,17 @@ import {
   BottomButtonWrapper,
   AppHeaderBack,
 } from "@softsurgery/mobile-components";
-import { Button, Icon, Text } from "@softsurgery/mobile-ui";
+import { Button, Text } from "@softsurgery/mobile-ui";
 import { FormBuilder } from "@softsurgery/mobile-form-builder";
 import { useChangePasswordFormStructure } from "./useChangePasswordFormStructure";
 import { useKeyboardVisible } from "@softsurgery/mobile-hooks";
 import { useUserStore } from "@/stores/useUserStore";
 import { useMutation } from "@tanstack/react-query";
-import { useApi } from "@softsurgery/contexts";
+import { useApi, useLayoutConfig, useLoader } from "@softsurgery/contexts";
 import { toast } from "sonner-native";
 import type { ServerErrorResponse } from "@softsurgery/x-materials";
 import { triggerHaptic } from "@softsurgery/mobile-lib";
 import { useLogout } from "@/hooks/useLogout";
-import { useLayoutConfig } from "@softsurgery/contexts";
 
 interface ChangePasswordProps {
   className?: string;
@@ -30,6 +28,7 @@ interface ChangePasswordProps {
 export const ChangePassword = ({ className }: ChangePasswordProps) => {
   const { safeAreaClassNames, applicationHeaderClassNames } = useLayoutConfig();
   const api = useApi();
+  const { setLoading } = useLoader();
   const { t } = useTranslation("settings");
   const userStore = useUserStore();
   const isKeyboardVisible = useKeyboardVisible();
@@ -45,6 +44,12 @@ export const ChangePassword = ({ className }: ChangePasswordProps) => {
         currentPassword: userStore.updatePasswordDto.currentPassword!,
         newPassword: userStore.updatePasswordDto.newPassword!,
       }),
+    onMutate: () => {
+      setLoading(true);
+    },
+    onSettled: () => {
+      setLoading(false);
+    },
     onSuccess: () => {
       toast.success("Password updated successfully.");
       logout();
@@ -53,6 +58,12 @@ export const ChangePassword = ({ className }: ChangePasswordProps) => {
       toast.error(error.response?.data?.message || "Failed to update password");
     },
   });
+
+  React.useEffect(() => {
+    return () => {
+      setLoading(false);
+    };
+  }, [setLoading]);
 
   const handleSave = () => {
     const { currentPassword, newPassword, confirmPassword } =
@@ -115,26 +126,11 @@ export const ChangePassword = ({ className }: ChangePasswordProps) => {
             }}
             disabled={isPending}
           >
-            {isPending ? (
-              <React.Fragment>
-                <Icon
-                  as={Loader2}
-                  size={18}
-                  className="text-primary-foreground animate-spin"
-                />
-                <Text className="text-primary-foreground text-md font-bold">
-                  {t(
-                    "settings.account.screens.privacy-security.screens.account-security.change-password.forms.actions.updating-password",
-                  )}
-                </Text>
-              </React.Fragment>
-            ) : (
-              <Text className="text-md font-bold">
-                {t(
-                  "settings.account.screens.privacy-security.screens.account-security.change-password.forms.actions.update-password",
-                )}
-              </Text>
-            )}
+            <Text className="text-md font-bold">
+              {t(
+                "settings.account.screens.privacy-security.screens.account-security.change-password.forms.actions.update-password",
+              )}
+            </Text>
           </Button>
         </BottomButtonWrapper>
       )}

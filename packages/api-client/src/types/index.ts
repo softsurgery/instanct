@@ -13,6 +13,7 @@ export * from "./template";
 export * from "./bookmark";
 export * from "./request";
 export * from "./session";
+export * from "./statistics";
 
 export * from "./chat";
 export * from "./notifications";

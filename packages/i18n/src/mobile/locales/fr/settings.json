@@ -95,8 +95,7 @@
                     "current-password": "Veuillez saisir votre mot de passe actuel afin de vérifier votre identité."
                   },
                   "actions": {
-                    "update-email": "Mettre à jour l'adresse e-mail",
-                    "update-email-pending": "Mise à jour..."
+                    "update-email": "Mettre à jour l'adresse e-mail"
                   }
                 }
               },
@@ -126,8 +125,7 @@
                     "confirm-new-password": "Veuillez confirmer votre nouveau mot de passe en le saisissant à nouveau."
                   },
                   "actions": {
-                    "update-password": "Mettre à jour le mot de passe",
-                    "update-password-pending": "Mise à jour..."
+                    "update-password": "Mettre à jour le mot de passe"
                   }
                 }
               },
@@ -269,8 +267,7 @@
               "bug-category": "Sélectionnez la catégorie qui décrit le mieux le bug rencontré."
             },
             "actions": {
-              "submit-bug": "Soumettre le rapport",
-              "submit-bug-pending": "Soumission en cours..."
+              "submit-bug": "Soumettre le rapport"
             }
           },
           "validation": {
@@ -310,8 +307,7 @@
               "rating": "Sélectionnez votre évaluation de l’application."
             },
             "actions": {
-              "submit-feedback": "Soumettre le commentaire",
-              "submit-feedback-pending": "Soumission en cours..."
+              "submit-feedback": "Soumettre le commentaire"
             }
           },
           "validation": {
