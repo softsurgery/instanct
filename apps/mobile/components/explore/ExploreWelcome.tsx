@@ -9,7 +9,10 @@ import { Icon, Separator, Text } from "@softsurgery/mobile-ui";
 import { SlideToAction } from "@softsurgery/mobile-components";
 import { SessionRow } from "../session/SessionRow";
 import { SessionRowSkeleton } from "../session/skeletons/SessionRowSkeleton";
-import { useScreenOrientation } from "@softsurgery/mobile-hooks";
+import {
+  useMeasuredListLimit,
+  useScreenOrientation,
+} from "@softsurgery/mobile-hooks";
 import { identifyUserAvatar, useCurrentUser } from "@softsurgery/um";
 import { useRNServerImages } from "@softsurgery/storage-consumer/mobile";
 import { useSessionStatistics } from "api-client/hooks/content/sessions/useSessionStatistics";
@@ -17,7 +20,12 @@ import { SessionType } from "api-client";
 import { useObjectives } from "api-client/hooks";
 import { useInfiniteUserSessions } from "api-client/hooks/content/sessions/useInfiniteUserSessions";
 
-const MAX_RECENT_SESSIONS = 5;
+const DEFAULT_SESSION_ROW_HEIGHT = 70;
+const CONTENT_TOP_PADDING = 24; // pt-6
+const CONTENT_BOTTOM_PADDING = 96; // pb-24
+const SECTION_GAP = 32; // gap-8
+const HISTORY_HEADER_GAP = 12; // gap-3
+const MAX_RECENT_SESSIONS = 10;
 
 interface ExploreWelcomeProps {
   className?: string;
@@ -26,6 +34,22 @@ interface ExploreWelcomeProps {
 export const ExploreWelcome = ({ className }: ExploreWelcomeProps) => {
   const { t, i18n } = useTranslation("explore");
   const { isLandscape } = useScreenOrientation();
+  const {
+    limit: visibleSessionsCount,
+    onContainerLayout,
+    getSectionLayout,
+    onItemLayout,
+  } = useMeasuredListLimit({
+    extraSpacing:
+      CONTENT_TOP_PADDING +
+      CONTENT_BOTTOM_PADDING +
+      SECTION_GAP +
+      HISTORY_HEADER_GAP,
+    defaultItemHeight: DEFAULT_SESSION_ROW_HEIGHT,
+    initialCount: 3,
+    minItems: 1,
+    maxItems: MAX_RECENT_SESSIONS,
+  });
   const { currentUser } = useCurrentUser();
   const { objectives } = useObjectives({ locale: i18n.language });
 
@@ -54,8 +78,8 @@ export const ExploreWelcome = ({ className }: ExploreWelcomeProps) => {
   );
 
   const recentSessions = React.useMemo(
-    () => sessions.slice(0, MAX_RECENT_SESSIONS),
-    [sessions],
+    () => sessions.slice(0, visibleSessionsCount),
+    [sessions, visibleSessionsCount],
   );
 
   const firstName = currentUser?.firstName?.trim();
@@ -76,8 +100,9 @@ export const ExploreWelcome = ({ className }: ExploreWelcomeProps) => {
   });
 
   return (
-    <View className={cn("flex-1", className)}>
+    <View className={cn("flex-1", className)} onLayout={onContainerLayout}>
       <ScrollView
+        bounces={false}
         className="flex-1"
         contentContainerClassName={cn(
           "px-5 pt-6 pb-24 gap-8",
@@ -94,73 +119,78 @@ export const ExploreWelcome = ({ className }: ExploreWelcomeProps) => {
           />
         }
       >
-        {/* Welcome & User Profile Picture */}
-        <View className="flex-row items-center gap-4">
-          <View className="h-14 w-14 overflow-hidden rounded-full">
-            {avatarImages[0]}
-          </View>
-          <View className="flex-1 gap-1">
-            <Text className="text-2xl font-bold leading-tight">
-              {firstName
-                ? t("session.welcome.greeting", { name: firstName })
-                : t("session.welcome.greetingGeneric")}
-            </Text>
-            <Text className="text-sm text-muted-foreground leading-5">
-              {t("session.welcome.subtitle")}
-            </Text>
-          </View>
-        </View>
-
-        <View className={cn(isLandscape && "self-center w-full")}>
-          <SlideToAction
-            icon={Power}
-            label={t("session.welcome.slideToStart")}
-            onComplete={() => router.push("/main/explore/session-starter")}
-          />
-        </View>
-
-        {/* Statistics */}
-        <View className="gap-4">
-          <Text className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("session.welcome.stats.title")}
-          </Text>
-          <View className="flex-row items-center">
-            <View className="flex-1 items-center gap-1">
-              <Text className="text-3xl font-bold text-foreground">
-                {isStatisticsPending ? "–" : statistics.total}
+        <View className="gap-8" onLayout={getSectionLayout("top")}>
+          {/* Welcome & User Profile Picture */}
+          <View className="flex-row items-center gap-4">
+            <View className="h-14 w-14 overflow-hidden rounded-full">
+              {avatarImages[0]}
+            </View>
+            <View className="flex-1 gap-1">
+              <Text className="text-2xl font-bold leading-tight">
+                {firstName
+                  ? t("session.welcome.greeting", { name: firstName })
+                  : t("session.welcome.greetingGeneric")}
               </Text>
-              <Text className="text-xs font-medium text-muted-foreground text-center">
-                {t("session.welcome.stats.sessions")}
+              <Text className="text-sm text-muted-foreground leading-5">
+                {t("session.welcome.subtitle")}
               </Text>
             </View>
+          </View>
 
-            <View className="h-10 w-px bg-border" />
+          <View className={cn(isLandscape && "self-center w-full")}>
+            <SlideToAction
+              icon={Power}
+              label={t("session.welcome.slideToStart")}
+              onComplete={() => router.push("/main/explore/session-starter")}
+            />
+          </View>
 
-            <View className="flex-1 items-center gap-1">
-              <Text className="text-3xl font-bold text-foreground">
-                {isStatisticsPending ? "–" : statistics.completed}
-              </Text>
-              <Text className="text-xs font-medium text-muted-foreground text-center">
-                {t("session.welcome.stats.completed")}
-              </Text>
-            </View>
+          {/* Statistics */}
+          <View className="gap-4">
+            <Text className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              {t("session.welcome.stats.title")}
+            </Text>
+            <View className="flex-row items-center">
+              <View className="flex-1 items-center gap-1">
+                <Text className="text-3xl font-bold text-foreground">
+                  {isStatisticsPending ? "–" : statistics.total}
+                </Text>
+                <Text className="text-xs font-medium text-muted-foreground text-center">
+                  {t("session.welcome.stats.sessions")}
+                </Text>
+              </View>
 
-            <View className="h-10 w-px bg-border" />
+              <View className="h-10 w-px bg-border" />
 
-            <View className="flex-1 items-center gap-1">
-              <Text className="text-3xl font-bold text-foreground">
-                {isStatisticsPending ? "–" : hours}
-              </Text>
-              <Text className="text-xs font-medium text-muted-foreground text-center">
-                {t("session.welcome.stats.hours")}
-              </Text>
+              <View className="flex-1 items-center gap-1">
+                <Text className="text-3xl font-bold text-foreground">
+                  {isStatisticsPending ? "–" : statistics.completed}
+                </Text>
+                <Text className="text-xs font-medium text-muted-foreground text-center">
+                  {t("session.welcome.stats.completed")}
+                </Text>
+              </View>
+
+              <View className="h-10 w-px bg-border" />
+
+              <View className="flex-1 items-center gap-1">
+                <Text className="text-3xl font-bold text-foreground">
+                  {isStatisticsPending ? "–" : hours}
+                </Text>
+                <Text className="text-xs font-medium text-muted-foreground text-center">
+                  {t("session.welcome.stats.hours")}
+                </Text>
+              </View>
             </View>
           </View>
         </View>
 
         {/* Session History */}
         <View className="gap-3">
-          <View className="flex-row items-center justify-between">
+          <View
+            className="flex-row items-center justify-between"
+            onLayout={getSectionLayout("historyHeader")}
+          >
             <Text className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               {t("session.welcome.history.title")}
             </Text>
@@ -178,7 +208,7 @@ export const ExploreWelcome = ({ className }: ExploreWelcomeProps) => {
           </View>
 
           {isSessionsPending ? (
-            <SessionRowSkeleton count={3} />
+            <SessionRowSkeleton count={Math.min(visibleSessionsCount, 5)} />
           ) : recentSessions.length === 0 ? (
             <View className="py-8 items-center gap-3">
               <Image
@@ -193,10 +223,13 @@ export const ExploreWelcome = ({ className }: ExploreWelcomeProps) => {
           ) : (
             <View>
               {recentSessions.map((item, index) => (
-                <React.Fragment key={item.id.toString()}>
+                <View
+                  key={item.id.toString()}
+                  onLayout={index === 0 ? onItemLayout : undefined}
+                >
                   <SessionRow session={item} objectivesById={objectivesById} />
                   {index < recentSessions.length - 1 && <Separator />}
-                </React.Fragment>
+                </View>
               ))}
             </View>
           )}
