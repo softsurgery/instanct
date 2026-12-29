@@ -132,21 +132,29 @@ export const SessionFiltersPortal = ({
       {!isKeyboardVisible && (
         <BottomButtonWrapper orientation="horizontal">
           <Button
-            size="sm"
             variant="outline"
-            className="rounded-xl flex-1"
+            className="min-h-11 py-2.5 px-5 rounded-xl shrink-0"
             onPress={handleReset}
           >
-            <Text className="text-md font-bold">
+            <Text
+              className="text-base font-semibold"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
               {t("session.welcome.history.filter.clear")}
             </Text>
           </Button>
           <Button
-            size="sm"
-            className="rounded-xl flex-1"
+            className="min-h-11 py-2.5 rounded-xl flex-1"
             onPress={handleApply}
           >
-            <Text className="text-md font-bold">
+            <Text
+              className="text-base font-semibold"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
               {t("session.welcome.history.filter.apply")}
             </Text>
           </Button>

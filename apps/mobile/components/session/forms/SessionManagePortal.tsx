@@ -204,31 +204,43 @@ export const SessionManagePortal = ({
           {!isKeyboardVisible && (
             <BottomButtonWrapper orientation="horizontal">
               <Button
-                size="sm"
                 variant="destructive-outline"
-                className="rounded-xl flex-1"
+                className="min-h-11 py-2.5 rounded-xl flex-1 min-w-[140px]"
                 onPress={() => {
                   onEndSessionPress(mapSession?.id!);
                 }}
                 disabled={isPending}
               >
-                <Text className="text-md font-bold">
-                  {isEndingSessionPending
-                    ? t("session.manage.actions.endSessionPending")
-                    : t("session.manage.actions.endSession")}
-                </Text>
+                {isEndingSessionPending ? (
+                  <Loader size="small" />
+                ) : (
+                  <Text
+                    className="text-base font-semibold"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
+                  >
+                    {t("session.manage.actions.endSession")}
+                  </Text>
+                )}
               </Button>
               <Button
-                size="sm"
-                className="rounded-xl flex-1"
+                className="min-h-11 py-2.5 rounded-xl flex-1 min-w-[140px]"
                 onPress={() => handleSessionEdit()}
                 disabled={isPending}
               >
-                <Text className="text-md font-bold">
-                  {isUpdatingSession
-                    ? t("session.manage.actions.confirmPending")
-                    : t("session.manage.actions.confirm")}
-                </Text>
+                {isUpdatingSession ? (
+                  <Loader size="small" />
+                ) : (
+                  <Text
+                    className="text-base font-semibold"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
+                  >
+                    {t("session.manage.actions.confirm")}
+                  </Text>
+                )}
               </Button>
             </BottomButtonWrapper>
           )}

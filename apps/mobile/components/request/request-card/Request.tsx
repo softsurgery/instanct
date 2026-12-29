@@ -386,9 +386,11 @@ export const Request = ({
           {actions.map((action) => (
             <Button
               key={action.key}
-              size="sm"
               variant={action.variant ?? "default"}
-              className={cn("rounded-xl", actions.length > 1 && "flex-1")}
+              className={cn(
+                "min-h-11 py-2.5 rounded-xl",
+                actions.length > 1 && "flex-1 min-w-[130px]",
+              )}
               onPress={action.onPress}
               disabled={action.disabled}
             >
@@ -397,7 +399,14 @@ export const Request = ({
               ) : (
                 <View className="flex-row items-center justify-center gap-2">
                   {action.icon && <Icon as={action.icon} size={18} />}
-                  <Text className="text-md font-bold">{action.label}</Text>
+                  <Text
+                    className="text-base font-semibold"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
+                  >
+                    {action.label}
+                  </Text>
                 </View>
               )}
             </Button>

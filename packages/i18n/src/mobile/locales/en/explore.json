@@ -29,8 +29,8 @@
         "filtersRemoved": "Filters removed successfully"
       },
       "actions": {
-        "removeFilters": "Remove Filters",
-        "saveFilters": "Save Filters"
+        "removeFilters": "Reset",
+        "saveFilters": "Apply"
       }
     }
   },
