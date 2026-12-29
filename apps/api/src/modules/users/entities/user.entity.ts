@@ -26,7 +26,7 @@ import { SessionStatus } from '@softsurgery/nsa-sessions/enums/session-status.en
 
 @ChildEntity()
 export class UserEntity extends AbstractUserEntity {
-  @Column({ type: 'text', nullable: true })
+  @Column({ type: 'text', nullable: true, default: () => "''" })
   bio?: string;
 
   @Column({ type: 'enum', enum: Gender, nullable: true })
