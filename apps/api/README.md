@@ -60,6 +60,7 @@ src/
 ├── modules/        # product domains that stay in this app
 │   ├── users/      # UserEntity, profile, education, experience, bookmarks, blocks
 │   ├── requests/   # request CRUD + XState workflow
+│   ├── sessions/   # AppSessionEntity (STI), session management & timeline
 │   ├── geolocation/
 │   └── system-reports/   # bugs, feedback, device info
 ├── routers/
@@ -88,7 +89,7 @@ Authenticated product calls are under `/api/...`. Admin calls are under `/api/ad
 Two services share the user hierarchy:
 
 - `AuthService` signs the backoffice in (email or username plus password, plus GitHub, Google, and Apple). The web app's NextAuth credentials and OAuth providers call `api.auth.signIn` and store the access and refresh tokens.
-- `ClientAuthService` signs the mobile app in, including Google, LinkedIn, and Apple OAuth. Device rows are `UserDeviceEntity` (identified by MAC address), and login sessions are recorded in `UserConnectionHistoryEntity`.
+- `ClientAuthService` signs the mobile app in, including Google, LinkedIn, and Apple OAuth. Device rows are `UserDeviceEntity` (identified by device `fingerprint`), and login sessions are recorded in `UserConnectionHistoryEntity`.
 
 Both issue a JWT signed with `app.jwt.secret`. `AuthGuard` verifies it and sets `request.user`. Password hashing lives in `AbstractUserService.save`, so every account path goes through the same hash.
 
@@ -108,7 +109,9 @@ Chat counters that must stay correct under concurrent writes are MySQL triggers 
 
 ## Domain notes
 
-**Users.** `UserEntity` is a `@ChildEntity` of `AbstractUserEntity` from `@softsurgery/nsa-um`. Profile relations (picture, cover, experiences, education, follows, bookmarks, geolocation) live on the child. Role assignment uses `RoleEntity` and `PermissionEntity` from the same package.
+**Users.** `UserEntity` is a `@ChildEntity` of `AbstractUserEntity` from `@softsurgery/nsa-um`. Profile relations (picture, cover, experiences, education, follows, bookmarks, geolocation) live on the child. Role assignment uses `RoleEntity` and `PermissionEntity` from the same package with granular least-privilege permissions (`V1_28`–`V1_30`) and a permission evaluation test suite (`permission-evaluation.json` + e2e/unit specs). `users.bio` defaults to `''` (empty string) via `V1_32__default_user_bio_to_empty_string.sql` (backfill + MySQL 8.0+ expression default; kept `NULL`able during blue/green cutover).
+
+**Sessions.** `AppSessionEntity` extends `SessionEntity` (`@TableInheritance` in `@softsurgery/nsa-sessions`) with `title`, `latitude`, and `longitude` (`V1_31__add_title_column_to_sessions.sql`), and adds session timeline retrieval and `sessionId`-scoped request queries.
 
 **Requests.** `RequestService` is a normal CRUD service. `RequestWorkflowService` extends `AbstractWorkflowService` with `requestMachine`. `next(id, event)` loads the row, asks the machine for the next status, and saves it. Illegal events become `400`.
 

@@ -19,7 +19,7 @@ Clients talk to one NestJS API. Shared libraries from [softsurgery-abstractions]
 │   ├── mobile/       # Expo Router screens, resource modules, React Query hooks
 │   └── api/
 │       └── src/
-│           ├── modules/    # users, requests, geolocation, system reports
+│           ├── modules/    # users, requests, sessions, geolocation, system reports
 │           ├── routers/    # /  /admin  /public  /callback  /test
 │           └── seeders/
 ├── packages/
@@ -218,7 +218,7 @@ List endpoints accept one query shape (`page`, `limit`, `sort`, `filter`, `selec
 | `$or`                     | disjunction      |
 | `!`                       | negation         |
 
-`join` becomes relations (`relation.nested`), `sort` becomes `order`, and `search` scans string columns on the entity metadata. The web data table and the mobile list hooks send this same language. A column filter in `@softsurgery/datatable-builder` is already a `filter` fragment the API can compile.
+`join` becomes relations (`relation.nested`), `sort` becomes `order`, and `search` scans string columns on the entity metadata. Use `mergeWhere(queryOptions.where, extra)` from `@softsurgery/nsa-database` when scoping queries by owner or extra predicates so both single objects and `$or` array clauses remain valid. The web data table and the mobile list hooks send this same language. A column filter in `@softsurgery/datatable-builder` is already a `filter` fragment the API can compile.
 
 ### Versioned rows
 
@@ -230,7 +230,9 @@ Accounts are one MySQL table with a discriminator column. `AbstractUserEntity` i
 
 `UserEntity` is the concrete child (`@ChildEntity`). It adds the profile: phone, bio, gender, picture, cover, experiences, education, follows, bookmarks, and geolocation. Another account kind is a new `@ChildEntity` on the same table, not a second users table.
 
-`AbstractUserService` is the matching service base. `UserService` extends it. The base hashes passwords on save and resolves users by id, email, or username. Role and permission rows (`RoleEntity`, `PermissionEntity`, `RolePermissionEntity`) hang off the same user model. Seeded roles are `Admin` and `User`. Devices and multi-device connection sessions are tracked via `UserDeviceEntity` (keyed by MAC address) and `UserConnectionHistoryEntity`.
+`AbstractUserService` is the matching service base. `UserService` extends it. The base hashes passwords on save and resolves users by id, email, or username. Role and permission rows (`RoleEntity`, `PermissionEntity`, `RolePermissionEntity`) hang off the same user model. Seeded roles are `Admin` and `User` with granular least-privilege permissions and a permission evaluation suite. Devices and multi-device connection sessions are tracked via `UserDeviceEntity` (keyed by device `fingerprint`) and `UserConnectionHistoryEntity`.
+
+Sessions also use single-table inheritance (`SessionEntity` with `@TableInheritance` in `@softsurgery/nsa-sessions`, extended by `AppSessionEntity` in `apps/api/src/modules/sessions/` with `title`, `latitude`, `longitude`, and session timeline endpoints).
 
 ### Dynamic runtime bindings and lazy module resolution
 
@@ -287,24 +289,27 @@ Runtime settings use the same shape. `ConfigurationNamespaceEntity` groups `Conf
 | `@softsurgery/nsa-um`                                                                                                                   | User table hierarchy, roles, permissions                                                       |
 | `@softsurgery/nsa-auth`                                                                                                                 | JWT guard, sign-in, devices                                                                    |
 | `@softsurgery/nsa-storage`                                                                                                              | Local and S3 file storage                                                                      |
-| `@softsurgery/nsa-chat`, `@softsurgery/nsa-sessions`, `@softsurgery/nsa-notifications`, `@softsurgery/nsa-socket` | Conversations, sessions, live alerts, Socket.IO gateway interfaces |
+| `@softsurgery/nsa-chat`, `@softsurgery/nsa-sessions`, `@softsurgery/nsa-notifications`, `@softsurgery/nsa-socket`, `@softsurgery/nsa-redis` | Conversations, sessions (`@TableInheritance`), live alerts, Socket.IO gateway interfaces, Redis pub/sub adapter |
 | `@softsurgery/nsa-content`, `@softsurgery/nsa-templates`, `@softsurgery/nsa-configurations`, `@softsurgery/nsa-reference-types` | CMS pages, layouts, settings, lookup trees |
 | `@softsurgery/nsa-workflows`, `@softsurgery/nsa-mail`, `@softsurgery/nsa-logger`, `@softsurgery/nsa-sentry`, `@softsurgery/nsa-helpers` | Status machines, mail, request logs, error reporting, shared helpers and runtime binding slots |
-| `api-client` | Resource tree, React Query hooks, and types wrapping `createAxios` with auth store defaults |
+| `api-client` | Resource tree, React Query hooks (`api-client/hooks`), and types wrapping `createAxios` with auth store defaults |
+| `@softsurgery/auth` | Shared authentication resources, validation, and guards for web and mobile |
+| `@softsurgery/ota-updates` | Expo OTA updates endpoints and client integration |
+| `@softsurgery/x-materials` | Shared domain enums and cross-platform constants (e.g., `SessionStatus`) |
 | `@softsurgery/form-builder` | Declarative web forms |
 | `@softsurgery/mobile-form-builder` | The same form model for React Native |
-| `@softsurgery/datatable-builder` | Server-driven admin tables |
+| `@softsurgery/datatable-builder` | Server-driven admin tables (`additionalActions`, `trailingActions`) |
 | `@softsurgery/ui` / `@softsurgery/components` | Web primitives (Radix, editor, toasts) and composites |
 | `@softsurgery/mobile-ui` / `@softsurgery/mobile-components` | Native primitives and composites |
 | `@softsurgery/mobile-monitor` | Floating CPU, GPU, and memory monitor overlay (`__DEV__` or Admin) |
-| `@softsurgery/chat-materials`, `@softsurgery/map-materials`, `@softsurgery/notification-materials` | Shared chat, map, and notification UI/helpers for web and mobile |
+| `@softsurgery/chat-materials`, `@softsurgery/map-materials`, `@softsurgery/notification-materials` | Shared chat, map, and notification UI/helpers (including filters & grouping) for web and mobile |
 | `@softsurgery/storage-consumer` | Shared upload and media-storage hooks, resource creators, and utilities |
 | `@softsurgery/um` | Shared user identification helpers and user hooks |
 | `@softsurgery/template` | Template list, editor, and preview for the backoffice |
 | `@softsurgery/hooks` / `@softsurgery/mobile-hooks` | Persisted auth, version, and preference stores, configuration, device, and presence hooks |
 | `@softsurgery/contexts` | Breadcrumb, intro, footer, theme, and `AppProvider` |
-| `@softsurgery/lib` / `@softsurgery/mobile-lib` | `cn`, `createAxios` (`@softsurgery/lib/axios`), socket management, query/device/semver helpers, Expo plugins |
-| `i18n` | Shared `en` / `fr` translations split into `i18n/web` (default) and `i18n/mobile` |
+| `@softsurgery/lib` / `@softsurgery/mobile-lib` | `cn`, `createAxios` (`@softsurgery/lib/axios`), socket/device metadata, `dateUtils`, `buildDateRangeFilter`, location, semver, file helpers, Expo plugins |
+| `i18n` | Shared `en` / `fr` / `ar` translations split into `i18n/web` (default) and `i18n/mobile` |
 | `@repo/eslint-config`, `@repo/typescript-config` | Tooling |
 
 ### API client
@@ -330,7 +335,7 @@ Web hooks live next to the feature, for example `useCreateEducationFormStructure
 
 ### Data table
 
-Admin lists pass a `DataTableConfig` into `@softsurgery/datatable-builder`: page, page size, sort, search, column filters, and row callbacks (`create`, `inspect`, `update`, `delete`). Column meta declares how a column filters (`string`, `select`, `date-range`) and how it exports. `useDataTableState(tableId)` persists page, sort, search, and filters in local storage and produces the query string `QueryBuilder` understands.
+Admin lists pass a `DataTableConfig` into `@softsurgery/datatable-builder`: page, page size, sort, search, column filters, and row callbacks (`create`, `inspect`, `update`, `delete`), plus optional `additionalActions` (grouped above Edit/Delete) and `trailingActions` (rendered directly below Delete). Column meta declares how a column filters (`string`, `select`, `date-range`) and how it exports. `useDataTableState(tableId)` persists page, sort, search, and filters in local storage and produces the query string `QueryBuilder` understands.
 
 A backoffice screen follows one shape, visible in `Users` and the `*Portal` components:
 
